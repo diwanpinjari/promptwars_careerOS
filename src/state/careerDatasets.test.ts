@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  adoptBenchmarkMilestone,
+  applySkillDeltasToMatrix,
+  buildIcsCalendar,
+  buildWeeklySchedule,
+  filterPracticeQuestions,
+  filterStreams,
+  logStudyStreakToday,
+  PEER_BENCHMARKS,
+  PRACTICE_ARENA_BANK,
+  scorePracticeSession,
+  STREAM_AND_BRANCH_OPTIONS,
+} from "./careerDatasets";
+import { PERSONA_SEED_DATA } from "./personas";
+
+test("buildWeeklySchedule allocates 7 days summing accurately to target weeklyHours", () => {
+  const blocks = buildWeeklySchedule(14, "Frontend & AI UX Systems", "System Design");
+  assert.equal(blocks.length, 7);
+  const total = blocks.reduce((acc, b) => acc + b.hours, 0);
+  assert.equal(total, 14);
+
+  const highHours = buildWeeklySchedule(22, "Backend & APIs", "SQL");
+  assert.equal(
+    highHours.reduce((acc, b) => acc + b.hours, 0),
+    22
+  );
+});
+
+test("buildIcsCalendar produces valid RFC 5545 calendar with study blocks and deadlines", () => {
+  const diwan = PERSONA_SEED_DATA.diwan;
+  const blocks = buildWeeklySchedule(diwan.sliders.weeklyHours, diwan.selectedBranch, "System Design");
+  const ics = buildIcsCalendar(blocks, diwan.opportunities, diwan.name, new Date("2026-12-02T10:00:00Z"));
+
+  assert.equal(ics.startsWith("BEGIN:VCALENDAR"), true);
+  assert.equal(ics.endsWith("END:VCALENDAR"), true);
+  assert.equal(ics.includes("BEGIN:VEVENT"), true);
+  assert.equal(ics.includes("CareerOS Study"), true);
+  assert.equal(ics.includes("Deadline: PromptWars"), true);
+});
+
+test("logStudyStreakToday increments streak once per day and blocks double counting", () => {
+  const day = new Date("2026-12-02T12:00:00Z");
+  const first = logStudyStreakToday({ count: 3, lastLoggedDate: "2026-12-01", loggedDays: ["Mon", "Tue"] }, day);
+  assert.equal(first.alreadyLoggedToday, false);
+  assert.equal(first.streak.count, 4);
+  assert.equal(first.streak.loggedDays.includes("Wed"), true);
+
+  const second = logStudyStreakToday(first.streak, day);
+  assert.equal(second.alreadyLoggedToday, true);
+  assert.equal(second.streak.count, 4);
+});
+
+test("filterStreams filters by category and search keyword", () => {
+  const after10 = filterStreams(STREAM_AND_BRANCH_OPTIONS, "After Class 10", "");
+  assert.equal(after10.every((o) => o.category === "After Class 10"), true);
+
+  const jeeMatches = filterStreams(STREAM_AND_BRANCH_OPTIONS, "All", "UCEED");
+  assert.equal(jeeMatches.length >= 2, true);
+});
+
+test("adoptBenchmarkMilestone appends checkpoint once without duplicating", () => {
+  const base = PERSONA_SEED_DATA.diwan.milestones;
+  const bench = PEER_BENCHMARKS[0];
+  const first = adoptBenchmarkMilestone(base, bench);
+  assert.equal(first.added, true);
+  assert.equal(first.milestones.length, base.length + 1);
+
+  const second = adoptBenchmarkMilestone(first.milestones, bench);
+  assert.equal(second.added, false);
+  assert.equal(second.milestones.length, base.length + 1);
+});
+
+test("Practice Arena filters by topic, scores session, and boosts matching skills", () => {
+  const sysQuestions = filterPracticeQuestions(PRACTICE_ARENA_BANK, "System Design", 5);
+  assert.equal(sysQuestions.length, 3);
+  assert.equal(sysQuestions.every((q) => q.topic === "System Design"), true);
+
+  const answers: Record<string, number> = {};
+  sysQuestions.forEach((q) => {
+    answers[q.id] = q.correctIndex;
+  });
+
+  const result = scorePracticeSession(sysQuestions, answers);
+  assert.equal(result.correctCount, 3);
+  assert.equal(result.accuracyPercent, 100);
+  assert.equal(result.skillDeltas["System Design"], 12);
+
+  const updatedSkills = applySkillDeltasToMatrix(PERSONA_SEED_DATA.diwan.skills, result.skillDeltas);
+  const sysBefore = PERSONA_SEED_DATA.diwan.skills.find((s) => s.name.includes("System Design"))!;
+  const sysAfter = updatedSkills.find((s) => s.name.includes("System Design"))!;
+  assert.equal(sysAfter.current > sysBefore.current, true);
+});

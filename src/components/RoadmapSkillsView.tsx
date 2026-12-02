@@ -18,6 +18,8 @@ import {
   scoreDailyChallenge,
 } from "../state/careerLogic";
 import { generateBranchRoadmap } from "../services/aiService";
+import { WeeklyPlannerPanel } from "./WeeklyPlannerPanel";
+import { PracticeArenaPanel } from "./PracticeArenaPanel";
 
 interface RoadmapSkillsViewProps {
   persona: PersonaProfile;
@@ -43,6 +45,9 @@ export function RoadmapSkillsView({
   onUpdatePersona,
   onNotify,
 }: RoadmapSkillsViewProps) {
+  const [subTab, setSubTab] = useState<"roadmap" | "planner" | "arena">(
+    "roadmap"
+  );
   const [isSwitchingBranch, setIsSwitchingBranch] = useState(false);
   const [branchSource, setBranchSource] = useState<AiSource | null>(null);
   const [newSkillName, setNewSkillName] = useState("");
@@ -152,57 +157,120 @@ export function RoadmapSkillsView({
 
   return (
     <div className="space-y-8">
-      {/* Header & Branch Switcher */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-            <span>Active Path · {activeCareer?.title}</span>
-            {branchSource && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono text-zinc-300">
-                  Source:{" "}
-                  {branchSource === "gemini"
-                    ? "Live Gemini"
-                    : "Built-in Fallback"}
-                </span>
-              </>
-            )}
+      {/* Header, Sub-Tabs & Branch Switcher */}
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+              <span>Active Path · {activeCareer?.title}</span>
+              {branchSource && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-zinc-300">
+                    Source:{" "}
+                    {branchSource === "gemini"
+                      ? "Live Gemini"
+                      : "Built-in Fallback"}
+                  </span>
+                </>
+              )}
+            </div>
+            <h1 className="text-2xl font-bold text-zinc-50">
+              Roadmap, Study Planner &amp; Practice Arena
+            </h1>
+            <p className="text-sm text-zinc-400">
+              Track 4-phase milestones, schedule your Mon–Sun study hours (.ics export), and sharpen role skills with timed drills.
+            </p>
           </div>
-          <h1 className="text-2xl font-bold text-zinc-50">
-            4-Phase Career Roadmap &amp; Skill Mastery
-          </h1>
-          <p className="text-sm text-zinc-400">
-            Click any milestone status to cycle Not Started, In Progress, and Completed, or switch specialization branches.
-          </p>
+
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800 self-start lg:self-center shrink-0 max-w-full">
+            <button
+              type="button"
+              onClick={() => setSubTab("roadmap")}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                subTab === "roadmap"
+                  ? "bg-indigo-600 text-white"
+                  : "text-zinc-400 hover:text-zinc-100"
+              }`}
+            >
+              Roadmap &amp; Matrix
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("planner")}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                subTab === "planner"
+                  ? "bg-indigo-600 text-white"
+                  : "text-zinc-400 hover:text-zinc-100"
+              }`}
+            >
+              Planner &amp; Streak
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("arena")}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                subTab === "arena"
+                  ? "bg-indigo-600 text-white"
+                  : "text-zinc-400 hover:text-zinc-100"
+              }`}
+            >
+              Practice Arena
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 bg-zinc-950 p-1 rounded-lg border border-zinc-800 self-start lg:self-center">
-          <span className="px-2.5 text-xs text-zinc-400 inline-flex items-center gap-1.5">
-            <GitBranch className="w-3.5 h-3.5" />
-            Branch:
-          </span>
-          {branches.map((branch) => {
-            const active = branch === persona.selectedBranch;
-            return (
-              <button
-                key={branch}
-                type="button"
-                disabled={isSwitchingBranch}
-                onClick={() => handleBranchChange(branch)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? "bg-indigo-600 text-white"
-                    : "text-zinc-300 hover:text-white hover:bg-zinc-800"
-                }`}
-              >
-                {branch}
-              </button>
-            );
-          })}
-        </div>
+        {subTab === "roadmap" && (
+          <div className="pt-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-zinc-400">
+              Click any milestone status to cycle Not Started, In Progress, and Completed, or switch focus branches:
+            </span>
+            <div className="flex flex-wrap items-center gap-2 bg-zinc-950 p-1 rounded-lg border border-zinc-800">
+              <span className="px-2.5 text-xs text-zinc-400 inline-flex items-center gap-1.5">
+                <GitBranch className="w-3.5 h-3.5" />
+                Branch:
+              </span>
+              {branches.map((branch) => {
+                const active = branch === persona.selectedBranch;
+                return (
+                  <button
+                    key={branch}
+                    type="button"
+                    disabled={isSwitchingBranch}
+                    onClick={() => handleBranchChange(branch)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? "bg-indigo-600 text-white"
+                        : "text-zinc-300 hover:text-white hover:bg-zinc-800"
+                    }`}
+                  >
+                    {branch}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
+      {subTab === "planner" && (
+        <WeeklyPlannerPanel
+          persona={persona}
+          onUpdatePersona={onUpdatePersona}
+          onNotify={onNotify}
+        />
+      )}
+
+      {subTab === "arena" && (
+        <PracticeArenaPanel
+          persona={persona}
+          onUpdatePersona={onUpdatePersona}
+          onNotify={onNotify}
+        />
+      )}
+
+      {subTab === "roadmap" && (
+      <>
       {/* Block 2: 4-Phase Interactive Timeline */}
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {PHASES.map((phase, phaseIndex) => {
@@ -500,6 +568,8 @@ export function RoadmapSkillsView({
           ))}
         </div>
       </section>
+      </>
+      )}
     </div>
   );
 }

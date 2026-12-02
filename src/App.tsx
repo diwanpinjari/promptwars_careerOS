@@ -4,6 +4,7 @@ import {
   Briefcase,
   Compass,
   FolderGit2,
+  GraduationCap,
   LayoutDashboard,
   Map,
   Menu,
@@ -29,6 +30,7 @@ import {
   computeNextBestMove,
 } from "./state/careerLogic";
 import { DashboardView } from "./components/DashboardView";
+import { StreamBenchmarksView } from "./components/StreamBenchmarksView";
 import { RoadmapSkillsView } from "./components/RoadmapSkillsView";
 import { ProjectsView } from "./components/ProjectsView";
 import { OpportunitiesView } from "./components/OpportunitiesView";
@@ -46,6 +48,7 @@ const NAV_ITEMS: Array<{
   icon: typeof LayoutDashboard;
 }> = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "explorer", label: "Streams & Benchmarks", icon: GraduationCap },
   { id: "roadmap", label: "Roadmap & Skills", icon: Map },
   { id: "projects", label: "Projects & Showcase", icon: FolderGit2 },
   { id: "opportunities", label: "Opportunities", icon: Compass },
@@ -365,6 +368,14 @@ export default function App() {
 
           {store.activeTab === "dashboard" && (
             <DashboardView
+              persona={activePersona}
+              onUpdatePersona={updateActivePersona}
+              onNavigate={handleNavigate}
+              onNotify={setToast}
+            />
+          )}
+          {store.activeTab === "explorer" && (
+            <StreamBenchmarksView
               persona={activePersona}
               onUpdatePersona={updateActivePersona}
               onNavigate={handleNavigate}

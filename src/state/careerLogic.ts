@@ -914,9 +914,9 @@ export function generatePersonalizedCareerSuggestions(
       title: isSchool
         ? `Academic Pathway for ${activeCareer.title}`
         : `Target Specialization: ${persona.selectedBranch}`,
-      detail: `${activeCareer.recommendedStreamOrDegree} — keeping Mathematics & CS fundamentals active protects all high-growth software, AI, and product roles.`,
-      actionLabel: "View 4-Phase Roadmap",
-      targetTab: "roadmap",
+      detail: `${activeCareer.recommendedStreamOrDegree} — compare entrance exams, backup switches, and real peer timelines before locking your plan.`,
+      actionLabel: "Compare Streams & Benchmarks",
+      targetTab: "explorer",
     },
     {
       id: "sug-skill",

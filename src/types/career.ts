@@ -2,6 +2,7 @@ export type PersonaId = "diwan" | "aarav" | "sneha" | "custom";
 
 export type WorkspaceTab =
   | "dashboard"
+  | "explorer"
   | "roadmap"
   | "projects"
   | "opportunities"
@@ -229,6 +230,78 @@ export interface CustomProfileInput {
   goal: string;
 }
 
+export type StreamCategory = "After Class 10" | "College Branch";
+
+export interface StreamOption {
+  id: string;
+  category: StreamCategory;
+  name: string;
+  fullName: string;
+  subjectsOrFocus: string;
+  entranceExams: string[];
+  duration: string;
+  difficulty: "Moderate" | "High" | "Selective";
+  careerOutcomes: string[];
+  backupSwitch: string;
+  idealFor: string;
+}
+
+export interface PeerBenchmark {
+  id: string;
+  alias: string;
+  startingPoint: string;
+  targetRole: string;
+  stageTag: "School -> College" | "College -> Internship" | "Final Year -> Offer";
+  firstBreak: string;
+  outcome: string;
+  timeline: Array<{
+    period: string;
+    action: string;
+    proof: string;
+  }>;
+  checkpointToAdopt: {
+    title: string;
+    description: string;
+    phase: RoadmapPhase;
+    targetDeadline: string;
+  };
+}
+
+export type WeekdayKey = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
+
+export interface StudyBlock {
+  day: WeekdayKey;
+  timeSlot: string;
+  focus: string;
+  hours: number;
+  completed: boolean;
+}
+
+export interface StudyStreakState {
+  count: number;
+  lastLoggedDate: string | null;
+  loggedDays: WeekdayKey[];
+}
+
+export type PracticeTopic =
+  | "All Topics"
+  | "DSA & Logic"
+  | "Web & APIs"
+  | "System Design"
+  | "AI & Data"
+  | "Product & SQL";
+
+export interface PracticeQuestion {
+  id: string;
+  topic: Exclude<PracticeTopic, "All Topics">;
+  difficulty: "Foundations" | "Intermediate" | "Interview";
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  skillBoostTarget: string;
+}
+
 export interface PersonaProfile {
   id: PersonaId;
   name: string;
@@ -255,4 +328,11 @@ export interface PersonaProfile {
   weeklyBriefing: string[];
   weeklyTasks: WeeklyActionTask[];
   copilotMessages: ChatMessage[];
+  studySchedule?: StudyBlock[];
+  studyStreak?: StudyStreakState;
+  practiceHistory?: {
+    sessionsCompleted: number;
+    totalCorrect: number;
+    totalAnswered: number;
+  };
 }

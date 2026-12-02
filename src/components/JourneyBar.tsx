@@ -21,7 +21,7 @@ const JOURNEY_STEPS: Array<{
     title: "Discover Career Fit",
     desc: "Diagnostic, path compare & simulator",
     tab: "dashboard",
-    matchTabs: ["dashboard"],
+    matchTabs: ["dashboard", "explorer"],
   },
   {
     num: 2,
