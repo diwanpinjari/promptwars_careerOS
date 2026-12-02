@@ -1,23 +1,66 @@
 import { useState } from "react";
 import {
   Check,
+  CheckSquare,
   Code2,
   Copy,
   FolderTree,
   GitPullRequest,
   Sparkles,
+  Square,
 } from "lucide-react";
-import { PersonaProfile, ProjectBlueprint } from "../types/career";
+import {
+  AiSource,
+  PersonaProfile,
+  ProjectBlueprint,
+  ShipChecklist,
+} from "../types/career";
 import { generateProjectBlueprint } from "../services/aiService";
 
 interface ProjectsViewProps {
   persona: PersonaProfile;
+  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
 
+const DEFAULT_CHECKLIST: ShipChecklist = {
+  publicRepo: false,
+  noSecrets: false,
+  liveDemo: false,
+  readmeReady: false,
+};
+
+const SHIP_CHECK_ITEMS: Array<{
+  key: keyof ShipChecklist;
+  simpleLabel: string;
+  proLabel: string;
+}> = [
+  {
+    key: "publicRepo",
+    simpleLabel: "Upload code to a public GitHub repo",
+    proLabel: "Public GitHub repo initialized & pushed",
+  },
+  {
+    key: "noSecrets",
+    simpleLabel: "Verify no passwords or API keys are in code (.env ignored)",
+    proLabel: "No .env or client-exposed API secrets verified",
+  },
+  {
+    key: "liveDemo",
+    simpleLabel: "Publish a clickable live demo link",
+    proLabel: "Live deployed demo URL tested & working",
+  },
+  {
+    key: "readmeReady",
+    simpleLabel: "Add the README guide explaining how to run it",
+    proLabel: "README.md with architecture & run steps committed",
+  },
+];
+
 export function ProjectsView({
   persona,
+  simpleMode,
   onUpdatePersona,
   onNotify,
 }: ProjectsViewProps) {
@@ -33,6 +76,7 @@ export function ProjectsView({
     "Beginner" | "Intermediate" | "Capstone"
   >("Intermediate");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [genSource, setGenSource] = useState<AiSource | null>(null);
 
   const activeCareer =
     persona.recommendations.find((r) => r.id === persona.selectedCareerId) ??
@@ -50,6 +94,7 @@ export function ProjectsView({
       customInterest,
       customLevel
     );
+    setGenSource(res.source);
     onUpdatePersona((prev) => ({
       ...prev,
       projects: [res.data, ...prev.projects],
@@ -59,7 +104,7 @@ export function ProjectsView({
     setIsGenerating(false);
     onNotify(
       res.source === "gemini"
-        ? `Generated custom blueprint: ${res.data.title}`
+        ? `Live Gemini built custom blueprint: ${res.data.title}`
         : res.notice || "Generated tailored project blueprint."
     );
   }
@@ -76,6 +121,27 @@ export function ProjectsView({
         ? `Paused ${project.title}`
         : `Marked ${project.title} as active build!`
     );
+  }
+
+  function handleToggleChecklistItem(
+    projectId: string,
+    key: keyof ShipChecklist
+  ) {
+    onUpdatePersona((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        const current = p.shipChecklist ?? { ...DEFAULT_CHECKLIST };
+        return {
+          ...p,
+          started: true,
+          shipChecklist: {
+            ...current,
+            [key]: !current[key],
+          },
+        };
+      }),
+    }));
   }
 
   async function handleCopyReadme(project: ProjectBlueprint) {
@@ -95,14 +161,31 @@ export function ProjectsView({
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="text-xs text-zinc-400">
-              Portfolio & Project Architect · {activeCareer?.title}
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+              <span>
+                Portfolio &amp; Project Architect · {activeCareer?.title}
+              </span>
+              {genSource && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-zinc-300">
+                    Source:{" "}
+                    {genSource === "gemini"
+                      ? "Live Gemini"
+                      : "Built-in Fallback"}
+                  </span>
+                </>
+              )}
             </div>
             <h1 className="text-2xl font-bold text-zinc-50 mt-0.5">
-              Build & Showcase Blueprints
+              {simpleMode
+                ? "Step-by-Step Project Builder & Ship Checklist"
+                : "Build & Showcase Blueprints"}
             </h1>
             <p className="text-sm text-zinc-400 mt-1">
-              Production-ready project architectures, GitHub directory trees, sample READMEs, and open-source starter issues.
+              {simpleMode
+                ? "Pick a project idea, copy its starter README.md, and check off each shipping step."
+                : "Production-ready project architectures, GitHub directory trees, sample READMEs, and ship checklists."}
             </p>
           </div>
 
@@ -138,7 +221,7 @@ export function ProjectsView({
             type="text"
             value={customInterest}
             onChange={(e) => setCustomInterest(e.target.value)}
-            placeholder="Optional domain focus (e.g., Campus Placement Prep, Healthcare Triage, FinTech)..."
+            placeholder="Optional topic (e.g., Campus Placement Prep, Budget Tracker, AI Study Buddy)..."
             className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
           />
           <label htmlFor="custom-project-level" className="sr-only">
@@ -189,6 +272,9 @@ export function ProjectsView({
         <div className="space-y-4">
           {filteredProjects.map((project) => {
             const isExpanded = expandedId === project.id;
+            const checklist = project.shipChecklist ?? DEFAULT_CHECKLIST;
+            const shipDoneCount = Object.values(checklist).filter(Boolean).length;
+
             return (
               <article
                 key={project.id}
@@ -202,6 +288,10 @@ export function ProjectsView({
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{project.showcaseTags.join(" / ")}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums text-zinc-300">
+                        {shipDoneCount}/4 Ship Checks
+                      </span>
                       {project.started && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -251,15 +341,58 @@ export function ProjectsView({
 
                 {isExpanded && (
                   <div className="pt-5 border-t border-zinc-800 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    {/* GitHub Repo Structure */}
-                    <div className="lg:col-span-5 space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-                        <FolderTree className="w-4 h-4 text-indigo-400" />
-                        <span>GitHub Repository Structure</span>
+                    {/* GitHub Repo Structure + Ship Checklist */}
+                    <div className="lg:col-span-5 space-y-5">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                          <FolderTree className="w-4 h-4 text-indigo-400" />
+                          <span>GitHub Repository Structure</span>
+                        </div>
+                        <pre className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs font-mono text-zinc-300 overflow-x-auto leading-relaxed">
+                          {project.repoStructure}
+                        </pre>
                       </div>
-                      <pre className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs font-mono text-zinc-300 overflow-x-auto leading-relaxed">
-                        {project.repoStructure}
-                      </pre>
+
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-medium text-zinc-300">
+                          <span>Ship Checklist (Boosts Readiness)</span>
+                          <span className="font-mono text-emerald-400 tabular-nums">
+                            {shipDoneCount}/4
+                          </span>
+                        </div>
+                        <div className="divide-y divide-zinc-800/80 border border-zinc-800 rounded-lg bg-zinc-950/60">
+                          {SHIP_CHECK_ITEMS.map((item) => {
+                            const checked = checklist[item.key];
+                            return (
+                              <button
+                                key={item.key}
+                                type="button"
+                                onClick={() =>
+                                  handleToggleChecklistItem(project.id, item.key)
+                                }
+                                className="w-full px-3.5 py-2.5 text-left text-xs flex items-center gap-2.5 hover:bg-zinc-900/60 transition-colors cursor-pointer"
+                              >
+                                {checked ? (
+                                  <CheckSquare className="w-4 h-4 text-emerald-400 shrink-0" />
+                                ) : (
+                                  <Square className="w-4 h-4 text-zinc-500 shrink-0" />
+                                )}
+                                <span
+                                  className={
+                                    checked
+                                      ? "line-through text-zinc-500"
+                                      : "text-zinc-200"
+                                  }
+                                >
+                                  {simpleMode
+                                    ? item.simpleLabel
+                                    : item.proLabel}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
 
                     {/* Sample README & Good First Issues */}
@@ -268,7 +401,7 @@ export function ProjectsView({
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
                             <Code2 className="w-4 h-4 text-indigo-400" />
-                            <span>Sample README.md Template</span>
+                            <span>Ready-to-Copy README.md</span>
                           </div>
                           <button
                             type="button"
@@ -296,7 +429,11 @@ export function ProjectsView({
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
                           <GitPullRequest className="w-4 h-4 text-emerald-400" />
-                          <span>Open-Source Starter Tickets (Good First Issues)</span>
+                          <span>
+                            {simpleMode
+                              ? "Starter Features to Build First"
+                              : "Open-Source Starter Tickets (Good First Issues)"}
+                          </span>
                         </div>
                         <ul className="divide-y divide-zinc-800/80 border border-zinc-800 rounded-lg bg-zinc-950/60">
                           {project.goodFirstIssues.map((issue, idx) => (

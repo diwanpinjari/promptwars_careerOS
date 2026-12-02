@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Bot, Send, Sparkles } from "lucide-react";
+import { Bot, Send, Sparkles, Target } from "lucide-react";
 import { PersonaProfile } from "../types/career";
 import { sendCopilotMessage } from "../services/aiService";
+import { computeNextBestMove } from "../state/careerLogic";
 
 interface CopilotViewProps {
   persona: PersonaProfile;
+  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
 }
 
@@ -15,9 +17,14 @@ const STARTER_PROMPTS = [
   "Should I pick MPC or MEC after Class 10 if I like startups and AI?",
 ];
 
-export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
+export function CopilotView({
+  persona,
+  simpleMode,
+  onUpdatePersona,
+}: CopilotViewProps) {
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const nextMove = computeNextBestMove(persona);
 
   async function handleSend(text: string) {
     const trimmed = text.trim();
@@ -49,6 +56,7 @@ export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
       role: "assistant" as const,
       text: res.data,
       timestamp: "Now",
+      source: res.source,
     };
 
     onUpdatePersona((prev) => ({
@@ -75,9 +83,33 @@ export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
             </div>
           </div>
 
+          <div className="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3.5 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+              <Target className="w-3.5 h-3.5" />
+              <span>Next Best Move</span>
+            </div>
+            <div className="text-xs font-medium text-zinc-100">
+              {nextMove.title}
+            </div>
+            <p className="text-[11px] text-zinc-300 leading-relaxed">
+              {nextMove.reason}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                handleSend(
+                  `Explain step-by-step how I should tackle "${nextMove.title}" this week.`
+                )
+              }
+              className="mt-1 text-[11px] font-medium text-emerald-300 hover:text-emerald-200 underline cursor-pointer"
+            >
+              Ask Nexus for a step-by-step plan
+            </button>
+          </div>
+
           <div className="pt-3 border-t border-zinc-800 space-y-2.5">
             <div className="text-xs font-medium text-zinc-400">
-              Weekly Action Plan
+              {simpleMode ? "Your Weekly Plan" : "Weekly Action Plan"}
             </div>
             <ul className="space-y-2 text-xs text-zinc-200 leading-relaxed">
               {persona.weeklyBriefing.map((b, i) => (
@@ -116,7 +148,7 @@ export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
             Interactive Mentorship Thread
           </div>
           <span className="text-xs text-zinc-400">
-            Stage: {persona.stage}
+            Stage: {persona.stage} · {persona.sliders.weeklyHours}h/wk
           </span>
         </div>
 
@@ -147,6 +179,14 @@ export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
                       <span key={idx}>{part}</span>
                     )
                   )}
+                {msg.role === "assistant" && msg.source && (
+                  <div className="mt-2 pt-1.5 border-t border-zinc-800/80 text-[11px] font-mono text-zinc-400">
+                    Source:{" "}
+                    {msg.source === "gemini"
+                      ? "Live Gemini"
+                      : "Built-in Fallback"}
+                  </div>
+                )}
               </div>
             </div>
           ))}

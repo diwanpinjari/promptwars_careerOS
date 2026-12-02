@@ -2,18 +2,28 @@ import { useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
+  Circle,
   Compass,
+  RefreshCw,
+  Sliders,
   Sparkles,
+  Target,
   TrendingUp,
 } from "lucide-react";
 import {
+  AiSource,
   CareerRecommendation,
   PersonaProfile,
+  SimulatorSliders,
   WorkspaceTab,
 } from "../types/career";
 import {
   calculateReadinessScore,
+  computeNextBestMove,
   DIAGNOSTIC_QUESTIONS,
+  generateWeeklyUpdateTasks,
+  SIMPLE_MODE_LABELS,
+  simulateCareerMatches,
 } from "../state/careerLogic";
 import { diagnoseCareerPaths } from "../services/aiService";
 import { ReadinessRing } from "./ReadinessRing";
@@ -21,6 +31,7 @@ import { PersonaAvatar } from "./PersonaAvatar";
 
 interface DashboardViewProps {
   persona: PersonaProfile;
+  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNavigate: (tab: WorkspaceTab) => void;
   onNotify: (message: string) => void;
@@ -28,6 +39,7 @@ interface DashboardViewProps {
 
 export function DashboardView({
   persona,
+  simpleMode,
   onUpdatePersona,
   onNavigate,
   onNotify,
@@ -37,8 +49,10 @@ export function DashboardView({
     persona.diagnosticAnswers
   );
   const [isDiagnosing, setIsDiagnosing] = useState(false);
+  const [diagSource, setDiagSource] = useState<AiSource | null>(null);
 
   const readinessScore = calculateReadinessScore(persona);
+  const nextMove = computeNextBestMove(persona);
   const activeCareer =
     persona.recommendations.find((r) => r.id === persona.selectedCareerId) ??
     persona.recommendations[0];
@@ -49,33 +63,64 @@ export function DashboardView({
     (a, b) => a.daysLeft - b.daysLeft
   )[0];
 
+  const { fourWeekPlan } = simulateCareerMatches(
+    persona.sliders,
+    persona.stage,
+    persona.recommendations
+  );
+
   const answeredCount = DIAGNOSTIC_QUESTIONS.filter(
     (q) => Boolean(answers[q.id])
   ).length;
 
-  async function handleRunDiagnostic() {
-    if (answeredCount < DIAGNOSTIC_QUESTIONS.length) {
+  async function handleRunDiagnostic(useCurrentSliders = false) {
+    if (!useCurrentSliders && answeredCount < DIAGNOSTIC_QUESTIONS.length) {
       onNotify("Please answer all 6 diagnostic questions first.");
       return;
     }
     setIsDiagnosing(true);
-    const result = await diagnoseCareerPaths(persona.stage, answers);
+    const result = await diagnoseCareerPaths(
+      persona.stage,
+      answers,
+      persona.sliders
+    );
+    setDiagSource(result.source);
     onUpdatePersona((prev) => ({
       ...prev,
       diagnosticCompleted: true,
       diagnosticAnswers: answers,
       recommendations: result.data,
       selectedCareerId: result.data[0]?.id ?? prev.selectedCareerId,
-      selectedBranch:
-        result.data[0]?.branches[0] ?? prev.selectedBranch,
+      selectedBranch: result.data[0]?.branches[0] ?? prev.selectedBranch,
     }));
     setIsDiagnosing(false);
     setShowQuiz(false);
     onNotify(
       result.source === "gemini"
-        ? "Gemini generated 3 tailored career paths for your profile."
+        ? "Live Gemini generated 3 tailored career paths for your profile."
         : result.notice || "Diagnostic complete — 3 career paths ranked."
     );
+  }
+
+  function handleSliderChange(key: keyof SimulatorSliders, value: number) {
+    const nextSliders: SimulatorSliders = {
+      ...persona.sliders,
+      [key]: value,
+    };
+    const sim = simulateCareerMatches(
+      nextSliders,
+      persona.stage,
+      persona.recommendations
+    );
+    onUpdatePersona((prev) => ({
+      ...prev,
+      sliders: nextSliders,
+      recommendations: sim.recommendations,
+      selectedCareerId:
+        sim.recommendations.find((r) => r.id === prev.selectedCareerId)?.id ??
+        sim.recommendations[0].id,
+      weeklyBriefing: sim.fourWeekPlan.slice(0, 3),
+    }));
   }
 
   function handleSelectCareer(rec: CareerRecommendation) {
@@ -85,6 +130,25 @@ export function DashboardView({
       selectedBranch: rec.branches[0] ?? prev.selectedBranch,
     }));
     onNotify(`Activated career target: ${rec.title}`);
+  }
+
+  function handleToggleWeeklyTask(taskId: string) {
+    onUpdatePersona((prev) => ({
+      ...prev,
+      weeklyTasks: prev.weeklyTasks.map((t) =>
+        t.id === taskId ? { ...t, done: !t.done } : t
+      ),
+    }));
+  }
+
+  function handleUpdateMyWeek() {
+    const freshTasks = generateWeeklyUpdateTasks(persona);
+    onUpdatePersona((prev) => ({
+      ...prev,
+      weeklyTasks: freshTasks,
+      weeklyBriefing: freshTasks.map((t) => t.text),
+    }));
+    onNotify("Refreshed your weekly action plan from your current gaps and deadlines.");
   }
 
   return (
@@ -122,7 +186,11 @@ export function DashboardView({
               score={readinessScore}
               size={64}
               strokeWidth={6}
-              label="Career Readiness"
+              label={
+                simpleMode
+                  ? SIMPLE_MODE_LABELS.readiness.simple
+                  : SIMPLE_MODE_LABELS.readiness.pro
+              }
             />
             <button
               type="button"
@@ -156,10 +224,236 @@ export function DashboardView({
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">Pipeline Tracker</div>
+            <div className="text-xs text-zinc-400">
+              {simpleMode ? "Saved Applications" : "Pipeline Tracker"}
+            </div>
             <div className="mt-1 text-lg font-semibold text-emerald-400 font-mono tabular-nums">
               {persona.applications.length} Active Roles
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Proactive Agent: Next Best Move + Weekly Tasks */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5 rounded-xl border border-emerald-500/35 bg-zinc-900/70 p-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400">
+                <Target className="w-4 h-4" />
+                <span>Next Best Move (Proactive Agent)</span>
+              </span>
+              <span className="font-mono text-zinc-400">
+                Step 0{nextMove.stepNumber}
+              </span>
+            </div>
+            <h2 className="text-lg font-semibold text-zinc-50">
+              {nextMove.title}
+            </h2>
+            <p className="text-sm text-zinc-300 leading-relaxed">
+              {nextMove.reason}
+            </p>
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (nextMove.targetTab === "dashboard" && !persona.diagnosticCompleted) {
+                  setShowQuiz(true);
+                } else {
+                  onNavigate(nextMove.targetTab);
+                }
+              }}
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <span>{nextMove.ctaLabel}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("copilot")}
+              className="px-3 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-xs font-medium text-zinc-200 whitespace-nowrap cursor-pointer"
+            >
+              Ask Nexus Why
+            </button>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-indigo-400" />
+              <h2 className="text-base font-semibold text-zinc-100">
+                This Week&apos;s Action Checklist
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleUpdateMyWeek}
+              className="px-3 py-1.5 rounded-lg border border-indigo-500/40 bg-indigo-600/15 hover:bg-indigo-600/30 text-xs font-medium text-indigo-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Update My Week</span>
+            </button>
+          </div>
+
+          <ul className="divide-y divide-zinc-800/80">
+            {persona.weeklyTasks.map((task) => (
+              <li
+                key={task.id}
+                className="py-2.5 flex items-center justify-between gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleToggleWeeklyTask(task.id)}
+                  className="flex items-start gap-2.5 text-left cursor-pointer group"
+                >
+                  {task.done ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-zinc-500 group-hover:text-zinc-300 mt-0.5 shrink-0" />
+                  )}
+                  <span
+                    className={`text-sm ${
+                      task.done
+                        ? "line-through text-zinc-500"
+                        : "text-zinc-200"
+                    }`}
+                  >
+                    {task.text}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(task.targetTab)}
+                  className="text-xs font-medium text-zinc-400 hover:text-white px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Open
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Live Career Fit & Skill-Gap Simulator */}
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+          <div>
+            <div className="flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-indigo-400" />
+              <h2 className="text-lg font-semibold text-zinc-100">
+                Live Career Fit &amp; Skill-Gap Simulator
+              </h2>
+            </div>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              {simpleMode
+                ? "Drag any slider below to see how your top career matches and 4-week study plan adapt in real time."
+                : "Adjust aptitude weights and weekly study capacity to recompute career match rankings and 4-week execution sprint."}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isDiagnosing}
+            onClick={() => handleRunDiagnostic(true)}
+            className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <span>{isDiagnosing ? "Syncing..." : "Refresh Reasons with AI"}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Interactive Sliders */}
+          <div className="lg:col-span-6 space-y-4">
+            {[
+              {
+                key: "coding" as const,
+                label: simpleMode
+                  ? "Coding & Problem Solving Comfort"
+                  : "Coding & Algorithmic Logic",
+                min: 0,
+                max: 100,
+                suffix: "%",
+              },
+              {
+                key: "building" as const,
+                label: simpleMode
+                  ? "Building Real Projects & Apps"
+                  : "Hands-On Project Building",
+                min: 0,
+                max: 100,
+                suffix: "%",
+              },
+              {
+                key: "communication" as const,
+                label: simpleMode
+                  ? "Communication, Design & Teamwork"
+                  : "Product Design & Communication",
+                min: 0,
+                max: 100,
+                suffix: "%",
+              },
+              {
+                key: "weeklyHours" as const,
+                label: "Weekly Study Hours Available",
+                min: 4,
+                max: 30,
+                suffix: " hrs/wk",
+              },
+            ].map((item) => (
+              <div key={item.key} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <label
+                    htmlFor={`sim-${item.key}`}
+                    className="font-medium text-zinc-200"
+                  >
+                    {item.label}
+                  </label>
+                  <span className="font-mono tabular-nums text-indigo-300 font-semibold">
+                    {persona.sliders[item.key]}
+                    {item.suffix}
+                  </span>
+                </div>
+                <input
+                  id={`sim-${item.key}`}
+                  type="range"
+                  min={item.min}
+                  max={item.max}
+                  value={persona.sliders[item.key]}
+                  onChange={(e) =>
+                    handleSliderChange(item.key, Number(e.target.value))
+                  }
+                  className="w-full accent-indigo-500 cursor-pointer"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Live 4-Week Action Plan */}
+          <div className="lg:col-span-6 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-zinc-200">
+                Live 4-Week Action Plan ({persona.sliders.weeklyHours} hrs/week)
+              </span>
+              {diagSource && (
+                <span className="font-mono text-zinc-400">
+                  Source:{" "}
+                  {diagSource === "gemini" ? "Live Gemini" : "Built-in Fallback"}
+                </span>
+              )}
+            </div>
+            <ul className="space-y-2.5 text-xs text-zinc-300 leading-relaxed">
+              {fourWeekPlan.map((line, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="font-mono text-indigo-400 shrink-0">
+                    W{i + 1}
+                  </span>
+                  <span>{line.replace(/^Week \d+ \([^)]+\):\s*/, "")}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -169,10 +463,12 @@ export function DashboardView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold text-zinc-100">
-              01. Career Discovery & Stream Diagnosis
+              01. Career Discovery &amp; Stream Diagnosis
             </h2>
             <p className="text-sm text-zinc-400">
-              Assess aptitudes, subject affinities, and risk appetite to lock your optimal path.
+              {simpleMode
+                ? "Answer 6 quick questions to see which career fits you best and why."
+                : "Assess aptitudes, subject affinities, and risk appetite to lock your optimal path."}
             </p>
           </div>
           <button
@@ -234,7 +530,7 @@ export function DashboardView({
               <button
                 type="button"
                 disabled={isDiagnosing}
-                onClick={handleRunDiagnostic}
+                onClick={() => handleRunDiagnostic(false)}
                 className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
@@ -274,7 +570,17 @@ export function DashboardView({
                     <p className="text-sm text-zinc-300 leading-relaxed">
                       {rec.rationale}
                     </p>
-                    <div className="pt-3 border-t border-zinc-800/80">
+
+                    <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/60 p-3 space-y-1">
+                      <div className="text-[11px] font-medium text-indigo-300">
+                        Why AI Recommended This
+                      </div>
+                      <p className="text-xs text-zinc-300 leading-relaxed">
+                        {rec.whyRecommended || rec.rationale}
+                      </p>
+                    </div>
+
+                    <div className="pt-2 border-t border-zinc-800/80">
                       <div className="text-xs text-zinc-400">
                         Next Immediate Milestone
                       </div>
@@ -303,56 +609,6 @@ export function DashboardView({
             })}
           </div>
         )}
-      </section>
-
-      {/* Proactive Morning Briefing & Next Actions */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
-          <div className="flex items-center gap-2.5">
-            <TrendingUp className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-lg font-semibold text-zinc-100">
-              Weekly Autonomous Briefing from Nexus
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("copilot")}
-            className="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Ask Nexus Copilot
-          </button>
-        </div>
-
-        <ul className="divide-y divide-zinc-800/80">
-          {persona.weeklyBriefing.map((item, i) => (
-            <li
-              key={i}
-              className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            >
-              <div className="flex items-start gap-3">
-                <span className="font-mono text-xs text-zinc-500 pt-0.5 tabular-nums">
-                  0{i + 1}
-                </span>
-                <span className="text-sm text-zinc-200">{item}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigate(
-                    i === 0
-                      ? "opportunities"
-                      : i === 1
-                        ? "roadmap"
-                        : "identity"
-                  )
-                }
-                className="text-xs font-medium text-zinc-300 hover:text-white px-3 py-1.5 rounded-md border border-zinc-800 hover:border-zinc-600 transition-colors self-start sm:self-center whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Open Workspace
-              </button>
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   );

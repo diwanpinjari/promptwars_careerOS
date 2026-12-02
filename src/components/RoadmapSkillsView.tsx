@@ -8,6 +8,7 @@ import {
   Plus,
 } from "lucide-react";
 import {
+  AiSource,
   MilestoneStatus,
   PersonaProfile,
   RoadmapPhase,
@@ -15,11 +16,13 @@ import {
 import {
   cycleMilestoneStatus,
   scoreDailyChallenge,
+  SIMPLE_MODE_LABELS,
 } from "../state/careerLogic";
 import { generateBranchRoadmap } from "../services/aiService";
 
 interface RoadmapSkillsViewProps {
   persona: PersonaProfile;
+  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
@@ -39,10 +42,12 @@ function getStatusTextAndColor(status: MilestoneStatus): string {
 
 export function RoadmapSkillsView({
   persona,
+  simpleMode,
   onUpdatePersona,
   onNotify,
 }: RoadmapSkillsViewProps) {
   const [isSwitchingBranch, setIsSwitchingBranch] = useState(false);
+  const [branchSource, setBranchSource] = useState<AiSource | null>(null);
 
   const activeCareer =
     persona.recommendations.find((r) => r.id === persona.selectedCareerId) ??
@@ -60,6 +65,7 @@ export function RoadmapSkillsView({
       persona.stage,
       branch
     );
+    setBranchSource(res.source);
     onUpdatePersona((prev) => ({
       ...prev,
       selectedBranch: branch,
@@ -124,11 +130,24 @@ export function RoadmapSkillsView({
       {/* Header & Branch Switcher */}
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-xs text-zinc-400">
-            Active Path · {activeCareer?.title}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <span>Active Path · {activeCareer?.title}</span>
+            {branchSource && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono text-zinc-300">
+                  Source:{" "}
+                  {branchSource === "gemini"
+                    ? "Live Gemini"
+                    : "Built-in Fallback"}
+                </span>
+              </>
+            )}
           </div>
           <h1 className="text-2xl font-bold text-zinc-50">
-            4-Phase Roadmap & Skill Mastery
+            {simpleMode
+              ? "Step-by-Step Study Plan & Skill Check"
+              : "4-Phase Roadmap & Skill Mastery"}
           </h1>
           <p className="text-sm text-zinc-400">
             Click any milestone status to cycle Not Started, In Progress, and Completed.
@@ -138,7 +157,7 @@ export function RoadmapSkillsView({
         <div className="flex flex-wrap items-center gap-2 bg-zinc-950 p-1 rounded-lg border border-zinc-800 self-start lg:self-center">
           <span className="px-2.5 text-xs text-zinc-400 inline-flex items-center gap-1.5">
             <GitBranch className="w-3.5 h-3.5" />
-            Branch:
+            {simpleMode ? "Focus:" : "Branch:"}
           </span>
           {branches.map((branch) => {
             const active = branch === persona.selectedBranch;
@@ -188,7 +207,10 @@ export function RoadmapSkillsView({
 
               <div className="divide-y divide-zinc-800/80">
                 {items.map((milestone) => (
-                  <div key={milestone.id} className="py-3 first:pt-0 last:pb-0 space-y-2">
+                  <div
+                    key={milestone.id}
+                    className="py-3 first:pt-0 last:pb-0 space-y-2"
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-sm font-medium text-zinc-100 leading-snug">
                         {milestone.title}
@@ -233,10 +255,14 @@ export function RoadmapSkillsView({
           <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
             <div>
               <h2 className="text-lg font-semibold text-zinc-100">
-                Skill Gap Matrix vs. Industry Benchmark
+                {simpleMode
+                  ? SIMPLE_MODE_LABELS.skillGap.simple
+                  : SIMPLE_MODE_LABELS.skillGap.pro}
               </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Solid bar shows your current readiness; vertical tick shows target benchmark.
+                {simpleMode
+                  ? "Purple bar = where you are now. White line = goal level. Click +5% after practicing."
+                  : "Solid bar shows your current readiness; vertical tick shows target benchmark."}
               </p>
             </div>
           </div>

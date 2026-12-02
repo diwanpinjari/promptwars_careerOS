@@ -11,6 +11,7 @@ import {
   Target,
 } from "lucide-react";
 import {
+  BulletCoachResult,
   EligibilityAnalysis,
   InterviewTurn,
   KanbanColumn,
@@ -18,13 +19,18 @@ import {
 } from "../types/career";
 import {
   analyzeJobEligibility,
+  coachSingleBullet,
   runMockInterviewTurn,
   scanResumeWithAI,
 } from "../services/aiService";
-import { moveKanbanApplication } from "../state/careerLogic";
+import {
+  moveKanbanApplication,
+  SIMPLE_MODE_LABELS,
+} from "../state/careerLogic";
 
 interface IdentityResumeViewProps {
   persona: PersonaProfile;
+  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
@@ -38,6 +44,7 @@ const KANBAN_COLUMNS: KanbanColumn[] = [
 
 export function IdentityResumeView({
   persona,
+  simpleMode,
   onUpdatePersona,
   onNotify,
 }: IdentityResumeViewProps) {
@@ -50,6 +57,16 @@ export function IdentityResumeView({
   const [isScanning, setIsScanning] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
+  // Single-Bullet XYZ Coach State
+  const [singleBullet, setSingleBullet] = useState(
+    "Built a Python script and web dashboard for student attendance tracking."
+  );
+  const [bulletResult, setBulletResult] = useState<BulletCoachResult | null>(
+    null
+  );
+  const [isCoachingBullet, setIsCoachingBullet] = useState(false);
+  const [copiedSingle, setCopiedSingle] = useState(false);
+
   // Mock Interviewer State
   const activeCareer =
     persona.recommendations.find((r) => r.id === persona.selectedCareerId) ??
@@ -57,7 +74,7 @@ export function IdentityResumeView({
   const [interviewTurns, setInterviewTurns] = useState<InterviewTurn[]>([
     {
       role: "interviewer",
-      text: `Turn 1/3 (Project Deep Dive): Walk me through a recent project or technical challenge you built for ${activeCareer?.title ?? "your target role"}. What architecture choice mattered most?`,
+      text: `Turn 1/3 (Project Deep Dive): Walk me through a recent project or technical challenge you built for ${activeCareer?.title ?? "your target role"}. What choice mattered most?`,
     },
   ]);
   const [interviewTurnNum, setInterviewTurnNum] = useState(1);
@@ -93,9 +110,25 @@ export function IdentityResumeView({
     setIsScanning(false);
     onNotify(
       res.source === "gemini"
-        ? `ATS Scan Complete: ${res.data.atsScore}/100`
+        ? `Live Gemini ATS Scan: ${res.data.atsScore}/100`
         : res.notice || `ATS Score: ${res.data.atsScore}/100`
     );
+  }
+
+  async function handleCoachSingleBullet(e: React.FormEvent) {
+    e.preventDefault();
+    if (singleBullet.trim().length < 8) {
+      onNotify("Enter a resume bullet point first.");
+      return;
+    }
+    setIsCoachingBullet(true);
+    const res = await coachSingleBullet(
+      singleBullet,
+      activeCareer?.title ?? "Software Engineer"
+    );
+    setBulletResult(res.data);
+    setIsCoachingBullet(false);
+    onNotify(`Bullet scored ${res.data.score}/100 and rewritten with XYZ.`);
   }
 
   async function handleCopyRewrite(text: string, idx: number) {
@@ -104,6 +137,17 @@ export function IdentityResumeView({
       setCopiedIdx(idx);
       setTimeout(() => setCopiedIdx(null), 1600);
       onNotify("Copied XYZ rewrite.");
+    } catch {
+      onNotify("Unable to copy automatically.");
+    }
+  }
+
+  async function handleCopySingleBullet(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedSingle(true);
+      setTimeout(() => setCopiedSingle(false), 1600);
+      onNotify("Copied XYZ bullet rewrite.");
     } catch {
       onNotify("Unable to copy automatically.");
     }
@@ -131,7 +175,10 @@ export function IdentityResumeView({
         role: "candidate",
         text: currentAnswer,
         score: res.data.score,
+        rubric: res.data.rubric,
         feedback: res.data.feedback,
+        nextTip: res.data.nextTip,
+        source: res.source,
       },
     ];
 
@@ -153,7 +200,7 @@ export function IdentityResumeView({
     setInterviewTurns([
       {
         role: "interviewer",
-        text: `Turn 1/3 (Project Deep Dive): Walk me through a recent project or technical challenge you built for ${activeCareer?.title ?? "your target role"}. What architecture choice mattered most?`,
+        text: `Turn 1/3 (Project Deep Dive): Walk me through a recent project or technical challenge you built for ${activeCareer?.title ?? "your target role"}. What choice mattered most?`,
       },
     ]);
     setInterviewTurnNum(1);
@@ -218,29 +265,31 @@ export function IdentityResumeView({
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="text-xs text-zinc-400">
-            Professional Identity & Placement Readiness
+            Professional Identity &amp; Placement Readiness
           </div>
           <h1 className="text-2xl font-bold text-zinc-50 mt-0.5">
-            Resume Scanner, Mock Interviews & Job Tracker
+            {simpleMode
+              ? "Resume Builder, Practice Interviews & Job Tracker"
+              : "Resume Scanner, Mock Interviews & Job Tracker"}
           </h1>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800 self-start lg:self-center shrink-0 overflow-x-auto max-w-full">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800 self-start lg:self-center max-w-full">
           <button
             type="button"
             onClick={() => setSubTab("resume")}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               subTab === "resume"
                 ? "bg-indigo-600 text-white"
                 : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            Resume & XYZ Scanner
+            Resume &amp; XYZ Coach
           </button>
           <button
             type="button"
             onClick={() => setSubTab("interview")}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               subTab === "interview"
                 ? "bg-indigo-600 text-white"
                 : "text-zinc-400 hover:text-zinc-100"
@@ -251,138 +300,245 @@ export function IdentityResumeView({
           <button
             type="button"
             onClick={() => setSubTab("tracker")}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               subTab === "tracker"
                 ? "bg-indigo-600 text-white"
                 : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            Kanban & Eligibility
+            Kanban &amp; Eligibility
           </button>
         </div>
       </section>
 
-      {/* Sub-Tab 1: AI Resume & LinkedIn Scanner */}
+      {/* Sub-Tab 1: Single-Bullet XYZ Coach + Full Resume Scanner */}
       {subTab === "resume" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <FileSearch className="w-4 h-4 text-indigo-400 shrink-0" />
-                <h2 className="text-lg font-semibold text-zinc-100 whitespace-nowrap">
-                  Resume / LinkedIn Draft
+        <div className="space-y-6">
+          {/* Quick Single-Bullet Google XYZ Coach */}
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+              <div>
+                <h2 className="text-base font-semibold text-zinc-100">
+                  {simpleMode
+                    ? SIMPLE_MODE_LABELS.xyz.simple
+                    : "Quick Single-Bullet Google XYZ Coach"}
                 </h2>
-              </div>
-              <div className="text-xs text-zinc-400 truncate">
-                Target: {activeCareer?.title}
-              </div>
-            </div>
-
-            <label htmlFor="resume-editor" className="sr-only">
-              Paste resume or LinkedIn bullets
-            </label>
-            <textarea
-              id="resume-editor"
-              rows={11}
-              value={resumeDraft}
-              onChange={(e) => setResumeDraft(e.target.value)}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-sm font-mono text-zinc-200 focus:outline-none focus:border-indigo-500 leading-relaxed"
-            />
-
-            <button
-              type="button"
-              disabled={isScanning}
-              onClick={handleScanResume}
-              className="w-full px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>
-                {isScanning
-                  ? "Scanning ATS & XYZ Impact..."
-                  : "Scan Resume & Rewrite with XYZ Formula"}
-              </span>
-            </button>
-          </section>
-
-          <section className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6">
-            {!persona.resumeScan ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
-                <FileSearch className="w-8 h-8 text-zinc-600" />
-                <h3 className="text-base font-medium text-zinc-200">
-                  Ready to Audit Your Resume
-                </h3>
-                <p className="text-sm text-zinc-400 max-w-md">
-                  Click "Scan Resume & Rewrite with XYZ Formula" to get an ATS readiness score, missing role keywords, and quantified Google XYZ rewrites.
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Paste 1 rough sentence from your resume or project to get an instant score and Google XYZ upgrade.
                 </p>
               </div>
-            ) : (
-              <>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
-                  <div>
-                    <div className="text-xs text-zinc-400">
-                      ATS Readiness Score
-                    </div>
-                    <div className="text-3xl font-bold font-mono tabular-nums text-emerald-400 mt-0.5">
-                      {persona.resumeScan.atsScore}/100
-                    </div>
-                  </div>
-                  <p className="text-sm text-zinc-300 max-w-md leading-relaxed">
-                    {persona.resumeScan.summary}
-                  </p>
-                </div>
+              {bulletResult?.source && (
+                <span className="text-xs font-mono text-zinc-400 shrink-0">
+                  Source:{" "}
+                  {bulletResult.source === "gemini"
+                    ? "Live Gemini"
+                    : "Built-in Fallback"}
+                </span>
+              )}
+            </div>
 
-                <div className="space-y-2">
-                  <div className="text-xs font-medium text-zinc-400">
-                    Missing Role Keywords to Weave In
-                  </div>
-                  <div className="text-sm font-mono text-amber-300">
-                    {persona.resumeScan.missingKeywords.join("  ·  ")}
-                  </div>
-                </div>
+            <form
+              onSubmit={handleCoachSingleBullet}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+            >
+              <label htmlFor="single-bullet-input" className="sr-only">
+                Rough resume bullet
+              </label>
+              <input
+                id="single-bullet-input"
+                type="text"
+                value={singleBullet}
+                onChange={(e) => setSingleBullet(e.target.value)}
+                placeholder="e.g., Worked on backend APIs for student portal"
+                className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                disabled={isCoachingBullet}
+                className="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>
+                  {isCoachingBullet ? "Scoring..." : "Score & Rewrite Bullet"}
+                </span>
+              </button>
+            </form>
 
-                <div className="space-y-3 pt-2">
-                  <div className="text-xs font-medium text-zinc-400">
-                    Google XYZ Formula Upgrades ("Accomplished [X], as measured by [Y], by doing [Z]")
-                  </div>
-                  <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg bg-zinc-950/60">
-                    {persona.resumeScan.xyzRewrites.map((item, idx) => (
-                      <div key={idx} className="p-4 space-y-2.5">
-                        <div className="text-xs text-zinc-400 line-through">
-                          Before: {item.original}
-                        </div>
-                        <div className="flex items-start justify-between gap-3">
-                          <p className="text-sm text-emerald-200 leading-relaxed">
-                            {item.improved}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyRewrite(item.improved, idx)}
-                            className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 shrink-0 inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            {copiedIdx === idx ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                <span>Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+            {bulletResult && (
+              <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-mono tabular-nums text-emerald-400 font-semibold">
+                    Bullet Impact Score: {bulletResult.score}/100
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopySingleBullet(bulletResult.improved)
+                    }
+                    className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedSingle ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Rewrite</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-              </>
+                <p className="text-sm text-emerald-200 leading-relaxed">
+                  {bulletResult.improved}
+                </p>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Why this works: {bulletResult.explanation}
+                </p>
+              </div>
             )}
           </section>
+
+          {/* Full Resume Draft & ATS Scanner */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <section className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <FileSearch className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <h2 className="text-lg font-semibold text-zinc-100 whitespace-nowrap">
+                    Full Resume / LinkedIn Draft
+                  </h2>
+                </div>
+                <div className="text-xs text-zinc-400 truncate">
+                  Target: {activeCareer?.title}
+                </div>
+              </div>
+
+              <label htmlFor="resume-editor" className="sr-only">
+                Paste resume or LinkedIn bullets
+              </label>
+              <textarea
+                id="resume-editor"
+                rows={10}
+                value={resumeDraft}
+                onChange={(e) => setResumeDraft(e.target.value)}
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-sm font-mono text-zinc-200 focus:outline-none focus:border-indigo-500 leading-relaxed"
+              />
+
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={handleScanResume}
+                className="w-full px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>
+                  {isScanning
+                    ? "Scanning ATS & XYZ Impact..."
+                    : "Scan Full Resume & Rewrite"}
+                </span>
+              </button>
+            </section>
+
+            <section className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6">
+              {!persona.resumeScan ? (
+                <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+                  <FileSearch className="w-8 h-8 text-zinc-600" />
+                  <h3 className="text-base font-medium text-zinc-200">
+                    Ready to Audit Your Full Resume
+                  </h3>
+                  <p className="text-sm text-zinc-400 max-w-md">
+                    Click &quot;Scan Full Resume &amp; Rewrite&quot; to get your score, missing role keywords, and quantified Google XYZ rewrites.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                        <span>
+                          {simpleMode
+                            ? SIMPLE_MODE_LABELS.ats.simple
+                            : SIMPLE_MODE_LABELS.ats.pro}
+                        </span>
+                        {persona.resumeScan.source && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono text-zinc-300">
+                              {persona.resumeScan.source === "gemini"
+                                ? "Live Gemini"
+                                : "Built-in Fallback"}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <div className="text-3xl font-bold font-mono tabular-nums text-emerald-400 mt-0.5">
+                        {persona.resumeScan.atsScore}/100
+                      </div>
+                    </div>
+                    <p className="text-sm text-zinc-300 max-w-md leading-relaxed">
+                      {persona.resumeScan.summary}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-xs font-medium text-zinc-400">
+                      Missing Role Keywords to Weave In
+                    </div>
+                    <div className="text-sm font-mono text-amber-300">
+                      {persona.resumeScan.missingKeywords.join("  ·  ")}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 pt-2">
+                    <div className="text-xs font-medium text-zinc-400">
+                      {simpleMode
+                        ? SIMPLE_MODE_LABELS.xyz.simple
+                        : SIMPLE_MODE_LABELS.xyz.pro}
+                    </div>
+                    <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg bg-zinc-950/60">
+                      {persona.resumeScan.xyzRewrites.map((item, idx) => (
+                        <div key={idx} className="p-4 space-y-2.5">
+                          <div className="text-xs text-zinc-400 line-through">
+                            Before: {item.original}
+                          </div>
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm text-emerald-200 leading-relaxed">
+                              {item.improved}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopyRewrite(item.improved, idx)
+                              }
+                              className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 shrink-0 inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              {copiedIdx === idx ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
         </div>
       )}
 
-      {/* Sub-Tab 2: Interactive 3-Turn Mock Interviewer */}
+      {/* Sub-Tab 2: Interactive 3-Turn Mock Interviewer with Rubric */}
       {subTab === "interview" && (
         <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
@@ -390,7 +546,9 @@ export function IdentityResumeView({
               <MessageSquare className="w-5 h-5 text-indigo-400" />
               <div>
                 <h2 className="text-lg font-semibold text-zinc-100">
-                  3-Turn Technical & Behavioral Flash Interview
+                  {simpleMode
+                    ? SIMPLE_MODE_LABELS.mockInterview.simple
+                    : SIMPLE_MODE_LABELS.mockInterview.pro}
                 </h2>
                 <p className="text-xs text-zinc-400">
                   Calibrated for {persona.stage} · {activeCareer?.title}
@@ -410,33 +568,75 @@ export function IdentityResumeView({
             {interviewTurns.map((turn, idx) => (
               <div
                 key={idx}
-                className={`rounded-lg border p-4 space-y-2 ${
+                className={`rounded-lg border p-4 space-y-2.5 ${
                   turn.role === "interviewer"
                     ? "border-zinc-800 bg-zinc-950/70"
                     : "border-indigo-500/30 bg-indigo-950/20"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
                   <span className="font-medium text-zinc-200">
                     {turn.role === "interviewer"
                       ? "Interviewer"
                       : `${persona.name} (Your Answer)`}
                   </span>
-                  {typeof turn.score === "number" && (
-                    <span className="font-mono tabular-nums text-emerald-400 font-semibold">
-                      Turn Score: {turn.score}/100
-                    </span>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {turn.source && (
+                      <span className="font-mono text-zinc-400">
+                        {turn.source === "gemini"
+                          ? "Live Gemini"
+                          : "Built-in Fallback"}
+                      </span>
+                    )}
+                    {typeof turn.score === "number" && (
+                      <span className="font-mono tabular-nums text-emerald-400 font-semibold">
+                        Overall: {turn.score}/100
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm text-zinc-100 leading-relaxed">
                   {turn.text}
                 </p>
+
+                {turn.rubric && (
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-800/80 text-xs font-mono tabular-nums">
+                    <div>
+                      <span className="text-zinc-400">Clarity: </span>
+                      <span className="text-zinc-100 font-semibold">
+                        {turn.rubric.clarity}/100
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">Depth: </span>
+                      <span className="text-zinc-100 font-semibold">
+                        {turn.rubric.depth}/100
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">Practicality: </span>
+                      <span className="text-zinc-100 font-semibold">
+                        {turn.rubric.practicality}/100
+                      </span>
+                    </div>
+                  </div>
+                )}
+
                 {turn.feedback && (
-                  <p className="text-xs text-zinc-300 pt-2 border-t border-zinc-800/80">
+                  <p className="text-xs text-zinc-300 pt-1">
                     <span className="font-semibold text-indigo-300">
-                      Real-Time Feedback:{" "}
+                      Feedback:{" "}
                     </span>
                     {turn.feedback}
+                  </p>
+                )}
+
+                {turn.nextTip && (
+                  <p className="text-xs text-amber-200/90">
+                    <span className="font-semibold text-amber-300">
+                      Next-Time Tip:{" "}
+                    </span>
+                    {turn.nextTip}
                   </p>
                 )}
               </div>
@@ -465,7 +665,7 @@ export function IdentityResumeView({
                 rows={3}
                 value={interviewAnswer}
                 onChange={(e) => setInterviewAnswer(e.target.value)}
-                placeholder="Type your structured STAR or technical response..."
+                placeholder="Type your answer (include what you built, one number/result, and why you chose that approach)..."
                 className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
               />
               <div className="flex justify-end">
@@ -475,7 +675,7 @@ export function IdentityResumeView({
                   className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium transition-colors cursor-pointer"
                 >
                   {isInterviewLoading
-                    ? "Evaluating Answer..."
+                    ? "Scoring Clarity, Depth & Practicality..."
                     : `Submit Turn ${interviewTurnNum}/3`}
                 </button>
               </div>
@@ -487,7 +687,6 @@ export function IdentityResumeView({
       {/* Sub-Tab 3: Kanban Placement Tracker & Role Eligibility Analyzer */}
       {subTab === "tracker" && (
         <div className="space-y-8">
-          {/* Quick Add Application */}
           <form
             onSubmit={handleAddApplication}
             className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
@@ -614,7 +813,9 @@ export function IdentityResumeView({
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-indigo-400" />
                 <h2 className="text-lg font-semibold text-zinc-100">
-                  Role Eligibility Analyzer
+                  {simpleMode
+                    ? SIMPLE_MODE_LABELS.eligibility.simple
+                    : SIMPLE_MODE_LABELS.eligibility.pro}
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
@@ -654,8 +855,18 @@ export function IdentityResumeView({
                 <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-5 space-y-4">
                   <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                     <div>
-                      <div className="text-xs text-zinc-400">
-                        Profile Fit Verdict
+                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                        <span>Profile Fit Verdict</span>
+                        {eligibilityResult.source && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono text-zinc-300">
+                              {eligibilityResult.source === "gemini"
+                                ? "Live Gemini"
+                                : "Built-in Fallback"}
+                            </span>
+                          </>
+                        )}
                       </div>
                       <div className="text-base font-semibold text-zinc-100">
                         {eligibilityResult.verdict}

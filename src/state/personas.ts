@@ -1,6 +1,6 @@
-import { PersonaId, PersonaProfile } from "../types/career";
+import { PersonaProfile } from "../types/career";
 
-export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
+export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfile> = {
   diwan: {
     id: "diwan",
     name: "Diwan",
@@ -10,6 +10,12 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
     avatarUrl: "/src/assets/images/avatar_diwan_student_1796217245299.jpg",
     goalSummary:
       "Ship 2 hackathon-grade full-stack AI web apps, build GitHub proof-of-work, and land a sophomore engineering internship.",
+    sliders: {
+      coding: 62,
+      building: 72,
+      communication: 60,
+      weeklyHours: 14,
+    },
     diagnosticCompleted: true,
     diagnosticAnswers: {
       affinity: "Logic puzzles, algorithms, and building software tools",
@@ -31,6 +37,8 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         matchPercentage: 95,
         rationale:
           "Combines your enjoyment of rapid prototyping with TypeScript, React, API orchestration, and applied Gemini workflows—ideal for winning hackathons in your 1st and 2nd year.",
+        whyRecommended:
+          "Chosen for your 1st Year CSE stage, strong Building score (72%), and 14 hrs/week cadence—giving you fast visible hackathon demos.",
         demandIndex: "+42% Demand · 2026–2030",
         nextMilestone:
           "Specialize in TypeScript + REST APIs + LLM structured JSON pipelines before Semester 3.",
@@ -42,6 +50,8 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         matchPercentage: 89,
         rationale:
           "Leverages your Python foundation toward RAG pipelines, vector search, evaluation harnesses, and model-serving APIs.",
+        whyRecommended:
+          "Strong secondary match driven by your Coding score (62%) and Python/API fundamentals.",
         demandIndex: "+38% Demand · 2026–2030",
         nextMilestone:
           "Take Linear Algebra + Probability seriously and ship one retrieval-augmented QA app.",
@@ -53,6 +63,8 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         matchPercentage: 82,
         rationale:
           "Great if you enjoy infrastructure automation, Docker, CI/CD, and building reliable backend platforms.",
+        whyRecommended:
+          "A solid long-term option if you lean further into backend reliability and cloud tooling.",
         demandIndex: "+29% Demand · 2026–2030",
         nextMilestone:
           "Containerize your first Express + Postgres service and deploy with automated tests.",
@@ -231,6 +243,12 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         ],
         showcaseTags: ["React", "Campus Utility", "Clean UX"],
         started: true,
+        shipChecklist: {
+          publicRepo: true,
+          noSecrets: true,
+          liveDemo: false,
+          readmeReady: false,
+        },
       },
       {
         id: "proj-2",
@@ -247,6 +265,12 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         ],
         showcaseTags: ["Developer Tools", "Gemini JSON Schema", "Full-Stack"],
         started: false,
+        shipChecklist: {
+          publicRepo: false,
+          noSecrets: false,
+          liveDemo: false,
+          readmeReady: false,
+        },
       },
       {
         id: "proj-3",
@@ -263,6 +287,12 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         ],
         showcaseTags: ["FinTech", "Data Viz", "Tested Logic"],
         started: false,
+        shipChecklist: {
+          publicRepo: false,
+          noSecrets: false,
+          liveDemo: false,
+          readmeReady: false,
+        },
       },
     ],
     opportunities: [
@@ -271,52 +301,60 @@ export const PERSONA_SEED_DATA: Record<PersonaId, PersonaProfile> = {
         title: "PromptWars x InTheLoop National Buildathon",
         organizer: "InTheLoop & Google Developer Groups",
         category: "Buildathon",
+        targetStage: "Early College",
         daysLeft: 2,
         prizeOrStipend: "₹2,50,000 Pool + Cloud Credits",
         matchScore: 96,
         eligibilityReason:
           "Open to 1st-year undergrads building Gemini-powered web applications.",
-        skillsSharpened: ["TypeScript", "Gemini API", "Rapid Prototyping"],
+        skillsSharpened: ["TypeScript & React", "AI SDK", "Rapid Prototyping"],
         bookmarked: true,
+        addedToActionPlan: true,
       },
       {
         id: "opp-2",
         title: "Smart India Hackathon (SIH) Internal Qualifier",
         organizer: "Ministry of Education Innovation Cell",
         category: "Hackathon",
+        targetStage: "Early College",
         daysLeft: 5,
         prizeOrStipend: "₹1,00,000 Winner Grant",
         matchScore: 91,
         eligibilityReason:
           "Your full-stack React + Node skills align with Student Innovation & EdTech problem statements.",
-        skillsSharpened: ["System Architecture", "Team Collaboration", "Pitching"],
+        skillsSharpened: ["System Design", "Node.js", "Pitching"],
         bookmarked: false,
+        addedToActionPlan: false,
       },
       {
         id: "opp-3",
         title: "Google Summer of Code (GSoC) Contributor Prep Track",
         organizer: "Google Open Source",
         category: "Open Source",
+        targetStage: "All",
         daysLeft: 19,
         prizeOrStipend: "$1,500–$3,000 Stipend",
         matchScore: 84,
         eligibilityReason:
           "Ideal milestone to start picking Good First Issues in TypeScript/Python orgs now.",
-        skillsSharpened: ["Git Workflows", "Code Review", "Open Source"],
+        skillsSharpened: ["Git, Testing", "Open Source", "TypeScript"],
         bookmarked: false,
+        addedToActionPlan: false,
       },
       {
         id: "opp-4",
         title: "Razorpay FTX Sophomore Product Internship",
         organizer: "Razorpay Campus",
         category: "Internship",
+        targetStage: "Early College",
         daysLeft: 12,
         prizeOrStipend: "₹45,000 / month",
         matchScore: 79,
         eligibilityReason:
           "Requires 2 deployed projects and strong JavaScript/API fundamentals.",
-        skillsSharpened: ["REST APIs", "FinTech", "Testing"],
+        skillsSharpened: ["Node.js & REST APIs", "FinTech", "System Design"],
         bookmarked: false,
+        addedToActionPlan: false,
       },
     ],
     applications: [
@@ -353,6 +391,26 @@ Projects:
       "Finish Day 3 Express API validation drill to raise your Backend score toward 65%.",
       "Complete 4 more Hash Map problems before Friday to unlock the Intermediate DSA badge.",
     ],
+    weeklyTasks: [
+      {
+        id: "dwt-1",
+        text: "PromptWars x InTheLoop registration closes in 2 days — finalize your live demo link.",
+        targetTab: "opportunities",
+        done: false,
+      },
+      {
+        id: "dwt-2",
+        text: "Finish Day 3 Express API validation drill to raise Backend score.",
+        targetTab: "roadmap",
+        done: false,
+      },
+      {
+        id: "dwt-3",
+        text: "Complete CampusPulse README and live demo on Projects tab.",
+        targetTab: "projects",
+        done: false,
+      },
+    ],
     copilotMessages: [
       {
         id: "c1",
@@ -372,6 +430,12 @@ Projects:
     avatarUrl: "/src/assets/images/avatar_aarav_student_1796217245537.jpg",
     goalSummary:
       "Choose the right Class 11–12 stream with zero regret, build first coding/design projects, and map top college entrance pathways.",
+    sliders: {
+      coding: 34,
+      building: 42,
+      communication: 64,
+      weeklyHours: 8,
+    },
     diagnosticCompleted: false,
     diagnosticAnswers: {},
     selectedCareerId: "ai-product-builder",
@@ -383,6 +447,8 @@ Projects:
         matchPercentage: 93,
         rationale:
           "If you enjoy logical puzzles and want maximum flexibility across CS, AI, and engineering degrees, Science MPC (Math, Physics, Chemistry) with Computer Science keeps every top tech university path open.",
+        whyRecommended:
+          "Recommended because you are deciding your Class 11 stream and keeping Mathematics open preserves 100% of CS & AI degree paths at 8 hrs/week.",
         demandIndex: "+40% Demand · 2026–2030",
         nextMilestone:
           "Opt for Class 11 MPC + Computer Science / Python and build 1 small web utility before mid-terms.",
@@ -394,6 +460,8 @@ Projects:
         matchPercentage: 87,
         rationale:
           "If you prefer economics, business models, and applied math over physics/chemistry, Commerce + Applied Mathematics (MEC) pairs strongly with Python data analytics.",
+        whyRecommended:
+          "Great match for your Communication (64%) strength if you prefer economics and startups over Chemistry/Physics.",
         demandIndex: "+31% Demand · 2026–2030",
         nextMilestone:
           "Choose Commerce with Core/Applied Mathematics and learn spreadsheets + Python basics.",
@@ -405,6 +473,8 @@ Projects:
         matchPercentage: 84,
         rationale:
           "Combines visual clarity, psychology, and frontend prototyping—accessible from any stream with UCEED/NID portfolio preparation.",
+        whyRecommended:
+          "Fits your high Communication & Design score (64%) with creative visual building.",
         demandIndex: "+26% Demand · 2026–2030",
         nextMilestone:
           "Start a 7-day UI teardown journal and learn Figma component systems.",
@@ -582,6 +652,12 @@ Projects:
         ],
         showcaseTags: ["Beginner Friendly", "JavaScript", "Study Tool"],
         started: false,
+        shipChecklist: {
+          publicRepo: false,
+          noSecrets: false,
+          liveDemo: false,
+          readmeReady: false,
+        },
       },
       {
         id: "ap-2",
@@ -598,6 +674,12 @@ Projects:
         ],
         showcaseTags: ["EdTech", "React", "High School"],
         started: false,
+        shipChecklist: {
+          publicRepo: false,
+          noSecrets: false,
+          liveDemo: false,
+          readmeReady: false,
+        },
       },
     ],
     opportunities: [
@@ -606,26 +688,30 @@ Projects:
         title: "ATL Marathon & Young Innovators Ideathon",
         organizer: "Atal Innovation Mission",
         category: "Hackathon",
+        targetStage: "High School",
         daysLeft: 6,
         prizeOrStipend: "National Mentorship + Certificate",
         matchScore: 94,
         eligibilityReason:
           "Specifically designed for Class 6–12 students pitching real-world prototypes.",
-        skillsSharpened: ["Problem Framing", "Prototyping", "Presentation"],
+        skillsSharpened: ["Visual & Product Thinking", "Communication & Writing", "Logical Reasoning"],
         bookmarked: true,
+        addedToActionPlan: false,
       },
       {
         id: "ao-2",
         title: "Google Code-to-Learn & Junior Build Challenge",
         organizer: "Google for Education",
         category: "Buildathon",
+        targetStage: "High School",
         daysLeft: 14,
         prizeOrStipend: "Mentorship + Swag Kit",
         matchScore: 89,
         eligibilityReason:
           "Beginner-friendly Scratch/Python/Web track for high school entrants.",
-        skillsSharpened: ["Python", "Web Logic", "Storytelling"],
+        skillsSharpened: ["Python Basics", "Web Foundations", "Communication"],
         bookmarked: false,
+        addedToActionPlan: false,
       },
     ],
     applications: [
@@ -651,6 +737,26 @@ Activities:
       "Finish Day 2 of the Python micro-curriculum before starting Class 11 bridge classes.",
       "ATL Young Innovators Ideathon closes in 6 days — check eligibility in Opportunities.",
     ],
+    weeklyTasks: [
+      {
+        id: "awt-1",
+        text: "Complete the 6-question Career Diagnostic to lock MPC vs MEC.",
+        targetTab: "dashboard",
+        done: false,
+      },
+      {
+        id: "awt-2",
+        text: "Finish Day 2 Python variables & loops drill (CS50P).",
+        targetTab: "roadmap",
+        done: false,
+      },
+      {
+        id: "awt-3",
+        text: "Check ATL Young Innovators Ideathon eligibility (6 days left).",
+        targetTab: "opportunities",
+        done: false,
+      },
+    ],
     copilotMessages: [
       {
         id: "ac1",
@@ -670,6 +776,12 @@ Activities:
     avatarUrl: "/src/assets/images/avatar_sneha_student_1796217245511.jpg",
     goalSummary:
       "Raise ATS score above 88, pass technical & behavioral interviews, and convert 2 Tier-1 SWE / AI Engineer full-time offers.",
+    sliders: {
+      coding: 86,
+      building: 82,
+      communication: 74,
+      weeklyHours: 22,
+    },
     diagnosticCompleted: true,
     diagnosticAnswers: {
       affinity: "Logic puzzles, algorithms, and building software tools",
@@ -693,6 +805,8 @@ Activities:
         matchPercentage: 96,
         rationale:
           "Your internship projects and database coursework position you strongly for product backend roles integrating LLM services, caching, and reliable APIs.",
+        whyRecommended:
+          "Top fit for Final Year B.Tech with 86% Coding, 82% Building, and 22 hrs/week focused placement prep.",
         demandIndex: "+37% Demand · 2026–2030",
         nextMilestone:
           "Quantify latency/scale metrics across all 3 resume projects using the Google XYZ formula.",
@@ -704,6 +818,8 @@ Activities:
         matchPercentage: 90,
         rationale:
           "High interview conversion across Series A–C startups and established product teams.",
+        whyRecommended:
+          "High offer conversion rate leveraging your full-stack API and TypeScript fluency.",
         demandIndex: "+34% Demand · 2026–2030",
         nextMilestone:
           "Run 3 timed 3-turn mock interviews focusing on API trade-offs and frontend state.",
@@ -715,6 +831,8 @@ Activities:
         matchPercentage: 85,
         rationale:
           "Strong fit if you lean into observability, benchmark pipelines, and Python microservices.",
+        whyRecommended:
+          "Builds directly on your ScaleGate rate-limiting and observability work.",
         demandIndex: "+41% Demand · 2026–2030",
         nextMilestone:
           "Add automated evaluation harnesses to your capstone AI repository.",
@@ -892,6 +1010,12 @@ Activities:
         ],
         showcaseTags: ["System Design", "High Throughput", "Production Ready"],
         started: true,
+        shipChecklist: {
+          publicRepo: true,
+          noSecrets: true,
+          liveDemo: true,
+          readmeReady: true,
+        },
       },
       {
         id: "sp-2",
@@ -908,6 +1032,12 @@ Activities:
         ],
         showcaseTags: ["Databases", "Developer Tools", "TypeScript"],
         started: true,
+        shipChecklist: {
+          publicRepo: true,
+          noSecrets: true,
+          liveDemo: false,
+          readmeReady: true,
+        },
       },
     ],
     opportunities: [
@@ -916,26 +1046,30 @@ Activities:
         title: "Atlassian 2026–2027 New Grad SWE Hiring Challenge",
         organizer: "Atlassian Campus",
         category: "Internship",
+        targetStage: "Final Year",
         daysLeft: 3,
         prizeOrStipend: "₹36–42 LPA CTC",
         matchScore: 93,
         eligibilityReason:
           "Matches your backend systems experience and 250+ DSA foundation.",
-        skillsSharpened: ["Data Structures", "API Design", "Teamcraft"],
+        skillsSharpened: ["DSA & Timed Coding", "Backend APIs", "System Design"],
         bookmarked: true,
+        addedToActionPlan: true,
       },
       {
         id: "so-2",
         title: "CNCF Cloud Native Micro-Fellowship",
         organizer: "Cloud Native Computing Foundation",
         category: "Open Source",
+        targetStage: "Final Year",
         daysLeft: 9,
         prizeOrStipend: "$2,500 Fellowship",
         matchScore: 88,
         eligibilityReason:
           "Strong alignment with your ScaleGate gateway and container skills.",
-        skillsSharpened: ["Distributed Systems", "Go", "Observability"],
+        skillsSharpened: ["System Design", "Backend APIs", "Observability"],
         bookmarked: false,
+        addedToActionPlan: false,
       },
     ],
     applications: [
@@ -992,6 +1126,26 @@ Skills: TypeScript, Node.js, Go, PostgreSQL, Redis, Docker, React, Git`,
       "Atlassian New Grad SWE Hiring Challenge closes in 3 days — run the Eligibility Analyzer first.",
       "Scan your FinStack internship resume bullets with Google XYZ formula to boost ATS score above 85.",
       "Complete your System Design Mock Interview round before Friday's Atlassian technical screen.",
+    ],
+    weeklyTasks: [
+      {
+        id: "swt-1",
+        text: "Run Atlassian Eligibility Check (challenge closes in 3 days).",
+        targetTab: "identity",
+        done: false,
+      },
+      {
+        id: "swt-2",
+        text: "Upgrade 2 FinStack bullets with Google XYZ Scanner.",
+        targetTab: "identity",
+        done: false,
+      },
+      {
+        id: "swt-3",
+        text: "Complete 3-Turn System Design Mock Interview round.",
+        targetTab: "identity",
+        done: false,
+      },
     ],
     copilotMessages: [
       {

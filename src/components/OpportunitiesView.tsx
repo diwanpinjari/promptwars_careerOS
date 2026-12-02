@@ -1,23 +1,27 @@
 import { useState } from "react";
 import {
   Bookmark,
-  Briefcase,
+  CheckCircle2,
   Clock,
+  Plus,
   Search,
   Sparkles,
 } from "lucide-react";
 import {
   Opportunity,
   OpportunityCategory,
+  OpportunityStageFilter,
   PersonaProfile,
 } from "../types/career";
 import {
+  computeOpportunitySkillGap,
   filterOpportunities,
   getCountdownLabel,
 } from "../state/careerLogic";
 
 interface OpportunitiesViewProps {
   persona: PersonaProfile;
+  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
@@ -30,15 +34,32 @@ const CATEGORIES: Array<OpportunityCategory | "All"> = [
   "Internship",
 ];
 
+const STAGES: OpportunityStageFilter[] = [
+  "All Stages",
+  "High School",
+  "Early College",
+  "Final Year",
+];
+
 export function OpportunitiesView({
   persona,
+  simpleMode,
   onUpdatePersona,
   onNotify,
 }: OpportunitiesViewProps) {
   const [category, setCategory] = useState<OpportunityCategory | "All">("All");
+  const [stageFilter, setStageFilter] =
+    useState<OpportunityStageFilter>("All Stages");
+  const [urgentOnly, setUrgentOnly] = useState(false);
   const [query, setQuery] = useState("");
 
-  const filtered = filterOpportunities(persona.opportunities, category, query);
+  const filtered = filterOpportunities(
+    persona.opportunities,
+    category,
+    query,
+    stageFilter,
+    urgentOnly
+  );
 
   function handleToggleBookmark(id: string) {
     onUpdatePersona((prev) => ({
@@ -49,32 +70,60 @@ export function OpportunitiesView({
     }));
   }
 
-  function handleAddToTracker(opp: Opportunity) {
-    const alreadyExists = persona.applications.some(
-      (a) => a.company.toLowerCase() === opp.title.toLowerCase()
-    );
-    if (alreadyExists) {
-      onNotify(`${opp.title} is already in your Placement Tracker.`);
+  function handleAddToActionPlan(
+    opp: Opportunity,
+    missingSkills: string[]
+  ) {
+    if (opp.addedToActionPlan) {
+      onNotify(`"${opp.title}" is already in your weekly Action Plan.`);
       return;
     }
 
-    onUpdatePersona((prev) => ({
-      ...prev,
-      applications: [
-        {
-          id: `opp-app-${Date.now()}`,
-          company: opp.title,
-          role: `${opp.category} Candidate`,
-          location: opp.organizer,
-          compensation: opp.prizeOrStipend,
-          column: "Saved",
-          appliedDate: "Saved from Radar",
-          matchScore: opp.matchScore,
-        },
-        ...prev.applications,
-      ],
-    }));
-    onNotify(`Added "${opp.title}" to Placement Tracker (Saved).`);
+    const prepHint =
+      missingSkills.length > 0
+        ? `Brush up ${missingSkills[0]} and prep for ${opp.title}`
+        : `Prepare submission & team pitch for ${opp.title}`;
+
+    onUpdatePersona((prev) => {
+      const alreadyTracked = prev.applications.some(
+        (a) => a.company.toLowerCase() === opp.title.toLowerCase()
+      );
+      const nextApplications = alreadyTracked
+        ? prev.applications
+        : [
+            {
+              id: `opp-app-${Date.now()}`,
+              company: opp.title,
+              role: `${opp.category} Candidate`,
+              location: opp.organizer,
+              compensation: opp.prizeOrStipend,
+              column: "Saved" as const,
+              appliedDate: "Saved from Radar",
+              matchScore: opp.matchScore,
+            },
+            ...prev.applications,
+          ];
+
+      return {
+        ...prev,
+        opportunities: prev.opportunities.map((o) =>
+          o.id === opp.id ? { ...o, addedToActionPlan: true, bookmarked: true } : o
+        ),
+        weeklyTasks: [
+          {
+            id: `opp-task-${opp.id}-${Date.now()}`,
+            text: `${prepHint} (${getCountdownLabel(opp.daysLeft)}).`,
+            targetTab: "opportunities",
+            done: false,
+          },
+          ...prev.weeklyTasks,
+        ],
+        applications: nextApplications,
+      };
+    });
+    onNotify(
+      `Added "${opp.title}" to your weekly Action Plan & Placement Tracker.`
+    );
   }
 
   return (
@@ -87,45 +136,83 @@ export function OpportunitiesView({
               Live Discovery Feed · Tailored for {persona.stage}
             </div>
             <h1 className="text-2xl font-bold text-zinc-50 mt-0.5">
-              Hackathons, Buildathons & Internships Radar
+              {simpleMode
+                ? "Hackathons, Contests & Internships Matched to You"
+                : "Opportunity Matcher & Deadline Tracker"}
             </h1>
             <p className="text-sm text-zinc-400 mt-1">
-              Eligibility-matched opportunities with live closing countdowns.
+              {simpleMode
+                ? "See how well your skills match each event, what skills to learn first, and add prep steps in 1 click."
+                : "Filter by category, target stage, and urgency with real-time skill-gap calculation."}
             </p>
           </div>
         </div>
 
-        <div className="pt-4 border-t border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <label htmlFor="opp-search" className="sr-only">
-              Search hackathons, organizers, or skills
-            </label>
-            <input
-              id="opp-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search PromptWars, GSoC, TypeScript..."
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-10 pr-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
-            />
+        <div className="pt-4 border-t border-zinc-800 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <label htmlFor="opp-search" className="sr-only">
+                Search hackathons, organizers, or skills
+              </label>
+              <input
+                id="opp-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search PromptWars, GSoC, Python, TypeScript..."
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-10 pr-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    category === cat
+                      ? "bg-indigo-600 text-white"
+                      : "text-zinc-400 hover:text-zinc-100"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  category === cat
-                    ? "bg-indigo-600 text-white"
-                    : "text-zinc-400 hover:text-zinc-100"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800">
+              {STAGES.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStageFilter(st)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    stageFilter === st
+                      ? "bg-zinc-800 text-zinc-100"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setUrgentOnly((u) => !u)}
+              className={`px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+                urgentOnly
+                  ? "border-amber-500/60 bg-amber-500/15 text-amber-300"
+                  : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Closing Soon (&le;5 days)</span>
+            </button>
           </div>
         </div>
       </section>
@@ -134,12 +221,14 @@ export function OpportunitiesView({
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-10 text-center space-y-3">
           <p className="text-sm text-zinc-300">
-            No opportunities match your current filter or search query.
+            No opportunities match your current filters or search query.
           </p>
           <button
             type="button"
             onClick={() => {
               setCategory("All");
+              setStageFilter("All Stages");
+              setUrgentOnly(false);
               setQuery("");
             }}
             className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm text-zinc-100 cursor-pointer"
@@ -151,6 +240,8 @@ export function OpportunitiesView({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {filtered.map((opp) => {
             const urgent = opp.daysLeft <= 5;
+            const gap = computeOpportunitySkillGap(opp, persona.skills);
+
             return (
               <article
                 key={opp.id}
@@ -164,6 +255,12 @@ export function OpportunitiesView({
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{opp.organizer}</span>
+                      {opp.targetStage && opp.targetStage !== "All" && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{opp.targetStage}</span>
+                        </>
+                      )}
                     </div>
                     <span
                       className={`inline-flex items-center gap-1.5 font-mono tabular-nums font-medium ${
@@ -181,7 +278,7 @@ export function OpportunitiesView({
 
                   <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-300 tabular-nums">
                     <span className="text-emerald-400 font-semibold">
-                      {opp.matchScore}% Match
+                      {gap.skillMatchPercent}% Skill Match
                     </span>
                     <span aria-hidden="true" className="text-zinc-600">
                       ·
@@ -193,11 +290,28 @@ export function OpportunitiesView({
                     {opp.eligibilityReason}
                   </p>
 
-                  <div className="pt-2 text-xs text-zinc-400">
-                    <span className="text-zinc-500">Skills Sharpened: </span>
-                    <span className="text-zinc-200">
-                      {opp.skillsSharpened.join(" · ")}
-                    </span>
+                  {/* Skill Match & Missing Gap Breakdown */}
+                  <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/60 p-3 space-y-1.5 text-xs">
+                    <div>
+                      <span className="text-zinc-400">Matched Skills: </span>
+                      <span className="font-mono text-emerald-300">
+                        {gap.matchedSkills.length > 0
+                          ? gap.matchedSkills.join(" · ")
+                          : "General Problem Solving"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">
+                        {simpleMode
+                          ? "What You're Missing: "
+                          : "Missing Gaps: "}
+                      </span>
+                      <span className="font-mono text-amber-300">
+                        {gap.missingSkills.length > 0
+                          ? gap.missingSkills.join(" · ")
+                          : "None — Ready to Enter"}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -217,11 +331,26 @@ export function OpportunitiesView({
 
                   <button
                     type="button"
-                    onClick={() => handleAddToTracker(opp)}
-                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                    onClick={() =>
+                      handleAddToActionPlan(opp, gap.missingSkills)
+                    }
+                    className={`px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+                      opp.addedToActionPlan
+                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"
+                        : "bg-indigo-600 hover:bg-indigo-500 text-white"
+                    }`}
                   >
-                    <Briefcase className="w-3.5 h-3.5" />
-                    <span>Track Application</span>
+                    {opp.addedToActionPlan ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>In My Action Plan</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add to My Action Plan</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </article>
@@ -235,7 +364,10 @@ export function OpportunitiesView({
         <div className="flex items-start gap-3">
           <Sparkles className="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" />
           <p className="text-sm text-zinc-300">
-            Tracking opportunities automatically syncs them into your Kanban board inside <strong className="text-zinc-100">Identity & Resume</strong> so you never miss a submission window.
+            Clicking{" "}
+            <strong className="text-zinc-100">Add to My Action Plan</strong>{" "}
+            pushes a tailored prep task to your Dashboard checklist and saves the event in{" "}
+            <strong className="text-zinc-100">Identity &amp; Resume</strong>.
           </p>
         </div>
       </section>

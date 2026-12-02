@@ -1,4 +1,4 @@
-export type PersonaId = "diwan" | "aarav" | "sneha";
+export type PersonaId = "diwan" | "aarav" | "sneha" | "custom";
 
 export type WorkspaceTab =
   | "dashboard"
@@ -16,11 +16,21 @@ export type RoadmapPhase =
   | "Portfolio & Hackathons"
   | "Industry Placements";
 
+export type AiSource = "gemini" | "fallback";
+
+export interface SimulatorSliders {
+  coding: number; // 0-100
+  building: number; // 0-100
+  communication: number; // 0-100
+  weeklyHours: number; // 4-30
+}
+
 export interface CareerRecommendation {
   id: string;
   title: string;
   matchPercentage: number;
   rationale: string;
+  whyRecommended?: string;
   demandIndex: string;
   nextMilestone: string;
   branches: string[];
@@ -61,6 +71,13 @@ export interface DailyChallenge {
   answeredIndex: number | null;
 }
 
+export interface ShipChecklist {
+  publicRepo: boolean;
+  noSecrets: boolean;
+  liveDemo: boolean;
+  readmeReady: boolean;
+}
+
 export interface ProjectBlueprint {
   id: string;
   title: string;
@@ -72,6 +89,7 @@ export interface ProjectBlueprint {
   goodFirstIssues: string[];
   showcaseTags: string[];
   started?: boolean;
+  shipChecklist?: ShipChecklist;
 }
 
 export type OpportunityCategory =
@@ -80,17 +98,25 @@ export type OpportunityCategory =
   | "Open Source"
   | "Internship";
 
+export type OpportunityStageFilter =
+  | "All Stages"
+  | "High School"
+  | "Early College"
+  | "Final Year";
+
 export interface Opportunity {
   id: string;
   title: string;
   organizer: string;
   category: OpportunityCategory;
+  targetStage?: "High School" | "Early College" | "Final Year" | "All";
   daysLeft: number;
   prizeOrStipend: string;
   matchScore: number;
   eligibilityReason: string;
   skillsSharpened: string[];
   bookmarked?: boolean;
+  addedToActionPlan?: boolean;
 }
 
 export type KanbanColumn = "Saved" | "Applied" | "Interviewing" | "Offers";
@@ -114,6 +140,14 @@ export interface ResumeScanResult {
     original: string;
     improved: string;
   }>;
+  source?: AiSource;
+}
+
+export interface BulletCoachResult {
+  score: number;
+  improved: string;
+  explanation: string;
+  source?: AiSource;
 }
 
 export interface EligibilityAnalysis {
@@ -122,13 +156,23 @@ export interface EligibilityAnalysis {
   matchedSkills: string[];
   missingGaps: string[];
   actionTips: string[];
+  source?: AiSource;
+}
+
+export interface RubricScores {
+  clarity: number;
+  depth: number;
+  practicality: number;
 }
 
 export interface InterviewTurn {
   role: "interviewer" | "candidate";
   text: string;
   score?: number;
+  rubric?: RubricScores;
   feedback?: string;
+  nextTip?: string;
+  source?: AiSource;
 }
 
 export interface ChatMessage {
@@ -136,12 +180,36 @@ export interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   timestamp: string;
+  source?: AiSource;
 }
 
 export interface DiagnosticQuestion {
   id: string;
   prompt: string;
   options: string[];
+}
+
+export interface WeeklyActionTask {
+  id: string;
+  text: string;
+  targetTab: WorkspaceTab;
+  done: boolean;
+}
+
+export interface NextBestMove {
+  title: string;
+  reason: string;
+  ctaLabel: string;
+  targetTab: WorkspaceTab;
+  stepNumber: 1 | 2 | 3 | 4;
+}
+
+export interface CustomProfileInput {
+  name: string;
+  stage: string;
+  interests: string[];
+  weeklyHours: number;
+  goal: string;
 }
 
 export interface PersonaProfile {
@@ -152,6 +220,7 @@ export interface PersonaProfile {
   headline: string;
   avatarUrl: string;
   goalSummary: string;
+  sliders: SimulatorSliders;
   diagnosticCompleted: boolean;
   diagnosticAnswers: Record<string, string>;
   recommendations: CareerRecommendation[];
@@ -167,5 +236,6 @@ export interface PersonaProfile {
   resumeText: string;
   resumeScan: ResumeScanResult | null;
   weeklyBriefing: string[];
+  weeklyTasks: WeeklyActionTask[];
   copilotMessages: ChatMessage[];
 }

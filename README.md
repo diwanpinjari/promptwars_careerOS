@@ -66,4 +66,5 @@ CareerOS launches immediately in Guest mode with `localStorage` persistence and 
    npx tsx --test src/state/careerLogic.test.ts
    npm run lint
    npm run build
+   NODE_ENV=production npm start
    ```

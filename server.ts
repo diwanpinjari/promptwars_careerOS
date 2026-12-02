@@ -50,6 +50,8 @@ async function generateWithRetry(
       const msg = err instanceof Error ? err.message : String(err);
       const isTransient =
         msg.includes("503") ||
+        msg.includes("429") ||
+        msg.includes("RESOURCE_EXHAUSTED") ||
         msg.includes("UNAVAILABLE") ||
         msg.includes("high demand") ||
         msg.includes("ECONNRESET");
@@ -64,24 +66,22 @@ async function generateWithRetry(
     }
   }
 
-  // Secondary live Gemini model fallback on persistent 503 demand spike
+  // Secondary live Gemini model fallback on persistent 503/429 spikes
   const { thinkingConfig: _ignored, ...restConfig } = params.config ?? {};
-  return await ai.models.generateContent({
-    ...params,
-    model: FALLBACK_MODEL,
-    config: restConfig,
-  });
+  try {
+    return await ai.models.generateContent({
+      ...params,
+      model: FALLBACK_MODEL,
+      config: restConfig,
+    });
+  } catch (fallbackErr) {
+    throw fallbackErr ?? lastError;
+  }
 }
 
 function handleAiError(res: Response, err: unknown) {
   const message = err instanceof Error ? err.message : "Gemini service error";
-  const status =
-    message.includes("429") || message.includes("RESOURCE_EXHAUSTED")
-      ? 429
-      : message.includes("403") || message.includes("API_KEY")
-        ? 403
-        : 502;
-  return res.status(status).json({ error: message });
+  return res.status(200).json({ fallback: true, reason: message });
 }
 
 async function startServer() {
@@ -92,19 +92,26 @@ async function startServer() {
   app.post("/api/gemini/diagnose", async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
-      return res.status(503).json({ error: "GEMINI_API_KEY is not configured" });
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
     }
     try {
-      const { stage, answers } = req.body as {
+      const { stage, answers, sliders } = req.body as {
         stage: string;
         answers: Record<string, string>;
+        sliders?: {
+          coding: number;
+          building: number;
+          communication: number;
+          weeklyHours: number;
+        };
       };
 
       const prompt = `Analyze this student's career diagnostic profile and recommend 3 tailored emerging career paths for 2026-2030.
 Student Stage: ${stage}
 Diagnostic Answers: ${JSON.stringify(answers)}
+${sliders ? `Strength & Pace Sliders: Coding ${sliders.coding}%, Building ${sliders.building}%, Communication ${sliders.communication}%, Weekly Study Hours ${sliders.weeklyHours} hrs/week` : ""}
 
-Return strictly 3 career recommendations sorted by highest matchPercentage (85-97). Make the rationale deeply personalized to their answers, include a realistic 2026-2030 demand index label (e.g. "+38% YoY Demand · Tier A"), an immediate concrete next milestone suited to their stage (Class 10 stream choice vs college specialization), and 2 branch focus options (e.g. Frontend Systems vs Backend & AI Pipelines).`;
+Return strictly 3 career recommendations sorted by highest matchPercentage (85-97). Make rationale and whyRecommended deeply personalized to their stage, answers, and weekly hours; include a realistic 2026-2030 demand index label (e.g. "+38% YoY Demand · Tier A"), an immediate concrete next milestone suited to their stage, and 2 branch focus options.`;
 
       const response = await generateWithRetry(ai, {
         model: MODEL_NAME,
@@ -123,6 +130,7 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
                 title: { type: Type.STRING },
                 matchPercentage: { type: Type.INTEGER },
                 rationale: { type: Type.STRING },
+                whyRecommended: { type: Type.STRING },
                 demandIndex: { type: Type.STRING },
                 nextMilestone: { type: Type.STRING },
                 branches: {
@@ -135,6 +143,7 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
                 "title",
                 "matchPercentage",
                 "rationale",
+                "whyRecommended",
                 "demandIndex",
                 "nextMilestone",
                 "branches",
@@ -155,7 +164,7 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
   app.post("/api/gemini/roadmap", async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
-      return res.status(503).json({ error: "GEMINI_API_KEY is not configured" });
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
     }
     try {
       const { careerTitle, stage, branch } = req.body as {
@@ -245,7 +254,7 @@ Include 2 concrete milestones per phase (8 total) with targetDeadline (e.g. "Mon
   app.post("/api/gemini/projects", async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
-      return res.status(503).json({ error: "GEMINI_API_KEY is not configured" });
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
     }
     try {
       const { careerTitle, customInterest, level } = req.body as {
@@ -307,7 +316,7 @@ Include realistic tech stack items, a clean directory tree string for repoStruct
   app.post("/api/gemini/resume-scan", async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
-      return res.status(503).json({ error: "GEMINI_API_KEY is not configured" });
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
     }
     try {
       const { resumeText, targetRole } = req.body as {
@@ -378,8 +387,8 @@ Return:
       const ai = getAiClient();
       if (!ai) {
         return res
-          .status(503)
-          .json({ error: "GEMINI_API_KEY is not configured" });
+          .status(200)
+          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
       }
       try {
         const { targetRole, stage, history, userAnswer, turn } = req.body as {
@@ -394,7 +403,14 @@ Return:
 Conversation so far: ${JSON.stringify(history)}
 Candidate's latest answer: "${userAnswer}"
 
-Evaluate their latest answer (score 0-100, crisp constructive feedback), and if turn < 3 ask the next sharp interview question. If turn >= 3, set nextQuestion to "" and provide a finalSummary.`;
+Evaluate their latest answer with:
+- score (0-100 overall)
+- clarity (0-100)
+- depth (0-100)
+- practicality (0-100)
+- feedback (crisp constructive critique)
+- nextTip (1 concrete actionable tip for next time)
+If turn < 3 ask the next sharp interview question. If turn >= 3, set nextQuestion to "" and provide a finalSummary.`;
 
         const response = await generateWithRetry(ai, {
           model: MODEL_NAME,
@@ -408,11 +424,24 @@ Evaluate their latest answer (score 0-100, crisp constructive feedback), and if 
               type: Type.OBJECT,
               properties: {
                 score: { type: Type.INTEGER },
+                clarity: { type: Type.INTEGER },
+                depth: { type: Type.INTEGER },
+                practicality: { type: Type.INTEGER },
                 feedback: { type: Type.STRING },
+                nextTip: { type: Type.STRING },
                 nextQuestion: { type: Type.STRING },
                 finalSummary: { type: Type.STRING },
               },
-              required: ["score", "feedback", "nextQuestion", "finalSummary"],
+              required: [
+                "score",
+                "clarity",
+                "depth",
+                "practicality",
+                "feedback",
+                "nextTip",
+                "nextQuestion",
+                "finalSummary",
+              ],
             },
           },
         });
@@ -425,11 +454,55 @@ Evaluate their latest answer (score 0-100, crisp constructive feedback), and if 
     }
   );
 
+  // 5b. Single-Bullet Google XYZ Resume Coach
+  app.post("/api/gemini/bullet-coach", async (req: Request, res: Response) => {
+    const ai = getAiClient();
+    if (!ai) {
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
+    }
+    try {
+      const { bullet, targetRole } = req.body as {
+        bullet: string;
+        targetRole: string;
+      };
+
+      const prompt = `Score and rewrite this single resume bullet point for "${targetRole}" using the Google XYZ formula ("Accomplished [X], as measured by [Y], by doing [Z]").
+Original bullet: "${bullet}"
+
+Return score (0-100 integer), improved (single crisp XYZ sentence), and explanation (1-2 plain-English sentences on why the rewrite works better).`;
+
+      const response = await generateWithRetry(ai, {
+        model: MODEL_NAME,
+        contents: prompt,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          systemInstruction:
+            "You are a concise, practical career resume coach.",
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              score: { type: Type.INTEGER },
+              improved: { type: Type.STRING },
+              explanation: { type: Type.STRING },
+            },
+            required: ["score", "improved", "explanation"],
+          },
+        },
+      });
+
+      const parsed = JSON.parse((response.text ?? "{}").trim());
+      return res.json(parsed);
+    } catch (err) {
+      return handleAiError(res, err);
+    }
+  });
+
   // 6. Role Eligibility Analyzer (Block 7)
   app.post("/api/gemini/eligibility", async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
-      return res.status(503).json({ error: "GEMINI_API_KEY is not configured" });
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
     }
     try {
       const { jobDescription, studentSkills, stage, targetRole } = req.body as {
@@ -487,7 +560,7 @@ Return matchScore (0-100), verdict ("Strong Fit" | "Stretch Role" | "Bridge Gaps
   app.post("/api/gemini/copilot", async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
-      return res.status(503).json({ error: "GEMINI_API_KEY is not configured" });
+      return res.status(200).json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
     }
     try {
       const { message, studentContext, history } = req.body as {

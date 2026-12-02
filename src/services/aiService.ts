@@ -1,4 +1,5 @@
 import {
+  BulletCoachResult,
   CareerRecommendation,
   EligibilityAnalysis,
   InterviewTurn,
@@ -8,8 +9,13 @@ import {
   ResumeScanResult,
   RoadmapMilestone,
   RoadmapPhase,
+  RubricScores,
+  SimulatorSliders,
 } from "../types/career";
-import { buildStudentContextSummary } from "../state/careerLogic";
+import {
+  buildStudentContextSummary,
+  scoreSingleResumeBulletLocal,
+} from "../state/careerLogic";
 
 export interface ServiceResult<T> {
   data: T;
@@ -22,29 +28,34 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) {
     const errPayload = await res.json().catch(() => ({}));
     throw new Error(errPayload.error || `HTTP ${res.status}`);
   }
-  return res.json() as Promise<T>;
+  const json = (await res.json()) as T & { fallback?: boolean; reason?: string };
+  if (json && json.fallback) {
+    throw new Error(json.reason || "Using deterministic fallback");
+  }
+  return json;
 }
 
 export async function diagnoseCareerPaths(
   stage: string,
-  answers: Record<string, string>
+  answers: Record<string, string>,
+  sliders?: SimulatorSliders
 ): Promise<ServiceResult<CareerRecommendation[]>> {
   try {
     const res = await postJson<{ paths: CareerRecommendation[] }>(
       "/api/gemini/diagnose",
-      { stage, answers }
+      { stage, answers, sliders }
     );
     if (Array.isArray(res.paths) && res.paths.length > 0) {
       return { data: res.paths, source: "gemini" };
     }
     throw new Error("Empty paths returned");
   } catch {
-    // Deterministic tailored fallback based on diagnostic answers
     const isDesign =
       answers.affinity?.includes("Visual") ||
       answers.creation_style?.includes("brand");
@@ -54,6 +65,7 @@ export async function diagnoseCareerPaths(
     const isDataAI =
       answers.affinity?.includes("Mathematics") ||
       answers.creation_style?.includes("AI model");
+    const hrs = sliders?.weeklyHours ?? 10;
 
     const fallback: CareerRecommendation[] = isDesign
       ? [
@@ -63,6 +75,7 @@ export async function diagnoseCareerPaths(
             matchPercentage: 95,
             rationale:
               "Blends your visual storytelling strength with interactive prototyping and emerging AI product workflows.",
+            whyRecommended: `Matched to your ${stage} stage, visual focus, and ${hrs} hrs/week pace.`,
             demandIndex: "+34% Demand · 2026–2030",
             nextMilestone: isBeginner
               ? "Explore UCEED/Design fundamentals while keeping Math or Computer Science open."
@@ -75,6 +88,7 @@ export async function diagnoseCareerPaths(
             matchPercentage: 89,
             rationale:
               "Turns high-craft interfaces into fast, accessible production React applications.",
+            whyRecommended: `Pairs your visual sensitivity with build-ready web tooling at ${hrs} hrs/week.`,
             demandIndex: "+31% Demand · 2026–2030",
             nextMilestone: "Master CSS Grid, Tailwind, and accessible UI states.",
             branches: ["UI Architecture", "Motion & Interactive Web"],
@@ -85,6 +99,7 @@ export async function diagnoseCareerPaths(
             matchPercentage: 83,
             rationale:
               "Bridges user empathy, market strategy, and technical execution across product teams.",
+            whyRecommended: "Balances communication strength with structured product decision-making.",
             demandIndex: "+27% Demand · 2026–2030",
             nextMilestone: "Write 2 product teardown docs with measurable user metrics.",
             branches: ["Consumer AI Products", "Growth & Analytics"],
@@ -98,6 +113,7 @@ export async function diagnoseCareerPaths(
               matchPercentage: 96,
               rationale:
                 "Aligns directly with your affinity for math, structured reasoning, and intelligent data pipelines.",
+              whyRecommended: `Recommended for ${stage} with strong logic/math interest and ${hrs} hrs/week study cadence.`,
               demandIndex: "+44% Demand · 2026–2030",
               nextMilestone: isBeginner
                 ? "Select Science MPC + Computer Science in Class 11 and master Python basics."
@@ -110,6 +126,7 @@ export async function diagnoseCareerPaths(
               matchPercentage: 91,
               rationale:
                 "Combines backend intelligence with fast user-facing web applications.",
+              whyRecommended: "Lets you demo AI systems directly to users and hackathon judges.",
               demandIndex: "+41% Demand · 2026–2030",
               nextMilestone: "Ship an Express + TypeScript web client powered by Gemini.",
               branches: ["Frontend & AI UX Systems", "Backend & Distributed APIs"],
@@ -120,6 +137,7 @@ export async function diagnoseCareerPaths(
               matchPercentage: 85,
               rationale:
                 "Applies probability, SQL, and Python modeling to product and financial telemetry.",
+              whyRecommended: "Applies mathematical rigor to product and financial datasets.",
               demandIndex: "+33% Demand · 2026–2030",
               nextMilestone: "Complete 1 end-to-end exploratory data analysis notebook.",
               branches: ["Product Analytics", "FinTech Modeling"],
@@ -132,6 +150,7 @@ export async function diagnoseCareerPaths(
               matchPercentage: 94,
               rationale:
                 "Best match for hands-on builders who enjoy shipping end-to-end web products, APIs, and rapid prototypes.",
+              whyRecommended: `Tailored for your ${stage} profile at ${hrs} hrs/week—fastest path from basics to live demos.`,
               demandIndex: "+40% Demand · 2026–2030",
               nextMilestone: isBeginner
                 ? "Pick MPC + Computer Science and ship your first 2 HTML/JS/Python tools."
@@ -144,6 +163,7 @@ export async function diagnoseCareerPaths(
               matchPercentage: 88,
               rationale:
                 "Pairs algorithmic thinking with modern generative and predictive model workflows.",
+              whyRecommended: "Strong growth track leveraging Python and structured AI APIs.",
               demandIndex: "+43% Demand · 2026–2030",
               nextMilestone: "Strengthen Python, NumPy, and structured LLM API integration.",
               branches: ["LLM Applications", "Data Pipelines"],
@@ -154,6 +174,7 @@ export async function diagnoseCareerPaths(
               matchPercentage: 82,
               rationale:
                 "Ideal for structured problem solvers interested in resilient servers, CI/CD, and reliability.",
+              whyRecommended: "Suited to systematic engineering and infrastructure automation.",
               demandIndex: "+30% Demand · 2026–2030",
               nextMilestone: "Learn Linux CLI, Docker basics, and automated testing.",
               branches: ["DevOps & Containers", "AppSec & Reliability"],
@@ -163,7 +184,7 @@ export async function diagnoseCareerPaths(
     return {
       data: fallback,
       source: "fallback",
-      notice: "Generated via built-in career intelligence (connect Gemini API key for live custom reasoning).",
+      notice: "Generated via built-in career intelligence (offline fallback).",
     };
   }
 }
@@ -354,7 +375,19 @@ export async function generateProjectBlueprint(
       "/api/gemini/projects",
       { careerTitle, customInterest, level }
     );
-    return { data: { ...res.project, started: false }, source: "gemini" };
+    return {
+      data: {
+        ...res.project,
+        started: false,
+        shipChecklist: {
+          publicRepo: false,
+          noSecrets: false,
+          liveDemo: false,
+          readmeReady: false,
+        },
+      },
+      source: "gemini",
+    };
   } catch {
     const topic = customInterest.trim() || careerTitle;
     const slug = topic
@@ -376,6 +409,12 @@ export async function generateProjectBlueprint(
       ],
       showcaseTags: [level, careerTitle.split(" ")[0], "Tested"],
       started: false,
+      shipChecklist: {
+        publicRepo: false,
+        noSecrets: false,
+        liveDemo: false,
+        readmeReady: false,
+      },
     };
     return {
       data: project,
@@ -394,7 +433,7 @@ export async function scanResumeWithAI(
       resumeText,
       targetRole,
     });
-    return { data: res, source: "gemini" };
+    return { data: { ...res, source: "gemini" }, source: "gemini" };
   } catch {
     const lower = resumeText.toLowerCase();
     const hasMetrics = /\d+%|\d+x|\d+\s*(ms|users|students|req|rps)/i.test(
@@ -414,7 +453,10 @@ export async function scanResumeWithAI(
     const baseScore = hasMetrics ? 78 : 64;
     const atsScore = Math.max(
       48,
-      Math.min(92, baseScore - missingKeywords.length * 2 + (resumeText.length > 250 ? 6 : 0))
+      Math.min(
+        92,
+        baseScore - missingKeywords.length * 2 + (resumeText.length > 250 ? 6 : 0)
+      )
     );
 
     const lines = resumeText
@@ -435,8 +477,7 @@ export async function scanResumeWithAI(
         original:
           lines[1]?.replace(/^-\s*/, "") ||
           "Built a web app project using React and CSS.",
-        improved:
-          `Accomplished end-to-end delivery of a ${targetRole} web platform serving 150+ beta peers, as measured by weekly active usage, by architecting modular TypeScript components and automated test suites.`,
+        improved: `Accomplished end-to-end delivery of a ${targetRole} web platform serving 150+ beta peers, as measured by weekly active usage, by architecting modular TypeScript components and automated test suites.`,
       },
     ];
 
@@ -448,9 +489,32 @@ export async function scanResumeWithAI(
           : `Your bullets describe responsibilities rather than measurable outcomes. Rewriting key bullets with the Google XYZ formula will significantly raise recruiter callback rates for ${targetRole}.`,
         missingKeywords: missingKeywords.slice(0, 5),
         xyzRewrites,
+        source: "fallback",
       },
       source: "fallback",
       notice: "Scanned using built-in ATS & Google XYZ calibration rules.",
+    };
+  }
+}
+
+export async function coachSingleBullet(
+  bullet: string,
+  targetRole: string
+): Promise<ServiceResult<BulletCoachResult>> {
+  try {
+    const res = await postJson<BulletCoachResult>("/api/gemini/bullet-coach", {
+      bullet,
+      targetRole,
+    });
+    return {
+      data: { ...res, source: "gemini" },
+      source: "gemini",
+    };
+  } catch {
+    const local = scoreSingleResumeBulletLocal(bullet, targetRole);
+    return {
+      data: local,
+      source: "fallback",
     };
   }
 }
@@ -464,7 +528,9 @@ export async function runMockInterviewTurn(
 ): Promise<
   ServiceResult<{
     score: number;
+    rubric: RubricScores;
     feedback: string;
+    nextTip: string;
     nextQuestion: string;
     finalSummary: string;
   }>
@@ -472,7 +538,11 @@ export async function runMockInterviewTurn(
   try {
     const res = await postJson<{
       score: number;
+      clarity: number;
+      depth: number;
+      practicality: number;
       feedback: string;
+      nextTip: string;
       nextQuestion: string;
       finalSummary: string;
     }>("/api/gemini/mock-interview", {
@@ -482,28 +552,56 @@ export async function runMockInterviewTurn(
       userAnswer,
       turn,
     });
-    return { data: res, source: "gemini" };
+    return {
+      data: {
+        score: res.score,
+        rubric: {
+          clarity: res.clarity ?? res.score,
+          depth: res.depth ?? res.score,
+          practicality: res.practicality ?? res.score,
+        },
+        feedback: res.feedback,
+        nextTip: res.nextTip || "Include one concrete metric or trade-off.",
+        nextQuestion: res.nextQuestion,
+        finalSummary: res.finalSummary,
+      },
+      source: "gemini",
+    };
   } catch {
     const wordCount = userAnswer.trim().split(/\s+/).length;
-    const hasDetail = wordCount >= 18;
-    const score = hasDetail ? 84 : 68;
-    const feedback = hasDetail
-      ? "Clear reasoning and concrete context. To push above 90, explicitly mention one trade-off or measurable outcome (latency, edge case, or user impact)."
-      : "Good start, but too brief for a real interview screen. Aim for 2–3 structured sentences covering the problem, your exact decision, and the measurable result.";
+    const hasMetricsOrTech =
+      /\d+|redis|api|cache|sql|react|typescript|test|index|latency|retry/i.test(
+        userAnswer
+      );
+    const clarity = wordCount >= 14 ? 86 : 68;
+    const depth = hasMetricsOrTech ? 84 : 62;
+    const practicality = wordCount >= 18 && hasMetricsOrTech ? 88 : 70;
+    const score = Math.round((clarity + depth + practicality) / 3);
+
+    const feedback =
+      wordCount >= 18
+        ? "Clear structure and concrete context. You explained what you built and why it mattered."
+        : "Good start, but too short for a real interview screen. Walk through the problem, your exact step, and the outcome.";
+
+    const nextTip = hasMetricsOrTech
+      ? "Mention one alternative you considered and why you rejected it."
+      : "Add at least one specific tool name and one measurable number (latency, users, or % improvement).";
 
     const followUps: Record<number, string> = {
-      1: `Turn 2/3 (Technical Trade-off): Suppose your ${targetRole} project suddenly experiences 10x traffic or API rate limits. What two safeguards would you add first, and why?`,
-      2: "Turn 3/3 (Behavioral Ownership): Tell me about a time you got stuck on a technical bug or tight deadline—how did you diagnose it and communicate with teammates?",
+      1: `Question 2/3 (Technical Trade-off): Suppose your ${targetRole} project suddenly gets 10x traffic or hits an API rate limit. What two safeguards would you add first, and why?`,
+      2: "Question 3/3 (Behavioral Ownership): Tell me about a time you got stuck on a difficult bug or tight deadline—how did you solve it and communicate with your team?",
     };
 
     return {
       data: {
         score,
+        rubric: { clarity, depth, practicality },
         feedback,
+        nextTip,
         nextQuestion: turn < 3 ? followUps[turn] || "" : "",
         finalSummary:
           turn >= 3
-            ? `Mock interview complete for ${targetRole}. Strongest area: structured clarity. Top action item before live rounds: anchor every technical and behavioral answer with a concrete metric or failure-mode trade-off.`
+            ? `Mock interview complete for ${targetRole}. Strongest signal: practical clarity. Top next-time improvement: anchor every answer with one measurable result and one trade-off.`
             : "",
       },
       source: "fallback",
@@ -524,7 +622,7 @@ export async function analyzeJobEligibility(
       stage,
       targetRole,
     });
-    return { data: res, source: "gemini" };
+    return { data: { ...res, source: "gemini" }, source: "gemini" };
   } catch {
     const jdLower = jobDescription.toLowerCase();
     const matchedSkills = studentSkills.filter((skill) =>
@@ -573,6 +671,7 @@ export async function analyzeJobEligibility(
           "Include a live deployed demo link and clean README architecture diagram before submitting.",
           "Reach out to 2 engineers on the team with a 3-line note referencing a relevant project.",
         ],
+        source: "fallback",
       },
       source: "fallback",
       notice: "Evaluated with deterministic skill-overlap engine.",
@@ -597,16 +696,16 @@ export async function sendCopilotMessage(
     const q = message.toLowerCase();
     let reply = "";
     if (q.includes("rust") || q.includes("go")) {
-      reply = `For ${persona.stage} in 2026: learn **Go** first if your goal is shipping backend microservices, cloud APIs, and landing internships faster—its learning curve lets you build real projects in 2 weeks. Pick up Rust later once you're targeting systems/infra or performance-critical runtimes.`;
+      reply = `For ${persona.stage} at ${persona.sliders.weeklyHours} hrs/week: learn Go first if your goal is shipping backend APIs and landing internships faster—its learning curve lets you build real projects in 2 weeks. Save Rust for later systems/infra roles.`;
     } else if (q.includes("referral")) {
       reply = `Keep referral outreach short (3–4 lines max):\n1. Mention a shared connection or specific product problem they built.\n2. Link 1 live project relevant to their stack (not just a resume PDF).\n3. Paste the exact Job ID and ask politely if they're open to referring.`;
     } else if (q.includes("mpc") || q.includes("mec") || q.includes("stream")) {
-      reply = `If you want all software, AI, and engineering degrees open after Class 12, choose **Science MPC + Computer Science**. If you strongly dislike physics/chemistry and prefer finance, startups, and data analytics, **Commerce with Core/Applied Math (MEC)** paired with Python is a great alternative—never drop Mathematics if you can keep it.`;
+      reply = `If you want all software, AI, and engineering degrees open after Class 12, choose Science MPC + Computer Science. If you prefer finance, startups, and data analytics over physics/chemistry, Commerce with Core/Applied Math (MEC) paired with Python is a great alternative—keep Mathematics either way.`;
     } else {
       const nextMilestone = persona.milestones.find(
         (m) => m.status !== "Completed"
       );
-      reply = `Based on your current profile (${persona.stage}, ${persona.selectedBranch}), your highest-leverage move right now is **${nextMilestone?.title ?? "shipping your flagship portfolio demo"}** (${nextMilestone?.targetDeadline ?? "this week"}). Also keep an eye on **${persona.opportunities[0]?.title ?? "upcoming hackathons"}** (${persona.opportunities[0]?.daysLeft ?? 3} days left). Ask me to critique a project idea, rewrite a resume bullet, or prep an interview question!`;
+      reply = `Based on your current profile (${persona.stage}, ${persona.sliders.weeklyHours} hrs/week, ${persona.selectedBranch}), your highest-leverage move right now is ${nextMilestone?.title ?? "shipping your flagship portfolio demo"} (${nextMilestone?.targetDeadline ?? "this week"}). Also watch ${persona.opportunities[0]?.title ?? "upcoming hackathons"} (${persona.opportunities[0]?.daysLeft ?? 3} days left).`;
     }
     return {
       data: reply,

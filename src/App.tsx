@@ -7,17 +7,27 @@ import {
   LayoutDashboard,
   Map,
   Menu,
+  Plus,
   RotateCcw,
   UserCheck,
   X,
 } from "lucide-react";
-import { PersonaId, PersonaProfile, WorkspaceTab } from "./types/career";
+import {
+  CustomProfileInput,
+  PersonaId,
+  PersonaProfile,
+  WorkspaceTab,
+} from "./types/career";
 import {
   clearStoreState,
   loadStoreState,
   saveStoreState,
 } from "./state/store";
-import { calculateReadinessScore } from "./state/careerLogic";
+import {
+  buildCustomPersona,
+  calculateReadinessScore,
+  computeNextBestMove,
+} from "./state/careerLogic";
 import { DashboardView } from "./components/DashboardView";
 import { RoadmapSkillsView } from "./components/RoadmapSkillsView";
 import { ProjectsView } from "./components/ProjectsView";
@@ -27,6 +37,8 @@ import { CopilotView } from "./components/CopilotView";
 import { NexusDrawer } from "./components/NexusDrawer";
 import { ReadinessRing } from "./components/ReadinessRing";
 import { PersonaAvatar } from "./components/PersonaAvatar";
+import { JourneyBar } from "./components/JourneyBar";
+import { CustomProfileModal } from "./components/CustomProfileModal";
 
 const NAV_ITEMS: Array<{
   id: WorkspaceTab;
@@ -41,11 +53,12 @@ const NAV_ITEMS: Array<{
   { id: "copilot", label: "AI Copilot", icon: Bot },
 ];
 
-const PERSONA_ORDER: PersonaId[] = ["diwan", "aarav", "sneha"];
+const BASE_PERSONA_ORDER: PersonaId[] = ["diwan", "aarav", "sneha"];
 
 export default function App() {
   const [store, setStore] = useState(() => loadStoreState());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,28 +71,70 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const activePersona = store.personas[store.activePersonaId];
+  const personaIds: PersonaId[] = store.personas.custom
+    ? [...BASE_PERSONA_ORDER, "custom"]
+    : BASE_PERSONA_ORDER;
+
+  const activePersona =
+    store.personas[store.activePersonaId] ?? store.personas.diwan;
   const readinessScore = calculateReadinessScore(activePersona);
+  const nextMove = computeNextBestMove(activePersona);
 
   function updateActivePersona(
     updater: (prev: PersonaProfile) => PersonaProfile
   ) {
-    setStore((prev) => ({
-      ...prev,
-      personas: {
-        ...prev.personas,
-        [prev.activePersonaId]: updater(prev.personas[prev.activePersonaId]),
-      },
-    }));
+    setStore((prev) => {
+      const target = prev.personas[prev.activePersonaId] ?? prev.personas.diwan;
+      const targetId = prev.personas[prev.activePersonaId]
+        ? prev.activePersonaId
+        : "diwan";
+      return {
+        ...prev,
+        personas: {
+          ...prev.personas,
+          [targetId]: updater(target),
+        },
+      };
+    });
   }
 
   function handleSwitchPersona(id: PersonaId) {
+    const target = store.personas[id];
+    if (!target) return;
     setStore((prev) => ({
       ...prev,
       activePersonaId: id,
     }));
-    const target = store.personas[id];
     setToast(`Switched profile to ${target.name} (${target.stage}).`);
+  }
+
+  function handleCreateCustomProfile(input: CustomProfileInput) {
+    const customPersona = buildCustomPersona(input);
+    setStore((prev) => ({
+      ...prev,
+      activePersonaId: "custom",
+      activeTab: "dashboard",
+      personas: {
+        ...prev.personas,
+        custom: customPersona,
+      },
+    }));
+    setCustomModalOpen(false);
+    setToast(
+      `Created custom CareerOS plan for ${customPersona.name} (${customPersona.sliders.weeklyHours} hrs/week).`
+    );
+  }
+
+  function handleToggleSimpleMode() {
+    setStore((prev) => ({
+      ...prev,
+      simpleMode: !prev.simpleMode,
+    }));
+    setToast(
+      !store.simpleMode
+        ? "Simple Mode on: everyday plain-English labels."
+        : "Pro Mode on: industry & engineering terms."
+    );
   }
 
   function handleNavigate(tab: WorkspaceTab) {
@@ -211,17 +266,17 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Workspace Bar */}
-        <header className="sticky top-0 z-20 h-16 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-20 h-16 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg border border-zinc-800 text-zinc-300 hover:text-white"
+              className="lg:hidden p-2 rounded-lg border border-zinc-800 text-zinc-300 hover:text-white shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div className="text-sm text-zinc-400 truncate">
+            <div className="text-xs sm:text-sm text-zinc-400 truncate">
               <span className="hidden sm:inline">
                 CareerOS<span className="mx-2 text-zinc-600">/</span>
               </span>
@@ -229,15 +284,16 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Quick-Start Persona Switcher */}
             <div
-              className="hidden sm:flex items-center gap-1 p-1 rounded-lg border border-zinc-800 bg-zinc-900"
+              className="hidden md:flex items-center gap-1 p-1 rounded-lg border border-zinc-800 bg-zinc-900"
               role="group"
               aria-label="Switch demo persona"
             >
-              {PERSONA_ORDER.map((pid) => {
+              {personaIds.map((pid) => {
                 const p = store.personas[pid];
+                if (!p) return null;
                 const isSelected = store.activePersonaId === pid;
                 return (
                   <button
@@ -259,7 +315,7 @@ export default function App() {
             {/* Mobile Persona Select */}
             <label
               htmlFor="mobile-persona-select"
-              className="sr-only sm:hidden"
+              className="sr-only md:hidden"
             >
               Switch demo persona
             </label>
@@ -267,35 +323,58 @@ export default function App() {
               id="mobile-persona-select"
               value={store.activePersonaId}
               onChange={(e) => handleSwitchPersona(e.target.value as PersonaId)}
-              className="sm:hidden rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
+              className="md:hidden max-w-[116px] rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100 truncate"
             >
-              {PERSONA_ORDER.map((pid) => (
-                <option key={pid} value={pid}>
-                  {store.personas[pid].shortLabel}
-                </option>
-              ))}
+              {personaIds.map((pid) => {
+                const p = store.personas[pid];
+                if (!p) return null;
+                return (
+                  <option key={pid} value={pid}>
+                    {p.shortLabel}
+                  </option>
+                );
+              })}
             </select>
+
+            <button
+              type="button"
+              onClick={() => setCustomModalOpen(true)}
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-medium text-indigo-200 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Create My Profile</span>
+              <span className="sm:hidden">New</span>
+            </button>
 
             <button
               type="button"
               onClick={handleResetDemo}
               aria-label="Reset Demo"
-              className="px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-medium text-zinc-300 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-medium text-zinc-300 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Reset Demo</span>
+              <span className="hidden xl:inline">Reset Demo</span>
             </button>
           </div>
         </header>
 
         {/* Main Viewport */}
         <main
-          key={activePersona.id}
-          className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-7xl w-full mx-auto"
+          key={`${activePersona.id}-${activePersona.shortLabel}`}
+          className="flex-1 px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:pt-8 max-w-7xl w-full mx-auto"
         >
+          <JourneyBar
+            activeTab={store.activeTab}
+            nextMove={nextMove}
+            simpleMode={store.simpleMode}
+            onToggleSimpleMode={handleToggleSimpleMode}
+            onNavigate={handleNavigate}
+          />
+
           {store.activeTab === "dashboard" && (
             <DashboardView
               persona={activePersona}
+              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNavigate={handleNavigate}
               onNotify={setToast}
@@ -304,6 +383,7 @@ export default function App() {
           {store.activeTab === "roadmap" && (
             <RoadmapSkillsView
               persona={activePersona}
+              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -311,6 +391,7 @@ export default function App() {
           {store.activeTab === "projects" && (
             <ProjectsView
               persona={activePersona}
+              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -318,6 +399,7 @@ export default function App() {
           {store.activeTab === "opportunities" && (
             <OpportunitiesView
               persona={activePersona}
+              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -325,6 +407,7 @@ export default function App() {
           {store.activeTab === "identity" && (
             <IdentityResumeView
               persona={activePersona}
+              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -332,6 +415,7 @@ export default function App() {
           {store.activeTab === "copilot" && (
             <CopilotView
               persona={activePersona}
+              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
             />
           )}
@@ -345,6 +429,13 @@ export default function App() {
           onUpdatePersona={updateActivePersona}
         />
       )}
+
+      {/* Create Custom Profile Modal */}
+      <CustomProfileModal
+        open={customModalOpen}
+        onClose={() => setCustomModalOpen(false)}
+        onCreateProfile={handleCreateCustomProfile}
+      />
 
       {/* Subtle Toast Banner */}
       {toast && (
