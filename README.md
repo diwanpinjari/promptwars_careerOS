@@ -27,7 +27,7 @@ Built for **PromptWars x InTheLoop**, **CareerOS** transforms a student's journe
 8. **Nexus — Autonomous AI Career Agent**
    - Context-aware floating drawer and full-screen Copilot workspace featuring proactive weekly action plans and interactive mentorship chat.
 
-## Judge-Ready Demo Personas (Zero Login Wall)
+##Ready Demo Personas
 
 CareerOS launches immediately in Guest mode with `localStorage` persistence and an instant header Persona Switcher:
 - **Diwan (1st Year B.Tech CSE)**: Transitioning from fundamentals into full-stack AI apps and hackathons.
