@@ -1046,7 +1046,6 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
     academicContext: (() => {
       const base = getAcademicContextForStage(stage, weeklyHours);
       if (input.currentTerm) base.currentTerm = input.currentTerm;
-      if (input.targetGpaOrMarks) base.targetGpaOrMarks = input.targetGpaOrMarks;
       if (input.currentSubjects && input.currentSubjects.length > 0) {
         base.coreSubjects = input.currentSubjects;
       }

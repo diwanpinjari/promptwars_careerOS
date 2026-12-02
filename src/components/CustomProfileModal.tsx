@@ -42,11 +42,6 @@ function getDefaultTermForStage(stg: string): string {
   return "Post-Graduate Production Apprenticeship";
 }
 
-function getDefaultGpaForStage(stg: string): string {
-  const s = stg.toLowerCase();
-  if (s.includes("10") || s.includes("11") || s.includes("12")) return ">= 90% Marks";
-  return ">= 8.2 CGPA";
-}
 
 export function CustomProfileModal({
   open,
@@ -58,9 +53,6 @@ export function CustomProfileModal({
   const [stage, setStage] = useState(initialProfile?.stage ?? STAGE_OPTIONS[4]);
   const [currentTerm, setCurrentTerm] = useState(
     initialProfile?.academicContext?.currentTerm ?? getDefaultTermForStage(STAGE_OPTIONS[4])
-  );
-  const [targetGpaOrMarks, setTargetGpaOrMarks] = useState(
-    initialProfile?.academicContext?.targetGpaOrMarks ?? getDefaultGpaForStage(STAGE_OPTIONS[4])
   );
   const [selectedInterests, setSelectedInterests] = useState<string[]>([
     "Data Structures & Algorithms",
@@ -79,10 +71,6 @@ export function CustomProfileModal({
       setCurrentTerm(
         initialProfile.academicContext?.currentTerm ??
           getDefaultTermForStage(initialProfile.stage)
-      );
-      setTargetGpaOrMarks(
-        initialProfile.academicContext?.targetGpaOrMarks ??
-          getDefaultGpaForStage(initialProfile.stage)
       );
       setWeeklyHours(initialProfile.sliders.weeklyHours);
       setGoal(initialProfile.goalSummary);
@@ -103,7 +91,6 @@ export function CustomProfileModal({
   function handleStageChange(newStage: string) {
     setStage(newStage);
     setCurrentTerm(getDefaultTermForStage(newStage));
-    setTargetGpaOrMarks(getDefaultGpaForStage(newStage));
   }
 
   function toggleInterest(tag: string) {
@@ -126,7 +113,6 @@ export function CustomProfileModal({
       name: name.trim() || "Student Explorer",
       stage,
       currentTerm: currentTerm.trim() || getDefaultTermForStage(stage),
-      targetGpaOrMarks: targetGpaOrMarks.trim() || getDefaultGpaForStage(stage),
       currentSubjects: mergedInterests.slice(0, 4),
       interests:
         mergedInterests.length > 0 ? mergedInterests : ["DSA", "Web Apps"],
@@ -208,43 +194,23 @@ export function CustomProfileModal({
             </div>
           </div>
 
-          {/* Academic Semester & GPA Target */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-lg border border-zinc-800 bg-zinc-950/60">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="custom-term"
-                className="block text-xs font-medium text-zinc-300 inline-flex items-center gap-1.5"
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Current Semester / Term</span>
-              </label>
-              <input
-                id="custom-term"
-                type="text"
-                value={currentTerm}
-                onChange={(e) => setCurrentTerm(e.target.value)}
-                placeholder="e.g., Semester 3 (Fall) or Class 10 Term 2"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="custom-gpa"
-                className="block text-xs font-medium text-zinc-300 inline-flex items-center gap-1.5"
-              >
-                <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Target CGPA / Marks Goal</span>
-              </label>
-              <input
-                id="custom-gpa"
-                type="text"
-                value={targetGpaOrMarks}
-                onChange={(e) => setTargetGpaOrMarks(e.target.value)}
-                placeholder="e.g., >= 8.5 CGPA or >= 90% Boards"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
+          {/* Academic Semester */}
+          <div className="space-y-1.5 p-3.5 rounded-lg border border-zinc-800 bg-zinc-950/60">
+            <label
+              htmlFor="custom-term"
+              className="block text-xs font-medium text-zinc-300 inline-flex items-center gap-1.5"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Current Semester / Term</span>
+            </label>
+            <input
+              id="custom-term"
+              type="text"
+              value={currentTerm}
+              onChange={(e) => setCurrentTerm(e.target.value)}
+              placeholder="e.g., Semester 3 (Fall) or Class 10 Term 2"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+            />
           </div>
 
           <div className="space-y-2">

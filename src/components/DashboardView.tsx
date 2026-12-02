@@ -324,7 +324,7 @@ export function DashboardView({
               <span>Ongoing Academic Tracker &amp; Semester Coursework</span>
             </div>
             <div className="text-base sm:text-lg font-bold text-zinc-100">
-              {acadContext.currentTerm} · Target: {acadContext.targetGpaOrMarks}
+              {acadContext.currentTerm}
             </div>
             <p className="text-xs text-zinc-400">
               Balancing verified curriculum subjects, lab assignments, and upcoming exams alongside practical portfolio skills.

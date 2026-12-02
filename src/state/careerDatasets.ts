@@ -1345,7 +1345,6 @@ export interface AcademicStagePreset {
   stageName: string;
   currentTerm: string;
   examTarget: string;
-  targetGpaOrMarks: string;
   coreSubjects: string[];
   syllabusSplitPercent: number; // e.g. 60%
   academicTasks: AcademicTask[];
@@ -1358,7 +1357,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "Class 10 / High School",
     currentTerm: "Term 2 / Pre-Boards & Final Board Exam",
     examTarget: "CBSE/State Board Exams in 45 days · 90%+ Target",
-    targetGpaOrMarks: ">= 90% in Board Exams",
     coreSubjects: [
       "Mathematics (Trigonometry & Quadratic Equations)",
       "Science (Physics Mechanics, Chemistry Reactions, Biology)",
@@ -1396,7 +1394,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "Class 11 (MPC / MEC)",
     currentTerm: "Semester 2 / Annual School Exams & Foundation JEE",
     examTarget: "Class 11 Annual Exams + Foundation Entrance Mocks",
-    targetGpaOrMarks: ">= 85% Marks & Strong Entrance Foundation",
     coreSubjects: [
       "Physics (Mechanics, Gravitation & Thermodynamics)",
       "Chemistry (Atomic Structure & Chemical Bonding)",
@@ -1434,7 +1431,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "Class 12 (Boards & Entrances)",
     currentTerm: "Pre-Boards & National Entrance Season",
     examTarget: "Class 12 Boards (Feb) & JEE Main / CUET (Apr)",
-    targetGpaOrMarks: ">= 88% in Boards · Qualify JEE/CUET Cutoff",
     coreSubjects: [
       "Mathematics (Integrals, Differential Equations & Probability)",
       "Physics (Electromagnetism, Optics & Modern Physics)",
@@ -1472,7 +1468,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "1st Year B.Tech / BCA",
     currentTerm: "Semester 2 (Foundations & Programming Basics)",
     examTarget: "Midterm Assessments in 20 days · Lab Practicals",
-    targetGpaOrMarks: ">= 8.5 CGPA",
     coreSubjects: [
       "Engineering Mathematics (Linear Algebra & Multivariable Calculus)",
       "Problem Solving & Programming in C / Python",
@@ -1510,7 +1505,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "2nd Year B.Tech / BCA",
     currentTerm: "Semester 3 (Data Structures & DBMS Focus)",
     examTarget: "Semester Midterms in 18 days · DSA & SQL Lab Viva",
-    targetGpaOrMarks: ">= 8.2 CGPA",
     coreSubjects: [
       "Data Structures & Algorithms (Trees, Graphs & Dynamic Programming)",
       "Database Management Systems (SQL, Normalization & ACID)",
@@ -1548,7 +1542,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "3rd Year B.Tech / BCA",
     currentTerm: "Semester 5 (Systems & On-Campus Internship Drive)",
     examTarget: "Internship Assessment Tests + Semester End Finals",
-    targetGpaOrMarks: ">= 8.0 CGPA (Campus Placement Eligibility)",
     coreSubjects: [
       "Operating Systems (Process Scheduling, Concurrency & Virtual Memory)",
       "Computer Networks (TCP/IP, Routing & Socket Programming)",
@@ -1586,7 +1579,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "Final Year B.Tech / BCA",
     currentTerm: "Semester 7 (Major Project Phase 1 & Campus Placements)",
     examTarget: "Campus Placement Drives & Major Capstone Project Viva",
-    targetGpaOrMarks: ">= 7.8 CGPA · Convert PPO or Full-time Offer",
     coreSubjects: [
       "Major Capstone Project (Architecture, Deployment & Viva)",
       "Distributed Systems & Cloud Computing Architectures",
@@ -1624,7 +1616,6 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     stageName: "Recent Graduate",
     currentTerm: "Post-Graduation Industry Onboarding",
     examTarget: "Off-Campus Technical Interviews & Open-Source PRs",
-    targetGpaOrMarks: "Degree Conferred · 2 Production Repositories Shipped",
     coreSubjects: [
       "Production Systems Architecture & Clean Code",
       "Microservices, Docker & CI/CD Pipelines",
@@ -1693,7 +1684,6 @@ export function getAcademicContextForStage(
     stageName: matched.stageName,
     currentTerm: matched.currentTerm,
     examTarget: matched.examTarget,
-    targetGpaOrMarks: matched.targetGpaOrMarks,
     coreSubjects: [...matched.coreSubjects],
     syllabusHours,
     skillsHours,

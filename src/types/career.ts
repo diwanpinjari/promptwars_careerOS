@@ -245,7 +245,6 @@ export interface AcademicContext {
   stageName: string;
   currentTerm: string;
   examTarget: string;
-  targetGpaOrMarks: string;
   coreSubjects: string[];
   syllabusHours: number;
   skillsHours: number;
@@ -257,7 +256,6 @@ export interface CustomProfileInput {
   stage: string;
   currentTerm?: string;
   currentSubjects?: string[];
-  targetGpaOrMarks?: string;
   interests: string[];
   weeklyHours: number;
   goal: string;
