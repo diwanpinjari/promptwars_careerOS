@@ -627,6 +627,78 @@ Give sharp, practical, concise, encouraging advice tailored to their exact stage
     }
   });
 
+  // 8. Real-Time Course, Certification & Resource Finder (Google Search Grounding)
+  app.post("/api/gemini/resources", async (req: Request, res: Response) => {
+    const ai = getAiClient();
+    if (!ai) {
+      return res
+        .status(200)
+        .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
+    }
+    try {
+      const { query, careerTitle, stage, focusType } = req.body as {
+        query: string;
+        careerTitle: string;
+        stage: string;
+        focusType?: string;
+      };
+
+      const prompt = `Search the live web and recommend 4 real, currently active courses, certifications, official docs, or exam prep portals for this student:
+Topic / Skill: ${query}
+Student Stage: ${stage}
+Target Career: ${careerTitle}
+Focus Area: ${focusType || "Courses, Certifications & Hands-on Guides"}
+
+Rules:
+- Only cite real, currently available courses, official certifications, or official portals (e.g., Coursera, edX/CS50, DeepLearning.AI, AWS Skill Builder, Google Cloud Skills Boost, freeCodeCamp, roadmap.sh, NPTEL/SWAYAM, MDN, NTA/IIT official portals, MIT OCW, Stanford Online).
+- Include accurate real URLs from your web search results.
+- Return ONLY a JSON object (wrapped in \`\`\`json ... \`\`\`) with shape:
+{
+  "resources": [
+    {
+      "id": "res-1",
+      "title": "...",
+      "provider": "...",
+      "type": "Course" | "Certification" | "Official Docs" | "Exam Portal" | "Practice",
+      "cost": "Free" | "Free Audit / Paid Cert" | "Paid",
+      "duration": "e.g. 6 hrs or 4 weeks",
+      "url": "https://...",
+      "whyItFits": "1 concise sentence tailored to ${stage} targeting ${careerTitle}"
+    }
+  ]
+}`;
+
+      const response = await generateWithRetry(ai, {
+        model: MODEL_NAME,
+        contents: prompt,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          tools: [{ googleSearch: {} }],
+          systemInstruction:
+            "You are CareerOS Live Resource Curator. Use Google Search grounding to verify real active courses, certifications, and official links. Output clean JSON inside a json code block.",
+        },
+      });
+
+      const chunks =
+        response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+      const groundingLinks = chunks
+        .map((c) => ({
+          title: c.web?.title || "Verified Source",
+          uri: c.web?.uri || "",
+        }))
+        .filter((l) => Boolean(l.uri));
+
+      return res.json({
+        rawText: response.text ?? "",
+        groundingLinks,
+        fetchedAt: new Date().toISOString(),
+        source: "gemini-live-search",
+      });
+    } catch (err) {
+      return handleAiError(res, err);
+    }
+  });
+
   // Vite dev middleware vs static production serving
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

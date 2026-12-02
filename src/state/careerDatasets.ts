@@ -1,14 +1,18 @@
 import {
+  GroundingLink,
   Opportunity,
   PeerBenchmark,
   PracticeQuestion,
   PracticeTopic,
+  RealtimeResourcesPayload,
+  ResourceType,
   RoadmapMilestone,
   SkillMetric,
   StreamCategory,
   StreamOption,
   StudyBlock,
   StudyStreakState,
+  SuggestedResource,
   WeekdayKey,
 } from "../types/career";
 
@@ -32,6 +36,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Keeps every path open: can switch into Economics, Design (UCEED), Finance, or BBA after Class 12.",
     idealFor:
       "Class 10 students who want maximum tech, engineering, AI, and research flexibility.",
+    suggestedResources: [
+      {
+        title: "CS50x: Introduction to Computer Science",
+        provider: "Harvard / edX",
+        type: "Course",
+        url: "https://cs50.harvard.edu/x/",
+      },
+      {
+        title: "JEE Main Official Syllabus & Mock Tests",
+        provider: "NTA Official",
+        type: "Exam Portal",
+        url: "https://jeemain.nta.nic.in/",
+      },
+    ],
   },
   {
     id: "mec",
@@ -52,6 +70,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "With Core Math, you remain eligible for BCA, Data Analytics, and B.Sc. Computer Science.",
     idealFor:
       "Students excited by startups, product strategy, finance, and data-driven business.",
+    suggestedResources: [
+      {
+        title: "Google Data Analytics Professional Certificate",
+        provider: "Coursera",
+        type: "Certification",
+        url: "https://www.coursera.org/professional-certificates/google-data-analytics",
+      },
+      {
+        title: "CUET UG Official Information & Syllabus",
+        provider: "NTA CUET",
+        type: "Exam Portal",
+        url: "https://exams.nta.ac.in/CUET-UG/",
+      },
+    ],
   },
   {
     id: "bipc",
@@ -72,6 +104,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Taking Math as a 5th subject unlocks B.Tech Biomedical Engineering & AI-Health programs.",
     idealFor:
       "Students drawn to healthcare, genetics, wet-lab science, or biotech innovation.",
+    suggestedResources: [
+      {
+        title: "NEET UG & NCERT Biology Official Guide",
+        provider: "NTA / NCERT",
+        type: "Exam Portal",
+        url: "https://neet.nta.nic.in/",
+      },
+      {
+        title: "Bioinformatics Specialization (Foundations)",
+        provider: "Coursera / UC San Diego",
+        type: "Certification",
+        url: "https://www.coursera.org/specializations/bioinformatics",
+      },
+    ],
   },
   {
     id: "cec-design",
@@ -92,6 +138,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Pair with self-taught HTML/CSS/Figma or no-code tools to enter product design teams early.",
     idealFor:
       "Visual thinkers and communicators who prefer portfolio-based admissions over pure PCM.",
+    suggestedResources: [
+      {
+        title: "UCEED Official Question Papers & Guide",
+        provider: "IIT Bombay",
+        type: "Exam Portal",
+        url: "https://www.uceed.iitb.ac.in/",
+      },
+      {
+        title: "Google UX Design Professional Certificate",
+        provider: "Coursera",
+        type: "Certification",
+        url: "https://www.coursera.org/professional-certificates/google-ux-design",
+      },
+    ],
   },
   {
     id: "polytechnic",
@@ -112,6 +172,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Earn job-ready coding skills in 3 years or enter 2nd-year B.Tech directly without JEE.",
     idealFor:
       "Hands-on builders who want practical coding labs immediately after Class 10.",
+    suggestedResources: [
+      {
+        title: "Responsive Web Design & JavaScript Cert",
+        provider: "freeCodeCamp",
+        type: "Certification",
+        url: "https://www.freecodecamp.org/learn",
+      },
+      {
+        title: "SWAYAM / NPTEL Polytechnic CS Tracks",
+        provider: "SWAYAM Govt. of India",
+        type: "Course",
+        url: "https://swayam.gov.in/",
+      },
+    ],
   },
   {
     id: "btech-cse",
@@ -132,6 +206,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Broadest tech foundation; easiest branch for off-campus internships and MS/GATE prep.",
     idealFor:
       "Students aiming for top software product firms, startups, or global engineering roles.",
+    suggestedResources: [
+      {
+        title: "Full Stack Open (React, Node, TypeScript)",
+        provider: "University of Helsinki",
+        type: "Course",
+        url: "https://fullstackopen.com/en/",
+      },
+      {
+        title: "AWS Certified Cloud Practitioner Prep",
+        provider: "AWS Skill Builder",
+        type: "Certification",
+        url: "https://explore.skillbuilder.aws/",
+      },
+    ],
   },
   {
     id: "btech-aids",
@@ -152,6 +240,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Keep DSA + Backend APIs strong so you qualify for all general SDE interviews too.",
     idealFor:
       "Students who enjoy math, experimentation, Python, and building intelligent systems.",
+    suggestedResources: [
+      {
+        title: "Generative AI & Prompt Engineering Track",
+        provider: "DeepLearning.AI",
+        type: "Course",
+        url: "https://www.deeplearning.ai/short-courses/",
+      },
+      {
+        title: "Machine Learning Specialization",
+        provider: "Stanford / DeepLearning.AI",
+        type: "Certification",
+        url: "https://www.coursera.org/specializations/machine-learning-introduction",
+      },
+    ],
   },
   {
     id: "btech-ece",
@@ -172,6 +274,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "70%+ ECE students sit for software placements by pairing DSA + React/Node alongside core.",
     idealFor:
       "Students curious about hardware + software, robotics, chips, or IoT systems.",
+    suggestedResources: [
+      {
+        title: "NPTEL Embedded Systems & VLSI Courses",
+        provider: "IIT / NPTEL",
+        type: "Course",
+        url: "https://nptel.ac.in/",
+      },
+      {
+        title: "NeetCode 150 & Software Placement Track",
+        provider: "NeetCode",
+        type: "Practice",
+        url: "https://neetcode.io/practice",
+      },
+    ],
   },
   {
     id: "bdes-ux",
@@ -192,6 +308,20 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
       "Adding TypeScript & Tailwind makes you a rare hybrid Design Engineer.",
     idealFor:
       "Students who love visual craft, human psychology, and usable software interfaces.",
+    suggestedResources: [
+      {
+        title: "Figma Official Learn & Design Systems",
+        provider: "Figma",
+        type: "Official Docs",
+        url: "https://help.figma.com/hc/en-us",
+      },
+      {
+        title: "Google UX Design Certificate",
+        provider: "Coursera",
+        type: "Certification",
+        url: "https://www.coursera.org/professional-certificates/google-ux-design",
+      },
+    ],
   },
 ];
 
@@ -870,3 +1000,340 @@ export function applySkillDeltasToMatrix(
     };
   });
 }
+
+export const CURATED_RESOURCE_CATALOG: Array<
+  SuggestedResource & { keywords: string[] }
+> = [
+  {
+    id: "res-fullstack-open",
+    title: "Full Stack Open (React, TypeScript, Node & GraphQL)",
+    provider: "University of Helsinki",
+    type: "Course",
+    cost: "Free",
+    duration: "6–10 weeks (self-paced)",
+    url: "https://fullstackopen.com/en/",
+    whyItFits: "Deep, production-grade TypeScript, React, REST API, and testing curriculum with free completion certificate.",
+    keywords: ["react", "typescript", "full-stack", "fullstack", "web", "frontend", "backend", "node", "api", "javascript"],
+  },
+  {
+    id: "res-meta-frontend",
+    title: "Meta Front-End Developer Professional Certificate",
+    provider: "Coursera / Meta",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "4–8 weeks",
+    url: "https://www.coursera.org/professional-certificates/meta-front-end-developer",
+    whyItFits: "Industry certificate covering React, UI architecture, version control, and interview coding assignments.",
+    keywords: ["react", "frontend", "css", "javascript", "certification", "certificate", "meta", "ui", "web"],
+  },
+  {
+    id: "res-deeplearning-ai",
+    title: "Generative AI & Structured LLM Engineering Short Courses",
+    provider: "DeepLearning.AI",
+    type: "Course",
+    cost: "Free",
+    duration: "1–3 hrs per course",
+    url: "https://www.deeplearning.ai/short-courses/",
+    whyItFits: "Hands-on short courses on RAG, structured JSON outputs, evaluation, and AI agents directly applicable to projects.",
+    keywords: ["ai", "ml", "llm", "rag", "gemini", "python", "data", "agent", "genai", "prompt"],
+  },
+  {
+    id: "res-ml-spec",
+    title: "Machine Learning Specialization",
+    provider: "Stanford / DeepLearning.AI",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "8–12 weeks",
+    url: "https://www.coursera.org/specializations/machine-learning-introduction",
+    whyItFits: "Gold-standard foundational ML certification taught by Andrew Ng covering supervised learning and neural networks.",
+    keywords: ["ml", "machine learning", "ai", "data", "python", "certification", "certificate", "stanford"],
+  },
+  {
+    id: "res-google-cloud-ai",
+    title: "Generative AI & Cloud Learning Path + Skill Badges",
+    provider: "Google Cloud Skills Boost",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "8–15 hrs",
+    url: "https://www.cloudskillsboost.google/paths",
+    whyItFits: "Verifiable Google Cloud skill badges covering Gemini API, cloud deployment, and Vertex/container workflows.",
+    keywords: ["ai", "gemini", "cloud", "google", "gcp", "devops", "platform", "certification", "badges"],
+  },
+  {
+    id: "res-aws-ccp",
+    title: "AWS Certified Cloud Practitioner Essentials",
+    provider: "AWS Skill Builder",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "6–8 hrs",
+    url: "https://explore.skillbuilder.aws/learn/course/external/view/elearning/134/aws-cloud-practitioner-essentials",
+    whyItFits: "Official AWS certification prep covering IAM, compute, networking, pricing, and cloud architecture trade-offs.",
+    keywords: ["aws", "cloud", "practitioner", "certification", "certificate", "docker", "platform", "devops", "linux"],
+  },
+  {
+    id: "res-docker-k8s",
+    title: "Docker Official Getting Started & Containers Guide",
+    provider: "Docker Official Docs",
+    type: "Official Docs",
+    cost: "Free",
+    duration: "3–5 hrs",
+    url: "https://docs.docker.com/get-started/",
+    whyItFits: "Practical walkthrough on Dockerfiles, multi-container Compose stacks, and production deployment readiness.",
+    keywords: ["docker", "kubernetes", "k8s", "container", "devops", "cloud", "platform", "backend", "ci/cd"],
+  },
+  {
+    id: "res-sys-design-primer",
+    title: "System Design Primer & Architecture Reference",
+    provider: "GitHub Open Source",
+    type: "Official Docs",
+    cost: "Free",
+    duration: "10–14 hrs",
+    url: "https://github.com/donnemartin/system-design-primer",
+    whyItFits: "Directly closes system design interview gaps: caching, rate limiting, sharding, and load balancing.",
+    keywords: ["system design", "system", "design", "backend", "architecture", "cloud", "distributed", "interview", "scalable"],
+  },
+  {
+    id: "res-neetcode-dsa",
+    title: "NeetCode 150 Roadmap & Pattern Explanations",
+    provider: "NeetCode",
+    type: "Practice",
+    cost: "Free",
+    duration: "4–8 weeks",
+    url: "https://neetcode.io/roadmap",
+    whyItFits: "Structured pattern-by-pattern DSA practice (arrays, sliding window, graphs) aligned with placement screens.",
+    keywords: ["dsa", "algorithm", "algorithms", "coding", "problem solving", "interview", "python", "java", "c++"],
+  },
+  {
+    id: "res-freecodecamp",
+    title: "freeCodeCamp Verified Developer Certifications",
+    provider: "freeCodeCamp",
+    type: "Certification",
+    cost: "Free",
+    duration: "Self-paced",
+    url: "https://www.freecodecamp.org/learn",
+    whyItFits: "100% free project-verified certifications across Responsive Web, JavaScript, Backend APIs, and Relational DBs.",
+    keywords: ["web", "freecodecamp", "javascript", "backend", "api", "certification", "free", "polytechnic", "beginner"],
+  },
+  {
+    id: "res-cs50x",
+    title: "CS50x: Introduction to Computer Science",
+    provider: "Harvard / edX",
+    type: "Course",
+    cost: "Free Audit / Paid Cert",
+    duration: "10–12 weeks",
+    url: "https://cs50.harvard.edu/x/",
+    whyItFits: "World-class programming and computer science foundations ideal for Class 10–12 and 1st-year builders.",
+    keywords: ["class 10", "beginner", "mpc", "cs50", "cs50x", "c", "python", "foundations", "school", "programming"],
+  },
+  {
+    id: "res-nptel-swayam",
+    title: "NPTEL / SWAYAM IIT Certified CS, Math & ECE Courses",
+    provider: "IIT Madras / Govt. of India",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "4–12 weeks",
+    url: "https://nptel.ac.in/",
+    whyItFits: "Proctored IIT-backed certificates in Python, DBMS, Computer Networks, Calculus, and VLSI accepted by Indian recruiters.",
+    keywords: ["nptel", "swayam", "iit", "dbms", "sql", "ece", "vlsi", "mpc", "btech", "india", "certification"],
+  },
+  {
+    id: "res-postgres-tutorial",
+    title: "PostgreSQL Interactive Tutorial & Query Docs",
+    provider: "PostgreSQL Official",
+    type: "Official Docs",
+    cost: "Free",
+    duration: "4 hrs",
+    url: "https://www.postgresql.org/docs/current/tutorial.html",
+    whyItFits: "Fast, authoritative hands-on guide to joins, aggregations, indexes, and relational schemas.",
+    keywords: ["sql", "postgres", "postgresql", "database", "analytics", "backend", "data"],
+  },
+  {
+    id: "res-google-ux",
+    title: "Google UX Design & Figma Official Systems Guide",
+    provider: "Coursera / Figma",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "4–8 weeks",
+    url: "https://www.coursera.org/professional-certificates/google-ux-design",
+    whyItFits: "Portfolio-focused UX certification teaching user research, wireframing, and design systems.",
+    keywords: ["design", "ux", "ui", "figma", "uceed", "nid", "bdes", "product", "certification"],
+  },
+  {
+    id: "res-google-cyber",
+    title: "Google Cybersecurity Professional Certificate",
+    provider: "Coursera / Google",
+    type: "Certification",
+    cost: "Free Audit / Paid Cert",
+    duration: "4–8 weeks",
+    url: "https://www.coursera.org/professional-certificates/google-cybersecurity",
+    whyItFits: "Hands-on Linux, networking, SIEM, and AppSec fundamentals preparation for security and cloud tracks.",
+    keywords: ["security", "cybersecurity", "linux", "networking", "certification", "cloud"],
+  },
+  {
+    id: "res-nta-jee-uceed",
+    title: "NTA JEE Main / CUET & IIT UCEED Official Portal",
+    provider: "NTA & IIT Bombay",
+    type: "Exam Portal",
+    cost: "Free",
+    duration: "Ongoing Prep",
+    url: "https://jeemain.nta.nic.in/",
+    whyItFits: "Official exam calendars, mock tests, and past papers for post-10th and Class 12 stream planning.",
+    keywords: ["jee", "mpc", "mec", "cuet", "uceed", "exam", "class 10", "class 12", "stream"],
+  },
+];
+
+export function getCuratedResourcesForContext(
+  query: string,
+  careerTitle: string,
+  stage: string
+): SuggestedResource[] {
+  const queryLower = query.toLowerCase();
+  const queryTokens = queryLower
+    .split(/[^a-z0-9+/]+/)
+    .filter((t) => t.length >= 2);
+  const combined = `${queryLower} ${careerTitle} ${stage}`.toLowerCase();
+
+  const scored = CURATED_RESOURCE_CATALOG.map((item) => {
+    let score = 0;
+    const titleAndProvider = `${item.title} ${item.provider}`.toLowerCase();
+    for (const token of queryTokens) {
+      if (titleAndProvider.includes(token)) score += 6;
+      if (item.keywords.some((kw) => kw === token || kw.includes(token))) {
+        score += 4;
+      }
+    }
+    for (const kw of item.keywords) {
+      if (queryLower.includes(kw)) score += 5;
+      else if (combined.includes(kw)) score += 1;
+    }
+    return { item, score };
+  }).sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, 4).map(({ item }) => ({
+    id: item.id,
+    title: item.title,
+    provider: item.provider,
+    type: item.type,
+    cost: item.cost,
+    duration: item.duration,
+    url: item.url,
+    whyItFits: item.whyItFits,
+  }));
+}
+
+export function parseGroundedResourcesPayload(
+  rawText: string,
+  groundingLinks: GroundingLink[],
+  fallbackItems: SuggestedResource[],
+  query: string,
+  fetchedAt = new Date().toISOString()
+): RealtimeResourcesPayload {
+  let parsedResources: SuggestedResource[] = [];
+
+  const jsonMatch =
+    rawText.match(/```json\s*([\s\S]*?)```/i) ?? rawText.match(/\{[\s\S]*\}/);
+  if (jsonMatch) {
+    try {
+      const candidate = jsonMatch[1] ?? jsonMatch[0];
+      const parsed = JSON.parse(candidate) as {
+        resources?: Array<Partial<SuggestedResource>>;
+      };
+      if (Array.isArray(parsed.resources)) {
+        const validTypes: ResourceType[] = [
+          "Course",
+          "Certification",
+          "Official Docs",
+          "Exam Portal",
+          "Practice",
+        ];
+        parsedResources = parsed.resources
+          .filter((r) => Boolean(r.title && r.url && /^https?:\/\//i.test(r.url)))
+          .slice(0, 5)
+          .map((r, i) => ({
+            id: r.id || `live-res-${i}-${Date.now()}`,
+            title: String(r.title),
+            provider: String(r.provider || "Verified Web Source"),
+            type: validTypes.includes(r.type as ResourceType)
+              ? (r.type as ResourceType)
+              : "Course",
+            cost:
+              r.cost === "Free" ||
+              r.cost === "Free Audit / Paid Cert" ||
+              r.cost === "Paid"
+                ? r.cost
+                : "Free Audit / Paid Cert",
+            duration: String(r.duration || "Self-paced"),
+            url: String(r.url),
+            whyItFits: String(
+              r.whyItFits || `Recommended live match for "${query}".`
+            ),
+          }));
+      }
+    } catch {
+      // Fall back cleanly if model returned prose instead of valid JSON
+    }
+  }
+
+  // Deduplicate verified Google Search grounding links
+  const seenUrls = new Set<string>();
+  const uniqueGrounding: GroundingLink[] = [];
+  for (const link of groundingLinks) {
+    if (!link.uri || !/^https?:\/\//i.test(link.uri) || seenUrls.has(link.uri)) {
+      continue;
+    }
+    seenUrls.add(link.uri);
+    uniqueGrounding.push(link);
+  }
+
+  // If JSON parsing returned nothing, promote verified Google Search chunks into structured cards
+  if (parsedResources.length === 0 && uniqueGrounding.length > 0) {
+    parsedResources = uniqueGrounding.slice(0, 4).map((link, idx) => ({
+      id: `chunk-res-${idx}-${Date.now()}`,
+      title: link.title || `Resource for ${query}`,
+      provider: new URL(link.uri).hostname.replace(/^www\./, ""),
+      type: "Course",
+      cost: "Free Audit / Paid Cert",
+      duration: "Self-paced",
+      url: link.uri,
+      whyItFits: `Live web result grounded for ${query}.`,
+    }));
+  }
+
+  const finalResources =
+    parsedResources.length > 0 ? parsedResources : fallbackItems;
+
+  return {
+    query,
+    resources: finalResources,
+    groundingLinks: uniqueGrounding.slice(0, 6),
+    fetchedAt,
+    source: parsedResources.length > 0 ? "gemini-live-search" : "fallback",
+  };
+}
+
+export function getCurriculumResourceUrl(
+  topic: string,
+  resourceTitle: string
+): string {
+  const combined = `${topic} ${resourceTitle}`.toLowerCase();
+  if (combined.includes("react") || combined.includes("typescript") || combined.includes("express") || combined.includes("api")) {
+    return "https://fullstackopen.com/en/";
+  }
+  if (combined.includes("gemini") || combined.includes("ai") || combined.includes("llm") || combined.includes("rag")) {
+    return "https://www.deeplearning.ai/short-courses/";
+  }
+  if (combined.includes("sql") || combined.includes("postgres") || combined.includes("database")) {
+    return "https://www.postgresql.org/docs/current/tutorial.html";
+  }
+  if (combined.includes("system design") || combined.includes("docker") || combined.includes("cloud")) {
+    return "https://github.com/donnemartin/system-design-primer";
+  }
+  if (combined.includes("dsa") || combined.includes("algorithm") || combined.includes("python")) {
+    return "https://neetcode.io/roadmap";
+  }
+  if (combined.includes("figma") || combined.includes("ux") || combined.includes("design")) {
+    return "https://help.figma.com/hc/en-us";
+  }
+  return "https://roadmap.sh/";
+}
+

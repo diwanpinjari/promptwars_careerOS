@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Columns3,
+  ExternalLink,
   Plus,
   Search,
   Users,
@@ -22,6 +23,7 @@ import {
   PEER_BENCHMARKS,
   STREAM_AND_BRANCH_OPTIONS,
 } from "../state/careerDatasets";
+import { RealtimeResourcesPanel } from "./RealtimeResourcesPanel";
 
 interface StreamBenchmarksViewProps {
   persona: PersonaProfile;
@@ -46,6 +48,9 @@ export function StreamBenchmarksView({
     isSchool ? ["mpc", "mec"] : ["btech-cse", "btech-aids"]
   );
   const [showCompareTable, setShowCompareTable] = useState(false);
+  const [livePrepTopic, setLivePrepTopic] = useState<string>(
+    isSchool ? "JEE Main & CS50 Foundations" : "B.Tech CSE & Cloud Certifications"
+  );
 
   const [benchStageFilter, setBenchStageFilter] = useState<
     "All" | "School -> College" | "College -> Internship" | "Final Year -> Offer"
@@ -362,6 +367,29 @@ export function StreamBenchmarksView({
                           <span className="text-zinc-400">Backup Flexibility: </span>
                           <span className="text-amber-200/90">{opt.backupSwitch}</span>
                         </div>
+                        {opt.suggestedResources && opt.suggestedResources.length > 0 && (
+                          <div className="pt-1 border-t border-zinc-800/70 space-y-1">
+                            <div className="text-zinc-400">
+                              Suggested Courses &amp; Official Portals:
+                            </div>
+                            <div className="flex flex-wrap gap-x-3 gap-y-1">
+                              {opt.suggestedResources.map((r) => (
+                                <a
+                                  key={r.url}
+                                  href={r.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-indigo-300 hover:text-indigo-200 underline underline-offset-2 inline-flex items-center gap-1"
+                                >
+                                  <span>
+                                    {r.title} ({r.provider})
+                                  </span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       <p className="text-xs text-zinc-400 leading-relaxed">
@@ -371,20 +399,34 @@ export function StreamBenchmarksView({
                     </div>
 
                     <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleCompare(opt.id)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-                          isSelectedForCompare
-                            ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
-                            : "border-zinc-800 hover:border-zinc-600 text-zinc-300"
-                        }`}
-                      >
-                        <Columns3 className="w-3.5 h-3.5" />
-                        <span>
-                          {isSelectedForCompare ? "Selected to Compare" : "Compare"}
-                        </span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleCompare(opt.id)}
+                          className={`px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
+                            isSelectedForCompare
+                              ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
+                              : "border-zinc-800 hover:border-zinc-600 text-zinc-300"
+                          }`}
+                        >
+                          <Columns3 className="w-3.5 h-3.5" />
+                          <span>
+                            {isSelectedForCompare ? "Selected to Compare" : "Compare"}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLivePrepTopic(
+                              `${opt.name} ${opt.entranceExams[0] ?? "courses"}`
+                            );
+                            onNotify(`Selected "${opt.name}" in live prep finder below.`);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-zinc-800 hover:border-indigo-500 text-xs text-indigo-300 cursor-pointer"
+                        >
+                          Prep Resources
+                        </button>
+                      </div>
 
                       <button
                         type="button"
@@ -413,6 +455,31 @@ export function StreamBenchmarksView({
               })}
             </div>
           )}
+
+          <RealtimeResourcesPanel
+            persona={persona}
+            initialQuery={livePrepTopic}
+            focusType="Entrance Exams, Foundation Courses & Certifications"
+            quickTopics={
+              isSchool
+                ? [
+                    "JEE Main & MPC",
+                    "CS50x Programming",
+                    "UCEED & NID Design",
+                    "CUET & MEC Commerce",
+                  ]
+                : [
+                    "Full Stack Open",
+                    "AWS Cloud Practitioner",
+                    "DeepLearning.AI Courses",
+                    "NPTEL IIT Certifications",
+                  ]
+            }
+            heading="Live Stream, Exam & Certification Resource Finder"
+            targetTabForPlan="explorer"
+            onUpdatePersona={onUpdatePersona}
+            onNotify={onNotify}
+          />
         </div>
       )}
 

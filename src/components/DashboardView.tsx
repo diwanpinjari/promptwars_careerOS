@@ -5,6 +5,7 @@ import {
   Circle,
   Columns3,
   Compass,
+  ExternalLink,
   GraduationCap,
   RefreshCw,
   Sliders,
@@ -619,6 +620,30 @@ export function DashboardView({
                           {rec.coreSkillsToLearn?.join(" · ")}
                         </span>
                       </div>
+                      {rec.recommendedResources &&
+                        rec.recommendedResources.length > 0 && (
+                          <div className="pt-1 border-t border-zinc-800/70 space-y-1">
+                            <span className="text-zinc-400 block">
+                              Suggested Courses &amp; Certs:
+                            </span>
+                            <div className="flex flex-col items-start gap-1">
+                              {rec.recommendedResources.map((r) => (
+                                <a
+                                  key={r.url}
+                                  href={r.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-emerald-300 hover:text-emerald-200 underline underline-offset-2 inline-flex items-center gap-1"
+                                >
+                                  <span>
+                                    {r.title} ({r.type})
+                                  </span>
+                                  <ExternalLink className="w-3 h-3 shrink-0" />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                     </div>
 
                     <div className="space-y-1">

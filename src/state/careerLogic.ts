@@ -94,6 +94,20 @@ export function enrichCareerRecommendation(
   let defaultDay =
     "Build user-facing features, connect APIs/databases, review code, and ship tested product releases.";
   let defaultSkills = ["TypeScript", "React", "REST APIs", "SQL", "Git"];
+  let defaultResources: CareerRecommendation["recommendedResources"] = [
+    {
+      title: "Full Stack Open (React & TypeScript)",
+      provider: "Univ. of Helsinki",
+      type: "Course",
+      url: "https://fullstackopen.com/en/",
+    },
+    {
+      title: "AWS Cloud Practitioner Essentials",
+      provider: "AWS Skill Builder",
+      type: "Certification",
+      url: "https://explore.skillbuilder.aws/",
+    },
+  ];
 
   if (titleLower.includes("ai") || titleLower.includes("ml") || titleLower.includes("data")) {
     if (titleLower.includes("full-stack") || titleLower.includes("product")) {
@@ -104,6 +118,20 @@ export function enrichCareerRecommendation(
       defaultDay =
         "Architect full-stack web apps, design prompt/schema workflows, evaluate AI accuracy, and deploy fast iterations.";
       defaultSkills = ["TypeScript", "React", "Node.js / Express", "Gemini API", "PostgreSQL"];
+      defaultResources = [
+        {
+          title: "Generative AI Short Courses",
+          provider: "DeepLearning.AI",
+          type: "Course",
+          url: "https://www.deeplearning.ai/short-courses/",
+        },
+        {
+          title: "Google Cloud GenAI Learning Path",
+          provider: "Cloud Skills Boost",
+          type: "Certification",
+          url: "https://www.cloudskillsboost.google/paths",
+        },
+      ];
     } else if (titleLower.includes("design")) {
       defaultSalary = "₹7–16 LPA (Entry–Mid) · $85K–$140K Global";
       defaultStream = isSchool
@@ -112,6 +140,20 @@ export function enrichCareerRecommendation(
       defaultDay =
         "Interview users, prototype flows in Figma and React, refine visual hierarchy, and test usability.";
       defaultSkills = ["Figma", "UI Systems", "React / CSS", "User Research", "Prototyping"];
+      defaultResources = [
+        {
+          title: "Google UX Design Certificate",
+          provider: "Coursera",
+          type: "Certification",
+          url: "https://www.coursera.org/professional-certificates/google-ux-design",
+        },
+        {
+          title: "Figma Design Systems Guide",
+          provider: "Figma Learn",
+          type: "Official Docs",
+          url: "https://help.figma.com/hc/en-us",
+        },
+      ];
     } else {
       defaultSalary = "₹10–24 LPA (Entry–Mid) · $115K–$175K Global";
       defaultStream = isSchool
@@ -120,6 +162,20 @@ export function enrichCareerRecommendation(
       defaultDay =
         "Prepare clean datasets, build retrieval or prediction pipelines, benchmark accuracy, and serve models via APIs.";
       defaultSkills = ["Python", "SQL", "Pandas / NumPy", "RAG & Eval", "FastAPI"];
+      defaultResources = [
+        {
+          title: "Machine Learning Specialization",
+          provider: "Stanford / DeepLearning.AI",
+          type: "Certification",
+          url: "https://www.coursera.org/specializations/machine-learning-introduction",
+        },
+        {
+          title: "NPTEL Python & Data Science",
+          provider: "IIT Madras",
+          type: "Course",
+          url: "https://nptel.ac.in/",
+        },
+      ];
     }
   } else if (titleLower.includes("cloud") || titleLower.includes("platform") || titleLower.includes("security")) {
     defaultSalary = "₹8–20 LPA (Entry–Mid) · $100K–$160K Global";
@@ -156,6 +212,10 @@ export function enrichCareerRecommendation(
       rec.coreSkillsToLearn && rec.coreSkillsToLearn.length > 0
         ? rec.coreSkillsToLearn
         : defaultSkills,
+    recommendedResources:
+      rec.recommendedResources && rec.recommendedResources.length > 0
+        ? rec.recommendedResources
+        : defaultResources,
   };
 }
 

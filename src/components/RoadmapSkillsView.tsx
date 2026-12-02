@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  ExternalLink,
   GitBranch,
   HelpCircle,
   Plus,
@@ -17,9 +18,11 @@ import {
   cycleMilestoneStatus,
   scoreDailyChallenge,
 } from "../state/careerLogic";
+import { getCurriculumResourceUrl } from "../state/careerDatasets";
 import { generateBranchRoadmap } from "../services/aiService";
 import { WeeklyPlannerPanel } from "./WeeklyPlannerPanel";
 import { PracticeArenaPanel } from "./PracticeArenaPanel";
+import { RealtimeResourcesPanel } from "./RealtimeResourcesPanel";
 
 interface RoadmapSkillsViewProps {
   persona: PersonaProfile;
@@ -551,7 +554,19 @@ export function RoadmapSkillsView({
                       {day.topic}
                     </span>
                     <span className="text-xs text-zinc-500">
-                      · {day.resourceType} · {day.resourceTitle}
+                      · {day.resourceType} ·{" "}
+                      <a
+                        href={
+                          day.resourceUrl ||
+                          getCurriculumResourceUrl(day.topic, day.resourceTitle)
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-indigo-300 hover:text-indigo-200 underline underline-offset-2 inline-flex items-center gap-1"
+                      >
+                        <span>{day.resourceTitle}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
                     </span>
                   </div>
                   <p className="text-xs text-zinc-400">Drill: {day.drill}</p>
@@ -568,6 +583,15 @@ export function RoadmapSkillsView({
           ))}
         </div>
       </section>
+
+      {/* Real-Time Courses, Certifications & Resource Finder */}
+      <RealtimeResourcesPanel
+        persona={persona}
+        focusType="Courses, Certifications & Skill-Gap Prep"
+        targetTabForPlan="roadmap"
+        onUpdatePersona={onUpdatePersona}
+        onNotify={onNotify}
+      />
       </>
       )}
     </div>

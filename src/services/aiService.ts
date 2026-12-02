@@ -2,10 +2,12 @@ import {
   BulletCoachResult,
   CareerRecommendation,
   EligibilityAnalysis,
+  GroundingLink,
   InterviewTurn,
   MicroCurriculumDay,
   PersonaProfile,
   ProjectBlueprint,
+  RealtimeResourcesPayload,
   ResumeScanResult,
   RoadmapMilestone,
   RoadmapPhase,
@@ -17,6 +19,10 @@ import {
   enrichCareerRecommendation,
   scoreSingleResumeBulletLocal,
 } from "../state/careerLogic";
+import {
+  getCuratedResourcesForContext,
+  parseGroundedResourcesPayload,
+} from "../state/careerDatasets";
 
 export interface ServiceResult<T> {
   data: T;
@@ -24,12 +30,16 @@ export interface ServiceResult<T> {
   notice?: string;
 }
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
+async function postJson<T>(
+  url: string,
+  body: unknown,
+  timeoutMs = 9000
+): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(9000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
     const errPayload = await res.json().catch(() => ({}));
@@ -717,3 +727,40 @@ export async function sendCopilotMessage(
     };
   }
 }
+
+export async function fetchRealtimeResources(params: {
+  query: string;
+  careerTitle: string;
+  stage: string;
+  focusType?: string;
+}): Promise<RealtimeResourcesPayload> {
+  const fallbackItems = getCuratedResourcesForContext(
+    params.query,
+    params.careerTitle,
+    params.stage
+  );
+  try {
+    const res = await postJson<{
+      rawText: string;
+      groundingLinks: GroundingLink[];
+      fetchedAt: string;
+    }>("/api/gemini/resources", params, 15000);
+
+    return parseGroundedResourcesPayload(
+      res.rawText,
+      res.groundingLinks ?? [],
+      fallbackItems,
+      params.query,
+      res.fetchedAt
+    );
+  } catch {
+    return {
+      query: params.query,
+      resources: fallbackItems,
+      groundingLinks: [],
+      fetchedAt: new Date().toISOString(),
+      source: "fallback",
+    };
+  }
+}
+

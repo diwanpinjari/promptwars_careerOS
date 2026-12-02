@@ -39,6 +39,12 @@ export interface CareerRecommendation {
   coreSkillsToLearn?: string[];
   nextMilestone: string;
   branches: string[];
+  recommendedResources?: Array<{
+    title: string;
+    provider: string;
+    type: ResourceType;
+    url: string;
+  }>;
 }
 
 export interface CareerSuggestion {
@@ -75,6 +81,7 @@ export interface MicroCurriculumDay {
   topic: string;
   resourceTitle: string;
   resourceType: "Docs" | "Video" | "Interactive" | "Practice";
+  resourceUrl?: string;
   drill: string;
   completed?: boolean;
 }
@@ -244,6 +251,43 @@ export interface StreamOption {
   careerOutcomes: string[];
   backupSwitch: string;
   idealFor: string;
+  suggestedResources?: Array<{
+    title: string;
+    provider: string;
+    type: ResourceType;
+    url: string;
+  }>;
+}
+
+export type ResourceType =
+  | "Course"
+  | "Certification"
+  | "Official Docs"
+  | "Exam Portal"
+  | "Practice";
+
+export interface SuggestedResource {
+  id: string;
+  title: string;
+  provider: string;
+  type: ResourceType;
+  cost: "Free" | "Free Audit / Paid Cert" | "Paid";
+  duration: string;
+  url: string;
+  whyItFits: string;
+}
+
+export interface GroundingLink {
+  title: string;
+  uri: string;
+}
+
+export interface RealtimeResourcesPayload {
+  query: string;
+  resources: SuggestedResource[];
+  groundingLinks: GroundingLink[];
+  fetchedAt: string;
+  source: "gemini-live-search" | "fallback";
 }
 
 export interface PeerBenchmark {

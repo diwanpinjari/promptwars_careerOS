@@ -2,30 +2,40 @@
 
 Built for **PromptWars x InTheLoop**, **CareerOS** transforms a student's journey from career confusion into industry readiness—guiding learners from Class 10 stream selection through college projects, hackathons, internships, and full-time placements.
 
-## Key Features (8 Core Building Blocks)
+## Key Features (10 Core Building Blocks)
 
 1. **Discover Your Career (Stream & Career Diagnosis)**
    - Interactive 6-question diagnostic assessing aptitudes, subject affinities, creation style, and risk appetite.
    - Recommends 3 tailored career paths with match percentages, personalized rationales, 2026–2030 industry demand indicators, and immediate next milestones.
-2. **Build Your Career Roadmap (Milestone Engine)**
+2. **Class 10 / 12 Stream, College Branch & Exam Explorer**
+   - Detailed comparison of post-10th streams (MPC, MEC, BiPC, HEC/CEC + Design, Polytechnic Diploma) and college degrees (B.Tech CSE, AI & Data Science, ECE, B.Des HCI).
+   - Side-by-side comparative matrices covering entrance exams (JEE, BITSAT, CUET, UCEED, GATE), duration, rigour, and backup switch flexibility, with 1-click pinning to your roadmap.
+3. **Peer & Alumni Career Path Benchmarks**
+   - Real-world student progression timelines across school, early college, and final-year stages.
+   - One-click **"Adopt Checkpoint to Roadmap"** to pull verified milestone actions directly into your active progression.
+4. **Build Your Career Roadmap (Milestone Engine)**
    - Dynamic 4-phase progression (`Foundations` → `Intermediate Mastery` → `Portfolio & Hackathons` → `Industry Placements`).
    - Interactive status cycling (`Not Started` → `In Progress` → `Completed`) and track branching (e.g., Frontend & AI UX vs. Backend & Distributed APIs).
-3. **Learn & Upskill (Skill-Gap & Daily Action)**
-   - Visual Skill Gap Matrix comparing current readiness against industry benchmarks.
-   - 7-Day Micro-Curriculum with free curated resources, practice drills, and an interactive Daily Skill Check.
-4. **Build & Showcase (Portfolio & Project Architect)**
+5. **Learning Streak, Weekly Time-Blocker & `.ics` Calendar Export**
+   - Daily study streak tracker and editable Mon–Sun time-blocker auto-balanced to your weekly hours budget.
+   - One-click RFC 5545 `.ics` calendar export importing weekly study sessions and urgent opportunity deadlines directly into Google Calendar, Apple Calendar, or Outlook.
+6. **Practice Arena (Interactive Skill Drills)**
+   - Multi-topic scenario drills spanning DSA & Logic, Web & APIs, System Design, AI & Data, and Product & SQL.
+   - Optional 45-second timed mode with immediate explanations; completed drills automatically boost matching metrics in your Skill Gap Matrix.
+7. **Real-Time Courses, Certifications & Live Resource Finder**
+   - Direct integration of verified courses and official certifications (Coursera, DeepLearning.AI, Harvard CS50, AWS Skill Builder, Google Cloud Skills Boost, freeCodeCamp, NPTEL/SWAYAM).
+   - Real-time search powered by Google Search grounding (`/api/gemini/resources`) with 1-click **"Add to Weekly Plan"**.
+8. **Build & Showcase (Portfolio & Project Architect)**
    - Tailored Beginner, Intermediate, and Capstone project blueprints with custom Gemini blueprint generation.
    - Includes recommended tech stacks, GitHub directory structures, copyable `README.md` templates, and Good First Issues.
-5. **Discover Opportunities (Hackathons & Internships Radar)**
+9. **Discover Opportunities (Hackathons & Internships Radar)**
    - Live filterable feed of Hackathons, Buildathons, Open Source fellowships, and Internships with urgency countdowns and eligibility match scores.
-6. **Build Your Professional Identity (Readiness Hub)**
-   - **AI Resume & LinkedIn Scanner**: Computes ATS readiness score, flags missing keywords, and rewrites bullets using the Google XYZ formula (`Accomplished [X], as measured by [Y], by doing [Z]`).
-   - **3-Turn Flash Mock Interviewer**: Real-time technical and behavioral interview turns with per-turn scoring and debrief feedback.
-7. **Internships & Jobs (Placement Tracker)**
-   - 4-column Kanban board (`Saved`, `Applied`, `Interviewing`, `Offers`) synced with Opportunities.
-   - **Role Eligibility Analyzer**: Benchmarks any pasted job description against your skill profile with pre-apply action tips.
-8. **Nexus — Autonomous AI Career Agent**
-   - Context-aware floating drawer and full-screen Copilot workspace featuring proactive weekly action plans and interactive mentorship chat.
+10. **Build Your Professional Identity & Placement Readiness**
+    - **AI Resume & LinkedIn Scanner**: Computes ATS readiness score, flags missing keywords, and rewrites bullets using the Google XYZ formula (`Accomplished [X], as measured by [Y], by doing [Z]`).
+    - **3-Turn Flash Mock Interviewer**: Real-time technical and behavioral interview turns with rubric scoring and debrief feedback.
+    - **Placement Tracker & JD Eligibility Analyzer**: 4-column Kanban board synchronized with Opportunity radar and resume coaching.
+11. **Nexus — Autonomous AI Career Agent**
+    - Context-aware floating drawer and full-screen Copilot workspace featuring proactive weekly action plans and interactive mentorship chat.
 
 ##Ready Demo Personas
 

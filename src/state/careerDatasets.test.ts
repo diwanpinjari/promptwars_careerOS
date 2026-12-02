@@ -7,7 +7,10 @@ import {
   buildWeeklySchedule,
   filterPracticeQuestions,
   filterStreams,
+  getCuratedResourcesForContext,
+  getCurriculumResourceUrl,
   logStudyStreakToday,
+  parseGroundedResourcesPayload,
   PEER_BENCHMARKS,
   PRACTICE_ARENA_BANK,
   scorePracticeSession,
@@ -91,4 +94,27 @@ test("Practice Arena filters by topic, scores session, and boosts matching skill
   const sysBefore = PERSONA_SEED_DATA.diwan.skills.find((s) => s.name.includes("System Design"))!;
   const sysAfter = updatedSkills.find((s) => s.name.includes("System Design"))!;
   assert.equal(sysAfter.current > sysBefore.current, true);
+});
+
+test("Curated & grounded resource helpers match context and deduplicate live URLs", () => {
+  const curated = getCuratedResourcesForContext("System Design", "Backend Engineer", "College");
+  assert.equal(curated.length, 4);
+  assert.equal(curated[0].title.includes("System Design"), true);
+
+  const rawText = `\`\`\`json
+  {"resources":[{"id":"g1","title":"AWS Cloud Practitioner","provider":"AWS","type":"Certification","cost":"Free Audit / Paid Cert","duration":"6 hrs","url":"https://explore.skillbuilder.aws/","whyItFits":"Prepares for cloud foundations."}]}
+  \`\`\``;
+  const parsed = parseGroundedResourcesPayload(
+    rawText,
+    [
+      { title: "AWS Skill Builder", uri: "https://explore.skillbuilder.aws/" },
+      { title: "AWS Skill Builder", uri: "https://explore.skillbuilder.aws/" },
+    ],
+    curated,
+    "AWS Cloud"
+  );
+  assert.equal(parsed.source, "gemini-live-search");
+  assert.equal(parsed.resources.length, 1);
+  assert.equal(parsed.groundingLinks.length, 1);
+  assert.equal(getCurriculumResourceUrl("PostgreSQL Schema", "Official Docs").includes("postgresql.org"), true);
 });
