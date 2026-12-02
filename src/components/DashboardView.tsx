@@ -1,12 +1,16 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  BookOpen,
+  Calendar,
   CheckCircle2,
   Circle,
   Columns3,
   Compass,
   ExternalLink,
   GraduationCap,
+  Layers,
+  Plus,
   RefreshCw,
   Sliders,
   Sparkles,
@@ -20,6 +24,13 @@ import {
   SimulatorSliders,
   WorkspaceTab,
 } from "../types/career";
+import {
+  ACADEMIC_STAGE_PRESETS,
+  addAcademicTask,
+  calculateAcademicProgress,
+  getAcademicContextForStage,
+  toggleAcademicTask,
+} from "../state/careerDatasets";
 import {
   calculateReadinessScore,
   computeNextBestMove,
@@ -75,6 +86,61 @@ export function DashboardView({
     persona.recommendations
   );
   const careerSuggestions = generatePersonalizedCareerSuggestions(persona);
+
+  const [newAcademicTaskTitle, setNewAcademicTaskTitle] = useState("");
+  const [newAcademicTaskSubject, setNewAcademicTaskSubject] = useState("");
+
+  const acadContext =
+    persona.academicContext ??
+    getAcademicContextForStage(persona.stage, persona.sliders.weeklyHours);
+  const academicProgress = calculateAcademicProgress(acadContext.academicTasks);
+
+  function handleToggleAcademicTask(taskId: string) {
+    const updatedTasks = toggleAcademicTask(acadContext.academicTasks, taskId);
+    onUpdatePersona((prev) => ({
+      ...prev,
+      academicContext: {
+        ...acadContext,
+        academicTasks: updatedTasks,
+      },
+    }));
+  }
+
+  function handleAddAcademicTask(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newAcademicTaskTitle.trim()) return;
+    const updatedTasks = addAcademicTask(
+      acadContext.academicTasks,
+      newAcademicTaskTitle,
+      newAcademicTaskSubject,
+      "Upcoming"
+    );
+    setNewAcademicTaskTitle("");
+    setNewAcademicTaskSubject("");
+    onUpdatePersona((prev) => ({
+      ...prev,
+      academicContext: {
+        ...acadContext,
+        academicTasks: updatedTasks,
+      },
+    }));
+    onNotify("Added ongoing academic coursework task to tracker.");
+  }
+
+  function handleSwitchAcademicStage(stageId: string) {
+    const preset = ACADEMIC_STAGE_PRESETS.find((p) => p.id === stageId);
+    if (!preset) return;
+    const newAcad = getAcademicContextForStage(
+      preset.stageName,
+      persona.sliders.weeklyHours
+    );
+    onUpdatePersona((prev) => ({
+      ...prev,
+      stage: preset.stageName,
+      academicContext: newAcad,
+    }));
+    onNotify(`Academic dashboard updated to ${preset.stageName} (${newAcad.currentTerm}).`);
+  }
 
   const answeredCount = DIAGNOSTIC_QUESTIONS.filter(
     (q) => Boolean(answers[q.id])
@@ -217,22 +283,200 @@ export function DashboardView({
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">Compensation Outlook</div>
-            <div className="mt-1 text-sm font-semibold text-zinc-100 font-mono tabular-nums truncate">
-              {activeCareer?.salaryBand?.split("·")[0].trim() ?? "High Growth"}
+            <div className="text-xs text-zinc-400">Academic Prerequisite</div>
+            <div
+              className="mt-1 text-sm font-semibold text-zinc-100 truncate"
+              title={activeCareer?.academicPrerequisite}
+            >
+              {activeCareer?.academicPrerequisite?.split("/")[0].trim() ?? "10+2 with Math / CS"}
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">Next Urgent Deadline</div>
-            <div className="mt-1 text-lg font-semibold text-amber-400 font-mono tabular-nums truncate">
-              {urgentOpp ? `${urgentOpp.daysLeft}d · ${urgentOpp.category}` : "None"}
+            <div className="text-xs text-zinc-400">Proof-of-Work Bar</div>
+            <div
+              className="mt-1 text-sm font-semibold text-emerald-300 font-mono truncate"
+              title={activeCareer?.proofOfWorkBar}
+            >
+              {activeCareer?.proofOfWorkBar?.split("+")[0].trim() ?? "2 Shipped Repos"}
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">Pipeline Tracker</div>
-            <div className="mt-1 text-lg font-semibold text-emerald-400 font-mono tabular-nums">
-              {persona.applications.length} Active Roles
+            <div className="text-xs text-zinc-400">Academic Exam / Term Target</div>
+            <div
+              className="mt-1 text-sm font-semibold text-amber-400 truncate"
+              title={acadContext.examTarget}
+            >
+              {acadContext.examTarget.split("·")[0].trim()}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dynamic Academic Tracker & Semester Balance */}
+      <section
+        aria-label="Ongoing Academic Tracker"
+        className="rounded-xl border border-indigo-500/30 bg-zinc-900/80 p-5 sm:p-6 space-y-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-indigo-400 uppercase tracking-wider">
+              <GraduationCap className="w-4 h-4" />
+              <span>Ongoing Academic Tracker &amp; Semester Coursework</span>
+            </div>
+            <div className="text-base sm:text-lg font-bold text-zinc-100">
+              {acadContext.currentTerm} · Target: {acadContext.targetGpaOrMarks}
+            </div>
+            <p className="text-xs text-zinc-400">
+              Balancing verified curriculum subjects, lab assignments, and upcoming exams alongside practical portfolio skills.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="text-xs text-zinc-400">Switch Academic Stage:</span>
+            <select
+              aria-label="Switch Academic Stage"
+              value={acadContext.stageId}
+              onChange={(e) => handleSwitchAcademicStage(e.target.value)}
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
+            >
+              {ACADEMIC_STAGE_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* 3-column academic balance grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Card 1: Current Term Focus & Core Subjects */}
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs text-zinc-400">
+              <span className="font-medium text-zinc-300 inline-flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Current Core Subjects</span>
+              </span>
+              <span className="font-mono text-zinc-500">{acadContext.coreSubjects.length} subjects</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {acadContext.coreSubjects.map((sub, idx) => (
+                <span
+                  key={idx}
+                  className="px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-200"
+                >
+                  {sub}
+                </span>
+              ))}
+            </div>
+            <div className="pt-2 border-t border-zinc-800/80 text-xs text-amber-300/90 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{acadContext.examTarget}</span>
+            </div>
+          </div>
+
+          {/* Card 2: Weekly Study Split */}
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs text-zinc-400">
+              <span className="font-medium text-zinc-300 inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Weekly Time Allocation</span>
+              </span>
+              <span className="font-mono tabular-nums text-indigo-300 font-semibold">
+                {persona.sliders.weeklyHours}h Total
+              </span>
+            </div>
+
+            {/* Split Progress Bar */}
+            <div className="space-y-1.5">
+              <div className="h-2.5 w-full rounded-full bg-zinc-800 overflow-hidden flex">
+                <div
+                  style={{
+                    width: `${Math.round(
+                      (acadContext.syllabusHours / Math.max(1, persona.sliders.weeklyHours)) * 100
+                    )}%`,
+                  }}
+                  className="bg-indigo-500"
+                  title="Syllabus & Exams"
+                />
+                <div
+                  style={{
+                    width: `${Math.round(
+                      (acadContext.skillsHours / Math.max(1, persona.sliders.weeklyHours)) * 100
+                    )}%`,
+                  }}
+                  className="bg-emerald-500"
+                  title="Projects & Practical Skills"
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+                <span className="text-indigo-300">
+                  {acadContext.syllabusHours}h College/School Prep
+                </span>
+                <span className="text-emerald-300">
+                  {acadContext.skillsHours}h Projects &amp; Skills
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Allocating dedicated hours for semester exams maintains GPA/marks eligibility, while skill hours build the portfolio.
+            </p>
+          </div>
+
+          {/* Card 3: Academic Coursework Checklist */}
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs text-zinc-400">
+              <span className="font-medium text-zinc-300 inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Term Academic Checklist</span>
+              </span>
+              <span className="font-mono text-emerald-400 font-semibold">
+                {academicProgress}%
+              </span>
+            </div>
+
+            <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+              {acadContext.academicTasks.map((t) => (
+                <label
+                  key={t.id}
+                  className="flex items-start gap-2 text-xs cursor-pointer group p-1 rounded hover:bg-zinc-900/60"
+                >
+                  <input
+                    type="checkbox"
+                    checked={t.done}
+                    onChange={() => handleToggleAcademicTask(t.id)}
+                    className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                  />
+                  <span
+                    className={`leading-snug transition-colors ${
+                      t.done ? "line-through text-zinc-500" : "text-zinc-200 group-hover:text-white"
+                    }`}
+                  >
+                    <span className="font-semibold text-zinc-400 font-mono mr-1">[{t.subject}]</span>
+                    {t.title}
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {/* Quick Add Task */}
+            <form onSubmit={handleAddAcademicTask} className="pt-2 border-t border-zinc-800 flex gap-1.5">
+              <input
+                type="text"
+                value={newAcademicTaskTitle}
+                onChange={(e) => setNewAcademicTaskTitle(e.target.value)}
+                placeholder="Add coursework assignment/exam..."
+                className="flex-1 rounded border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                aria-label="Add academic task"
+                className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </form>
           </div>
         </div>
       </section>
@@ -406,7 +650,7 @@ export function DashboardView({
               01. Career Discovery, Stream Advice &amp; Path Comparison
             </h2>
             <p className="text-sm text-zinc-400">
-              Inspect realistic salary ranges, required streams or degrees, daily work, and why each path fits your strengths.
+              Inspect verified academic prerequisites, proof-of-work hiring standards, required streams or degrees, daily work, and why each path fits your strengths.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -517,10 +761,18 @@ export function DashboardView({
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-4 text-zinc-400 font-medium">Compensation</td>
+                  <td className="p-4 text-zinc-400 font-medium">Academic Prerequisite</td>
                   {enrichedRecommendations.map((rec) => (
-                    <td key={rec.id} className="p-4 text-zinc-200 font-mono">
-                      {rec.salaryBand}
+                    <td key={rec.id} className="p-4 text-zinc-200">
+                      {rec.academicPrerequisite || "10+2 with Math / B.Tech or BCA in progress"}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Proof-of-Work Bar</td>
+                  {enrichedRecommendations.map((rec) => (
+                    <td key={rec.id} className="p-4 font-mono text-emerald-300">
+                      {rec.proofOfWorkBar || "2 Shipped Repos + Deployed Demo"}
                     </td>
                   ))}
                 </tr>
@@ -603,9 +855,15 @@ export function DashboardView({
 
                     <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/60 p-3 space-y-2 text-xs">
                       <div>
-                        <span className="text-zinc-400">Compensation: </span>
-                        <span className="font-mono text-zinc-100">
-                          {rec.salaryBand}
+                        <span className="text-zinc-400">Academic Prerequisite: </span>
+                        <span className="text-zinc-200">
+                          {rec.academicPrerequisite || "10+2 with Math / B.Tech or BCA in progress"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-400">Proof-of-Work Bar: </span>
+                        <span className="font-mono text-emerald-300">
+                          {rec.proofOfWorkBar || "2 Shipped Repos + Deployed Demo"}
                         </span>
                       </div>
                       <div>

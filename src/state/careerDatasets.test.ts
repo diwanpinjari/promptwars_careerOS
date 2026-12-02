@@ -15,6 +15,10 @@ import {
   PRACTICE_ARENA_BANK,
   scorePracticeSession,
   STREAM_AND_BRANCH_OPTIONS,
+  getAcademicContextForStage,
+  calculateAcademicProgress,
+  toggleAcademicTask,
+  addAcademicTask,
 } from "./careerDatasets";
 import { PERSONA_SEED_DATA } from "./personas";
 
@@ -117,4 +121,25 @@ test("Curated & grounded resource helpers match context and deduplicate live URL
   assert.equal(parsed.resources.length, 1);
   assert.equal(parsed.groundingLinks.length, 1);
   assert.equal(getCurriculumResourceUrl("PostgreSQL Schema", "Official Docs").includes("postgresql.org"), true);
+});
+
+test("Academic progression helpers generate stage-appropriate context and manage coursework tasks", () => {
+  const c10 = getAcademicContextForStage("Class 10 / High School", 14);
+  assert.equal(c10.stageId, "class-10");
+  assert.ok(c10.examTarget.includes("Board Exams"));
+  assert.ok(c10.syllabusHours > c10.skillsHours); // High school prioritizes boards
+
+  const col2 = getAcademicContextForStage("2nd Year College", 16);
+  assert.equal(col2.stageId, "college-2nd-yr");
+  assert.ok(col2.coreSubjects.some((s) => s.includes("Data Structures")));
+  assert.equal(col2.syllabusHours + col2.skillsHours, 16);
+
+  const initialProgress = calculateAcademicProgress(col2.academicTasks);
+  const toggled = toggleAcademicTask(col2.academicTasks, col2.academicTasks[1].id);
+  const updatedProgress = calculateAcademicProgress(toggled);
+  assert.notEqual(initialProgress, updatedProgress);
+
+  const added = addAcademicTask(toggled, "Complete Operating Systems mutex lab", "Operating Systems", "In 3 days");
+  assert.equal(added.length, toggled.length + 1);
+  assert.equal(added[0].title, "Complete Operating Systems mutex lab");
 });

@@ -3,6 +3,7 @@ import {
   Bot,
   Briefcase,
   Compass,
+  Edit3,
   FolderGit2,
   GraduationCap,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Plus,
   RotateCcw,
   UserCheck,
+  UserPlus,
   X,
 } from "lucide-react";
 import {
@@ -56,8 +58,6 @@ const NAV_ITEMS: Array<{
   { id: "copilot", label: "AI Copilot", icon: Bot },
 ];
 
-const BASE_PERSONA_ORDER: PersonaId[] = ["diwan", "aarav", "sneha"];
-
 export default function App() {
   const [store, setStore] = useState(() => loadStoreState());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,12 +74,10 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const personaIds: PersonaId[] = store.personas.custom
-    ? [...BASE_PERSONA_ORDER, "custom"]
-    : BASE_PERSONA_ORDER;
-
   const activePersona =
-    store.personas[store.activePersonaId] ?? store.personas.diwan;
+    store.personas[store.activePersonaId] ??
+    store.personas.custom ??
+    store.personas.diwan;
   const readinessScore = calculateReadinessScore(activePersona);
   const nextMove = computeNextBestMove(activePersona);
   const activeCareer =
@@ -91,10 +89,15 @@ export default function App() {
     updater: (prev: PersonaProfile) => PersonaProfile
   ) {
     setStore((prev) => {
-      const target = prev.personas[prev.activePersonaId] ?? prev.personas.diwan;
+      const target =
+        prev.personas[prev.activePersonaId] ??
+        prev.personas.custom ??
+        prev.personas.diwan;
       const targetId = prev.personas[prev.activePersonaId]
         ? prev.activePersonaId
-        : "diwan";
+        : prev.personas.custom
+          ? "custom"
+          : "diwan";
       return {
         ...prev,
         personas: {
@@ -103,16 +106,6 @@ export default function App() {
         },
       };
     });
-  }
-
-  function handleSwitchPersona(id: PersonaId) {
-    const target = store.personas[id];
-    if (!target) return;
-    setStore((prev) => ({
-      ...prev,
-      activePersonaId: id,
-    }));
-    setToast(`Switched profile to ${target.name} (${target.stage}).`);
   }
 
   function handleCreateCustomProfile(input: CustomProfileInput) {
@@ -209,6 +202,14 @@ export default function App() {
             <span className="text-xs text-zinc-400">Readiness Score</span>
             <ReadinessRing score={readinessScore} size={44} strokeWidth={4} />
           </div>
+          <button
+            type="button"
+            onClick={() => setCustomModalOpen(true)}
+            className="w-full py-1.5 px-2.5 rounded-lg border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 text-xs text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Edit3 className="w-3.5 h-3.5 text-indigo-400" />
+            <span>{store.activePersonaId === "custom" ? "Edit My Profile" : "Create My Profile"}</span>
+          </button>
         </div>
       </aside>
 
@@ -279,76 +280,35 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Quick-Start Persona Switcher */}
-            <div
-              className="hidden md:flex items-center gap-1 p-1 rounded-lg border border-zinc-800 bg-zinc-900"
-              role="group"
-              aria-label="Switch demo persona"
-            >
-              {personaIds.map((pid) => {
-                const p = store.personas[pid];
-                if (!p) return null;
-                const isSelected = store.activePersonaId === pid;
-                return (
-                  <button
-                    key={pid}
-                    type="button"
-                    onClick={() => handleSwitchPersona(pid)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      isSelected
-                        ? "bg-indigo-600 text-white"
-                        : "text-zinc-400 hover:text-zinc-100"
-                    }`}
-                  >
-                    {p.shortLabel}
-                  </button>
-                );
-              })}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Active Student Status Badge */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 text-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span className="font-semibold text-zinc-100">{activePersona.name}</span>
+              <span className="text-zinc-600">·</span>
+              <span className="text-zinc-400 truncate max-w-[150px]">{activePersona.stage}</span>
             </div>
 
-            {/* Mobile Persona Select */}
-            <label
-              htmlFor="mobile-persona-select"
-              className="sr-only md:hidden"
-            >
-              Switch demo persona
-            </label>
-            <select
-              id="mobile-persona-select"
-              value={store.activePersonaId}
-              onChange={(e) => handleSwitchPersona(e.target.value as PersonaId)}
-              className="md:hidden max-w-[116px] rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100 truncate"
-            >
-              {personaIds.map((pid) => {
-                const p = store.personas[pid];
-                if (!p) return null;
-                return (
-                  <option key={pid} value={pid}>
-                    {p.shortLabel}
-                  </option>
-                );
-              })}
-            </select>
-
+            {/* Create / Edit My Profile Button */}
             <button
               type="button"
               onClick={() => setCustomModalOpen(true)}
-              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-medium text-indigo-200 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3 sm:px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Create My Profile</span>
-              <span className="sm:hidden">New</span>
+              <span>{store.activePersonaId === "custom" ? "Edit My Profile" : "Create My Profile"}</span>
             </button>
 
+            {/* Clear / Reset Profile */}
             <button
               type="button"
               onClick={handleResetDemo}
-              aria-label="Reset Demo"
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-medium text-zinc-300 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label="Reset Workspace"
+              title="Reset profile and workspace"
+              className="p-1.5 sm:px-2 sm:py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-xs text-zinc-400 hover:text-zinc-200 transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Reset Demo</span>
+              <span className="hidden xl:inline">Reset</span>
             </button>
           </div>
         </header>
@@ -427,11 +387,12 @@ export default function App() {
         />
       )}
 
-      {/* Create Custom Profile Modal */}
+      {/* Create / Edit Custom Profile Modal */}
       <CustomProfileModal
         open={customModalOpen}
         onClose={() => setCustomModalOpen(false)}
         onCreateProfile={handleCreateCustomProfile}
+        initialProfile={activePersona}
       />
 
       {/* Subtle Toast Banner */}

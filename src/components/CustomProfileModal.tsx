@@ -1,44 +1,93 @@
 import { useEffect, useState } from "react";
-import { Sparkles, X } from "lucide-react";
-import { CustomProfileInput } from "../types/career";
+import { BookOpen, GraduationCap, Sparkles, X } from "lucide-react";
+import { CustomProfileInput, PersonaProfile } from "../types/career";
 
 interface CustomProfileModalProps {
   open: boolean;
   onClose: () => void;
   onCreateProfile: (input: CustomProfileInput) => void;
+  initialProfile?: PersonaProfile | null;
 }
 
 const STAGE_OPTIONS = [
   "Class 10 / High School",
-  "1st–2nd Year College",
-  "3rd–Final Year College",
-  "Recent Graduate",
+  "Class 11 (Science MPC / Commerce with Math)",
+  "Class 12 (Board Exams & Entrances)",
+  "1st Year College (Sem 1–2 / Foundations)",
+  "2nd Year College (Sem 3–4 / Core CS & DSA)",
+  "3rd Year College (Sem 5–6 / Systems & Internships)",
+  "Final Year College (Sem 7–8 / Capstone & Placements)",
+  "Recent Graduate / Early Career",
 ];
 
 const SUBJECT_PRESETS = [
-  "Python",
-  "Web Apps",
-  "AI / Data",
-  "UI Design",
-  "APIs & Backend",
-  "Math & Logic",
-  "Product & Business",
+  "Data Structures & Algorithms",
+  "Database Systems (SQL)",
+  "Python & AI",
+  "React & Web Apps",
+  "Operating Systems",
+  "System Design",
+  "Mathematics & Logic",
 ];
+
+function getDefaultTermForStage(stg: string): string {
+  const s = stg.toLowerCase();
+  if (s.includes("10")) return "Class 10 Board Session (Term 2)";
+  if (s.includes("11")) return "Class 11 (Annual School Exams)";
+  if (s.includes("12")) return "Class 12 Pre-Boards & National Entrances";
+  if (s.includes("1st")) return "Semester 2 (Programming Foundations)";
+  if (s.includes("2nd")) return "Semester 3 (DSA & DBMS Focus)";
+  if (s.includes("3rd")) return "Semester 5 (Systems & Internship Drive)";
+  if (s.includes("final")) return "Semester 7 (Capstone Project Phase 1)";
+  return "Post-Graduate Production Apprenticeship";
+}
+
+function getDefaultGpaForStage(stg: string): string {
+  const s = stg.toLowerCase();
+  if (s.includes("10") || s.includes("11") || s.includes("12")) return ">= 90% Marks";
+  return ">= 8.2 CGPA";
+}
 
 export function CustomProfileModal({
   open,
   onClose,
   onCreateProfile,
+  initialProfile,
 }: CustomProfileModalProps) {
-  const [name, setName] = useState("");
-  const [stage, setStage] = useState(STAGE_OPTIONS[1]);
+  const [name, setName] = useState(initialProfile?.name ?? "");
+  const [stage, setStage] = useState(initialProfile?.stage ?? STAGE_OPTIONS[4]);
+  const [currentTerm, setCurrentTerm] = useState(
+    initialProfile?.academicContext?.currentTerm ?? getDefaultTermForStage(STAGE_OPTIONS[4])
+  );
+  const [targetGpaOrMarks, setTargetGpaOrMarks] = useState(
+    initialProfile?.academicContext?.targetGpaOrMarks ?? getDefaultGpaForStage(STAGE_OPTIONS[4])
+  );
   const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    "Python",
-    "Web Apps",
+    "Data Structures & Algorithms",
+    "React & Web Apps",
   ]);
   const [customSubject, setCustomSubject] = useState("");
-  const [weeklyHours, setWeeklyHours] = useState(12);
-  const [goal, setGoal] = useState("");
+  const [weeklyHours, setWeeklyHours] = useState(
+    initialProfile?.sliders.weeklyHours ?? 14
+  );
+  const [goal, setGoal] = useState(initialProfile?.goalSummary ?? "");
+
+  useEffect(() => {
+    if (initialProfile) {
+      setName(initialProfile.name);
+      setStage(initialProfile.stage);
+      setCurrentTerm(
+        initialProfile.academicContext?.currentTerm ??
+          getDefaultTermForStage(initialProfile.stage)
+      );
+      setTargetGpaOrMarks(
+        initialProfile.academicContext?.targetGpaOrMarks ??
+          getDefaultGpaForStage(initialProfile.stage)
+      );
+      setWeeklyHours(initialProfile.sliders.weeklyHours);
+      setGoal(initialProfile.goalSummary);
+    }
+  }, [initialProfile, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,6 +99,12 @@ export function CustomProfileModal({
   }, [open, onClose]);
 
   if (!open) return null;
+
+  function handleStageChange(newStage: string) {
+    setStage(newStage);
+    setCurrentTerm(getDefaultTermForStage(newStage));
+    setTargetGpaOrMarks(getDefaultGpaForStage(newStage));
+  }
 
   function toggleInterest(tag: string) {
     setSelectedInterests((prev) =>
@@ -68,14 +123,17 @@ export function CustomProfileModal({
     );
 
     onCreateProfile({
-      name: name.trim() || "Explorer",
+      name: name.trim() || "Student Explorer",
       stage,
+      currentTerm: currentTerm.trim() || getDefaultTermForStage(stage),
+      targetGpaOrMarks: targetGpaOrMarks.trim() || getDefaultGpaForStage(stage),
+      currentSubjects: mergedInterests.slice(0, 4),
       interests:
-        mergedInterests.length > 0 ? mergedInterests : ["Python", "Web Apps"],
+        mergedInterests.length > 0 ? mergedInterests : ["DSA", "Web Apps"],
       weeklyHours,
       goal:
         goal.trim() ||
-        `Build clarity, portfolio projects, and readiness for ${stage}`,
+        `Maintain strong academics in ${currentTerm} while building practical proof-of-work.`,
     });
   }
 
@@ -93,10 +151,10 @@ export function CustomProfileModal({
               id="custom-profile-title"
               className="text-lg font-bold text-zinc-50"
             >
-              Create My Own Profile (30s Setup)
+              {initialProfile ? "Edit My Profile & Academics" : "Create My Profile (30s Setup)"}
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Personalize your career paths, roadmap, projects, and weekly hours immediately—no sign-up needed.
+              Personalize your ongoing academic semester, career paths, projects, and weekly hours immediately.
             </p>
           </div>
           <button
@@ -133,12 +191,12 @@ export function CustomProfileModal({
                 htmlFor="custom-stage"
                 className="block text-xs font-medium text-zinc-300"
               >
-                Current Stage
+                Current Academic Stage
               </label>
               <select
                 id="custom-stage"
                 value={stage}
-                onChange={(e) => setStage(e.target.value)}
+                onChange={(e) => handleStageChange(e.target.value)}
                 className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500"
               >
                 {STAGE_OPTIONS.map((opt) => (
@@ -147,6 +205,45 @@ export function CustomProfileModal({
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          {/* Academic Semester & GPA Target */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-lg border border-zinc-800 bg-zinc-950/60">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="custom-term"
+                className="block text-xs font-medium text-zinc-300 inline-flex items-center gap-1.5"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Current Semester / Term</span>
+              </label>
+              <input
+                id="custom-term"
+                type="text"
+                value={currentTerm}
+                onChange={(e) => setCurrentTerm(e.target.value)}
+                placeholder="e.g., Semester 3 (Fall) or Class 10 Term 2"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="custom-gpa"
+                className="block text-xs font-medium text-zinc-300 inline-flex items-center gap-1.5"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Target CGPA / Marks Goal</span>
+              </label>
+              <input
+                id="custom-gpa"
+                type="text"
+                value={targetGpaOrMarks}
+                onChange={(e) => setTargetGpaOrMarks(e.target.value)}
+                placeholder="e.g., >= 8.5 CGPA or >= 90% Boards"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
             </div>
           </div>
 
@@ -237,7 +334,7 @@ export function CustomProfileModal({
               className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Build My Custom Plan</span>
+              <span>{initialProfile ? "Save Profile Changes" : "Build My Personal Plan"}</span>
             </button>
           </div>
         </form>

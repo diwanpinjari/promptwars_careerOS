@@ -174,3 +174,16 @@ test("buildStudentContextSummary includes persona stage, sliders, and deadlines"
   assert.ok(summary.includes("14 hrs/week"));
   assert.ok(summary.includes("PromptWars"));
 });
+
+test("brand new custom profile starts at 0% readiness and 0% skill levels", () => {
+  const fresh = buildCustomPersona({
+    name: "Newbie",
+    stage: "1st Year College",
+    interests: ["Python"],
+    weeklyHours: 10,
+    goal: "Learn from scratch",
+  });
+  assert.equal(calculateReadinessScore(fresh), 0);
+  assert.ok(fresh.skills.every((s) => s.current === 0));
+});
+

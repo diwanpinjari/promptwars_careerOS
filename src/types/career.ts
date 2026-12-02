@@ -34,6 +34,9 @@ export interface CareerRecommendation {
   whyRecommended?: string;
   demandIndex: string;
   salaryBand?: string;
+  academicPrerequisite?: string;
+  proofOfWorkBar?: string;
+  academicAlignment?: string[];
   recommendedStreamOrDegree?: string;
   dayInLife?: string;
   coreSkillsToLearn?: string[];
@@ -229,9 +232,32 @@ export interface NextBestMove {
   stepNumber: 1 | 2 | 3 | 4;
 }
 
+export interface AcademicTask {
+  id: string;
+  title: string;
+  subject: string;
+  deadline: string;
+  done: boolean;
+}
+
+export interface AcademicContext {
+  stageId: string;
+  stageName: string;
+  currentTerm: string;
+  examTarget: string;
+  targetGpaOrMarks: string;
+  coreSubjects: string[];
+  syllabusHours: number;
+  skillsHours: number;
+  academicTasks: AcademicTask[];
+}
+
 export interface CustomProfileInput {
   name: string;
   stage: string;
+  currentTerm?: string;
+  currentSubjects?: string[];
+  targetGpaOrMarks?: string;
   interests: string[];
   weeklyHours: number;
   goal: string;
@@ -374,6 +400,7 @@ export interface PersonaProfile {
   copilotMessages: ChatMessage[];
   studySchedule?: StudyBlock[];
   studyStreak?: StudyStreakState;
+  academicContext?: AcademicContext;
   practiceHistory?: {
     sessionsCompleted: number;
     totalCorrect: number;

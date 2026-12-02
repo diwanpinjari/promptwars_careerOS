@@ -16,6 +16,7 @@ import {
   SkillMetric,
   WeeklyActionTask,
 } from "../types/career";
+import { getAcademicContextForStage } from "./careerDatasets";
 
 export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   {
@@ -91,6 +92,17 @@ export function enrichCareerRecommendation(
   let defaultStream = isSchool
     ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / IT"
     : "Focus: Core CS + Applied Systems Electives + Live Portfolio";
+  let defaultAcademicPrereq = isSchool
+    ? "10+2 with Math / B.Tech or BCA admission eligibility"
+    : "B.Tech CSE/IT, BCA, or B.Sc in progress with Object-Oriented & Web labs";
+  let defaultProofBar =
+    "2 Shipped GitHub Repos + 1 Deployed Production URL + Documented Readme";
+  let defaultAlignment = [
+    "Data Structures & Algorithms",
+    "Database Management Systems",
+    "Object-Oriented Programming",
+    "Web Technologies Lab",
+  ];
   let defaultDay =
     "Build user-facing features, connect APIs/databases, review code, and ship tested product releases.";
   let defaultSkills = ["TypeScript", "React", "REST APIs", "SQL", "Git"];
@@ -115,6 +127,17 @@ export function enrichCareerRecommendation(
       defaultStream = isSchool
         ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / AI"
         : "Focus: Web Architecture + LLM APIs + Structured Data Pipelines";
+      defaultAcademicPrereq = isSchool
+        ? "Class 11–12 Science (MPC) + Intro to CS/Python"
+        : "B.Tech CSE/IT, BCA, or B.Sc with DSA, DBMS & API fundamentals";
+      defaultProofBar =
+        "2 Deployed Full-Stack Apps + Live URL + Structured LLM API Integration";
+      defaultAlignment = [
+        "Data Structures & Algorithms",
+        "Database Systems (SQL)",
+        "Web Development Lab",
+        "Cloud & REST APIs",
+      ];
       defaultDay =
         "Architect full-stack web apps, design prompt/schema workflows, evaluate AI accuracy, and deploy fast iterations.";
       defaultSkills = ["TypeScript", "React", "Node.js / Express", "Gemini API", "PostgreSQL"];
@@ -137,6 +160,17 @@ export function enrichCareerRecommendation(
       defaultStream = isSchool
         ? "Class 11–12: Any stream + Design Portfolio (UCEED / NID) or CS"
         : "Focus: Human-Computer Interaction + Design Systems + Interactive Frontend";
+      defaultAcademicPrereq = isSchool
+        ? "Class 11–12 Any Stream + Design Aptitude (UCEED/NID/B.Des)"
+        : "B.Des, B.Tech, or BCA with HCI & Frontend UI coursework";
+      defaultProofBar =
+        "1 Interactive Design System in Figma + 1 Deployed Accessible React Web App";
+      defaultAlignment = [
+        "Human-Computer Interaction",
+        "Web Design Systems",
+        "User Research",
+        "Frontend Frameworks",
+      ];
       defaultDay =
         "Interview users, prototype flows in Figma and React, refine visual hierarchy, and test usability.";
       defaultSkills = ["Figma", "UI Systems", "React / CSS", "User Research", "Prototyping"];
@@ -159,6 +193,17 @@ export function enrichCareerRecommendation(
       defaultStream = isSchool
         ? "Class 11–12: Science (MPC: Math, Physics, Chemistry) + Python"
         : "Focus: Probability, Linear Algebra, Python Data Pipelines & Evaluation";
+      defaultAcademicPrereq = isSchool
+        ? "Class 11–12 Science (MPC: Mathematics, Physics, Chemistry)"
+        : "B.Tech / B.Sc in CS, Math, or Stats with Linear Algebra & Probability";
+      defaultProofBar =
+        "1 Evaluated RAG/Data Pipeline + Clean Python Benchmark Notebooks + FastAPI Service";
+      defaultAlignment = [
+        "Linear Algebra & Calculus",
+        "Probability & Statistics",
+        "Python Programming",
+        "Machine Learning Lab",
+      ];
       defaultDay =
         "Prepare clean datasets, build retrieval or prediction pipelines, benchmark accuracy, and serve models via APIs.";
       defaultSkills = ["Python", "SQL", "Pandas / NumPy", "RAG & Eval", "FastAPI"];
@@ -182,6 +227,17 @@ export function enrichCareerRecommendation(
     defaultStream = isSchool
       ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / ECE"
       : "Focus: Operating Systems, Computer Networks, Linux & Containerization";
+    defaultAcademicPrereq = isSchool
+      ? "Class 11–12 Science with Mathematics"
+      : "B.Tech CSE/ECE or BCA with Operating Systems & Computer Networks lab credits";
+    defaultProofBar =
+      "Dockerized Multi-Service Deployment + CI/CD GitHub Action + PostgreSQL Backups";
+    defaultAlignment = [
+      "Operating Systems",
+      "Computer Networks",
+      "Linux Shell Scripting",
+      "System Administration",
+    ];
     defaultDay =
       "Automate CI/CD deployments, monitor API latency and uptime, harden backend security, and scale services.";
     defaultSkills = ["Linux", "Docker", "PostgreSQL", "CI/CD", "Networking"];
@@ -190,6 +246,17 @@ export function enrichCareerRecommendation(
     defaultStream = isSchool
       ? "Class 11–12: Commerce/Science + Math/Design (UCEED, IPMAT, or B.Des)"
       : "Focus: Product Thinking, UX Prototyping, Analytics & Frontend Basics";
+    defaultAcademicPrereq = isSchool
+      ? "Class 11–12 Commerce or Science with Mathematics"
+      : "B.Tech, BBA, or B.Sc with Software Engineering & UI Prototyping";
+    defaultProofBar =
+      "1 Interactive Product Prototype in Figma + User Journey Spec + Analytics Plan";
+    defaultAlignment = [
+      "Human-Computer Interaction",
+      "Software Engineering",
+      "Product Management Basics",
+      "Web Development",
+    ];
     defaultDay =
       "Define user problems, sketch wireframes, prioritize product specs with engineers, and analyze retention metrics.";
     defaultSkills = ["Figma", "Product Specs", "SQL / Analytics", "Frontend Basics", "User Interviews"];
@@ -198,6 +265,17 @@ export function enrichCareerRecommendation(
     defaultStream = isSchool
       ? "Class 11–12: Science MPC or Commerce with Core Mathematics (MEC) + Python"
       : "Focus: Statistics, Econometrics, SQL & Python Modeling";
+    defaultAcademicPrereq = isSchool
+      ? "Class 11–12 Commerce with Math (MEC) or Science (MPC)"
+      : "B.Tech, B.Com with Math, or B.Sc with Business Statistics & Relational Databases";
+    defaultProofBar =
+      "1 Data Analysis Spec + Interactive SQL / Dashboard Case Study with Business Metrics";
+    defaultAlignment = [
+      "Business Statistics",
+      "Database Management Systems",
+      "Applied Mathematics",
+      "Financial Analysis Basics",
+    ];
     defaultDay =
       "Query large transaction datasets, build forecasting models, and present clear business decisions to leadership.";
     defaultSkills = ["Python", "SQL", "Statistics", "Excel / BI", "Data Visualization"];
@@ -206,6 +284,12 @@ export function enrichCareerRecommendation(
   return {
     ...rec,
     salaryBand: rec.salaryBand || defaultSalary,
+    academicPrerequisite: rec.academicPrerequisite || defaultAcademicPrereq,
+    proofOfWorkBar: rec.proofOfWorkBar || defaultProofBar,
+    academicAlignment:
+      rec.academicAlignment && rec.academicAlignment.length > 0
+        ? rec.academicAlignment
+        : defaultAlignment,
     recommendedStreamOrDegree: rec.recommendedStreamOrDegree || defaultStream,
     dayInLife: rec.dayInLife || defaultDay,
     coreSkillsToLearn:
@@ -274,7 +358,7 @@ export function calculateReadinessScore(persona: PersonaProfile): number {
 
   const atsBonus = persona.resumeScan
     ? (persona.resumeScan.atsScore / 100) * 14
-    : 4;
+    : 0;
 
   const weighted =
     milestoneRatio * 30 +
@@ -286,7 +370,20 @@ export function calculateReadinessScore(persona: PersonaProfile): number {
     atsBonus +
     dailyBonus;
 
-  return Math.max(12, Math.min(99, Math.round(weighted)));
+  const hasAnyActivity =
+    milestonePoints > 0 ||
+    persona.skills.some((s) => s.current > 0) ||
+    persona.curriculum.some((d) => d.completed) ||
+    persona.projects.some((p) => p.started) ||
+    weeklyTasksDone > 0 ||
+    persona.dailyChallenge.answeredIndex !== null ||
+    persona.resumeScan !== null;
+
+  if (!hasAnyActivity) {
+    return 0;
+  }
+
+  return Math.max(1, Math.min(100, Math.round(weighted)));
 }
 
 export function simulateCareerMatches(
@@ -721,7 +818,7 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         title: `Core Fundamentals in ${interests[0] ?? "Coding"}`,
         description: `Establish a reliable ${weeklyHours} hrs/week rhythm covering syntax, Git, and core logic.`,
         targetDeadline: "Week 2",
-        status: "In Progress",
+        status: "Not Started",
       },
       {
         id: "cm2",
@@ -781,11 +878,11 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
       },
     ],
     skills: [
-      { name: interests[0] || "Core Programming", current: 48, benchmark: 80, category: "Primary" },
-      { name: "Problem Solving & Logic", current: 50, benchmark: 78, category: "CS Core" },
-      { name: "APIs & Backend Basics", current: 38, benchmark: 75, category: "Backend" },
-      { name: "Git & Project Shipping", current: 45, benchmark: 75, category: "Engineering" },
-      { name: "Communication & Resume", current: 54, benchmark: 80, category: "Readiness" },
+      { name: interests[0] || "Core Programming", current: 0, benchmark: 80, category: "Primary" },
+      { name: "Problem Solving & Logic", current: 0, benchmark: 78, category: "CS Core" },
+      { name: "APIs & Backend Basics", current: 0, benchmark: 75, category: "Backend" },
+      { name: "Git & Project Shipping", current: 0, benchmark: 75, category: "Engineering" },
+      { name: "Communication & Resume", current: 0, benchmark: 80, category: "Readiness" },
     ],
     curriculum: [
       {
@@ -946,6 +1043,15 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         timestamp: "Just now",
       },
     ],
+    academicContext: (() => {
+      const base = getAcademicContextForStage(stage, weeklyHours);
+      if (input.currentTerm) base.currentTerm = input.currentTerm;
+      if (input.targetGpaOrMarks) base.targetGpaOrMarks = input.targetGpaOrMarks;
+      if (input.currentSubjects && input.currentSubjects.length > 0) {
+        base.coreSubjects = input.currentSubjects;
+      }
+      return base;
+    })(),
   };
 }
 
