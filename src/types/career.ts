@@ -32,8 +32,25 @@ export interface CareerRecommendation {
   rationale: string;
   whyRecommended?: string;
   demandIndex: string;
+  salaryBand?: string;
+  recommendedStreamOrDegree?: string;
+  dayInLife?: string;
+  coreSkillsToLearn?: string[];
   nextMilestone: string;
   branches: string[];
+}
+
+export interface CareerSuggestion {
+  id: string;
+  category:
+    | "Stream & Degree"
+    | "Skill Priority"
+    | "Portfolio Proof"
+    | "Opportunity Strategy";
+  title: string;
+  detail: string;
+  actionLabel: string;
+  targetTab: WorkspaceTab;
 }
 
 export interface RoadmapMilestone {

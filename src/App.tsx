@@ -79,6 +79,10 @@ export default function App() {
     store.personas[store.activePersonaId] ?? store.personas.diwan;
   const readinessScore = calculateReadinessScore(activePersona);
   const nextMove = computeNextBestMove(activePersona);
+  const activeCareer =
+    activePersona.recommendations.find(
+      (r) => r.id === activePersona.selectedCareerId
+    ) ?? activePersona.recommendations[0];
 
   function updateActivePersona(
     updater: (prev: PersonaProfile) => PersonaProfile
@@ -122,18 +126,6 @@ export default function App() {
     setCustomModalOpen(false);
     setToast(
       `Created custom CareerOS plan for ${customPersona.name} (${customPersona.sliders.weeklyHours} hrs/week).`
-    );
-  }
-
-  function handleToggleSimpleMode() {
-    setStore((prev) => ({
-      ...prev,
-      simpleMode: !prev.simpleMode,
-    }));
-    setToast(
-      !store.simpleMode
-        ? "Simple Mode on: everyday plain-English labels."
-        : "Pro Mode on: industry & engineering terms."
     );
   }
 
@@ -366,15 +358,14 @@ export default function App() {
           <JourneyBar
             activeTab={store.activeTab}
             nextMove={nextMove}
-            simpleMode={store.simpleMode}
-            onToggleSimpleMode={handleToggleSimpleMode}
+            activeCareerTitle={activeCareer?.title ?? "Exploring Paths"}
+            weeklyHours={activePersona.sliders.weeklyHours}
             onNavigate={handleNavigate}
           />
 
           {store.activeTab === "dashboard" && (
             <DashboardView
               persona={activePersona}
-              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNavigate={handleNavigate}
               onNotify={setToast}
@@ -383,7 +374,6 @@ export default function App() {
           {store.activeTab === "roadmap" && (
             <RoadmapSkillsView
               persona={activePersona}
-              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -391,7 +381,6 @@ export default function App() {
           {store.activeTab === "projects" && (
             <ProjectsView
               persona={activePersona}
-              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -399,7 +388,6 @@ export default function App() {
           {store.activeTab === "opportunities" && (
             <OpportunitiesView
               persona={activePersona}
-              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -407,7 +395,6 @@ export default function App() {
           {store.activeTab === "identity" && (
             <IdentityResumeView
               persona={activePersona}
-              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
               onNotify={setToast}
             />
@@ -415,7 +402,6 @@ export default function App() {
           {store.activeTab === "copilot" && (
             <CopilotView
               persona={activePersona}
-              simpleMode={store.simpleMode}
               onUpdatePersona={updateActivePersona}
             />
           )}

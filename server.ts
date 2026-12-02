@@ -111,7 +111,7 @@ Student Stage: ${stage}
 Diagnostic Answers: ${JSON.stringify(answers)}
 ${sliders ? `Strength & Pace Sliders: Coding ${sliders.coding}%, Building ${sliders.building}%, Communication ${sliders.communication}%, Weekly Study Hours ${sliders.weeklyHours} hrs/week` : ""}
 
-Return strictly 3 career recommendations sorted by highest matchPercentage (85-97). Make rationale and whyRecommended deeply personalized to their stage, answers, and weekly hours; include a realistic 2026-2030 demand index label (e.g. "+38% YoY Demand · Tier A"), an immediate concrete next milestone suited to their stage, and 2 branch focus options.`;
+Return strictly 3 career recommendations sorted by highest matchPercentage (85-97). Make rationale and whyRecommended deeply personalized to their stage, answers, and weekly hours; include a realistic 2026-2030 demand index label (e.g. "+38% Demand · 2026–2030"), realistic entry-to-mid salaryBand (e.g. "₹8–20 LPA · $95K–$155K Global"), recommendedStreamOrDegree tailored to their current stage, a 1-sentence dayInLife description, 4-5 coreSkillsToLearn, an immediate concrete nextMilestone suited to their stage, and 2 branch focus options.`;
 
       const response = await generateWithRetry(ai, {
         model: MODEL_NAME,
@@ -132,6 +132,13 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
                 rationale: { type: Type.STRING },
                 whyRecommended: { type: Type.STRING },
                 demandIndex: { type: Type.STRING },
+                salaryBand: { type: Type.STRING },
+                recommendedStreamOrDegree: { type: Type.STRING },
+                dayInLife: { type: Type.STRING },
+                coreSkillsToLearn: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
                 nextMilestone: { type: Type.STRING },
                 branches: {
                   type: Type.ARRAY,
@@ -145,6 +152,10 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
                 "rationale",
                 "whyRecommended",
                 "demandIndex",
+                "salaryBand",
+                "recommendedStreamOrDegree",
+                "dayInLife",
+                "coreSkillsToLearn",
                 "nextMilestone",
                 "branches",
               ],

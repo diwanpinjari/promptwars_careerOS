@@ -3,7 +3,9 @@ import {
   ArrowRight,
   CheckCircle2,
   Circle,
+  Columns3,
   Compass,
+  GraduationCap,
   RefreshCw,
   Sliders,
   Sparkles,
@@ -21,8 +23,9 @@ import {
   calculateReadinessScore,
   computeNextBestMove,
   DIAGNOSTIC_QUESTIONS,
+  enrichCareerRecommendation,
+  generatePersonalizedCareerSuggestions,
   generateWeeklyUpdateTasks,
-  SIMPLE_MODE_LABELS,
   simulateCareerMatches,
 } from "../state/careerLogic";
 import { diagnoseCareerPaths } from "../services/aiService";
@@ -31,7 +34,6 @@ import { PersonaAvatar } from "./PersonaAvatar";
 
 interface DashboardViewProps {
   persona: PersonaProfile;
-  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNavigate: (tab: WorkspaceTab) => void;
   onNotify: (message: string) => void;
@@ -39,12 +41,12 @@ interface DashboardViewProps {
 
 export function DashboardView({
   persona,
-  simpleMode,
   onUpdatePersona,
   onNavigate,
   onNotify,
 }: DashboardViewProps) {
   const [showQuiz, setShowQuiz] = useState(!persona.diagnosticCompleted);
+  const [compareMode, setCompareMode] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>(
     persona.diagnosticAnswers
   );
@@ -53,9 +55,12 @@ export function DashboardView({
 
   const readinessScore = calculateReadinessScore(persona);
   const nextMove = computeNextBestMove(persona);
+  const enrichedRecommendations = persona.recommendations.map((r) =>
+    enrichCareerRecommendation(r, persona.stage)
+  );
   const activeCareer =
-    persona.recommendations.find((r) => r.id === persona.selectedCareerId) ??
-    persona.recommendations[0];
+    enrichedRecommendations.find((r) => r.id === persona.selectedCareerId) ??
+    enrichedRecommendations[0];
   const completedMilestones = persona.milestones.filter(
     (m) => m.status === "Completed"
   ).length;
@@ -68,6 +73,7 @@ export function DashboardView({
     persona.stage,
     persona.recommendations
   );
+  const careerSuggestions = generatePersonalizedCareerSuggestions(persona);
 
   const answeredCount = DIAGNOSTIC_QUESTIONS.filter(
     (q) => Boolean(answers[q.id])
@@ -97,7 +103,7 @@ export function DashboardView({
     setShowQuiz(false);
     onNotify(
       result.source === "gemini"
-        ? "Live Gemini generated 3 tailored career paths for your profile."
+        ? "Live Gemini updated your 3 career paths and recommendations."
         : result.notice || "Diagnostic complete — 3 career paths ranked."
     );
   }
@@ -148,7 +154,9 @@ export function DashboardView({
       weeklyTasks: freshTasks,
       weeklyBriefing: freshTasks.map((t) => t.text),
     }));
-    onNotify("Refreshed your weekly action plan from your current gaps and deadlines.");
+    onNotify(
+      "Refreshed your weekly action plan from your current gaps and deadlines."
+    );
   }
 
   return (
@@ -186,11 +194,7 @@ export function DashboardView({
               score={readinessScore}
               size={64}
               strokeWidth={6}
-              label={
-                simpleMode
-                  ? SIMPLE_MODE_LABELS.readiness.simple
-                  : SIMPLE_MODE_LABELS.readiness.pro
-              }
+              label="Career Readiness Score"
             />
             <button
               type="button"
@@ -203,7 +207,7 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* 4-column metric strip separated by hairline borders */}
+        {/* 4-column metric strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-zinc-800">
           <div>
             <div className="text-xs text-zinc-400">Active Career Fit</div>
@@ -212,9 +216,9 @@ export function DashboardView({
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">Roadmap Progress</div>
-            <div className="mt-1 text-lg font-semibold text-zinc-100 font-mono tabular-nums">
-              {completedMilestones} of {persona.milestones.length} Done
+            <div className="text-xs text-zinc-400">Compensation Outlook</div>
+            <div className="mt-1 text-sm font-semibold text-zinc-100 font-mono tabular-nums truncate">
+              {activeCareer?.salaryBand?.split("·")[0].trim() ?? "High Growth"}
             </div>
           </div>
           <div>
@@ -224,9 +228,7 @@ export function DashboardView({
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">
-              {simpleMode ? "Saved Applications" : "Pipeline Tracker"}
-            </div>
+            <div className="text-xs text-zinc-400">Pipeline Tracker</div>
             <div className="mt-1 text-lg font-semibold text-emerald-400 font-mono tabular-nums">
               {persona.applications.length} Active Roles
             </div>
@@ -241,10 +243,10 @@ export function DashboardView({
             <div className="flex items-center justify-between text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400">
                 <Target className="w-4 h-4" />
-                <span>Next Best Move (Proactive Agent)</span>
+                <span>Next Best Move</span>
               </span>
               <span className="font-mono text-zinc-400">
-                Step 0{nextMove.stepNumber}
+                Stage 0{nextMove.stepNumber}
               </span>
             </div>
             <h2 className="text-lg font-semibold text-zinc-50">
@@ -259,7 +261,10 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => {
-                if (nextMove.targetTab === "dashboard" && !persona.diagnosticCompleted) {
+                if (
+                  nextMove.targetTab === "dashboard" &&
+                  !persona.diagnosticCompleted
+                ) {
                   setShowQuiz(true);
                 } else {
                   onNavigate(nextMove.targetTab);
@@ -275,7 +280,7 @@ export function DashboardView({
               onClick={() => onNavigate("copilot")}
               className="px-3 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-xs font-medium text-zinc-200 whitespace-nowrap cursor-pointer"
             >
-              Ask Nexus Why
+              Ask Career Mentor
             </button>
           </div>
         </div>
@@ -337,147 +342,93 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Live Career Fit & Skill-Gap Simulator */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+      {/* Personalized Career Suggestions & Stream / Degree Advice */}
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-indigo-400" />
+          <div className="flex items-center gap-2.5">
+            <GraduationCap className="w-5 h-5 text-indigo-400 shrink-0" />
+            <div>
               <h2 className="text-lg font-semibold text-zinc-100">
-                Live Career Fit &amp; Skill-Gap Simulator
+                Tailored Career Guidance &amp; Next-Step Suggestions
               </h2>
+              <p className="text-xs text-zinc-400">
+                Specific academic stream, skill-gap, portfolio, and opportunity recommendations for {persona.stage}.
+              </p>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              {simpleMode
-                ? "Drag any slider below to see how your top career matches and 4-week study plan adapt in real time."
-                : "Adjust aptitude weights and weekly study capacity to recompute career match rankings and 4-week execution sprint."}
-            </p>
           </div>
           <button
             type="button"
-            disabled={isDiagnosing}
-            onClick={() => handleRunDiagnostic(true)}
-            className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => onNavigate("copilot")}
+            className="text-xs font-medium text-indigo-300 hover:text-indigo-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>{isDiagnosing ? "Syncing..." : "Refresh Reasons with AI"}</span>
+            Discuss With Nexus Mentor &rarr;
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Interactive Sliders */}
-          <div className="lg:col-span-6 space-y-4">
-            {[
-              {
-                key: "coding" as const,
-                label: simpleMode
-                  ? "Coding & Problem Solving Comfort"
-                  : "Coding & Algorithmic Logic",
-                min: 0,
-                max: 100,
-                suffix: "%",
-              },
-              {
-                key: "building" as const,
-                label: simpleMode
-                  ? "Building Real Projects & Apps"
-                  : "Hands-On Project Building",
-                min: 0,
-                max: 100,
-                suffix: "%",
-              },
-              {
-                key: "communication" as const,
-                label: simpleMode
-                  ? "Communication, Design & Teamwork"
-                  : "Product Design & Communication",
-                min: 0,
-                max: 100,
-                suffix: "%",
-              },
-              {
-                key: "weeklyHours" as const,
-                label: "Weekly Study Hours Available",
-                min: 4,
-                max: 30,
-                suffix: " hrs/wk",
-              },
-            ].map((item) => (
-              <div key={item.key} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <label
-                    htmlFor={`sim-${item.key}`}
-                    className="font-medium text-zinc-200"
-                  >
-                    {item.label}
-                  </label>
-                  <span className="font-mono tabular-nums text-indigo-300 font-semibold">
-                    {persona.sliders[item.key]}
-                    {item.suffix}
-                  </span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {careerSuggestions.map((sug) => (
+            <article
+              key={sug.id}
+              className="rounded-lg border border-zinc-800/90 bg-zinc-950/60 p-4 flex flex-col justify-between space-y-3"
+            >
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-mono text-indigo-400 uppercase tracking-wide">
+                  {sug.category}
                 </div>
-                <input
-                  id={`sim-${item.key}`}
-                  type="range"
-                  min={item.min}
-                  max={item.max}
-                  value={persona.sliders[item.key]}
-                  onChange={(e) =>
-                    handleSliderChange(item.key, Number(e.target.value))
-                  }
-                  className="w-full accent-indigo-500 cursor-pointer"
-                />
+                <h3 className="text-sm font-semibold text-zinc-100">
+                  {sug.title}
+                </h3>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  {sug.detail}
+                </p>
               </div>
-            ))}
-          </div>
-
-          {/* Live 4-Week Action Plan */}
-          <div className="lg:col-span-6 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-zinc-200">
-                Live 4-Week Action Plan ({persona.sliders.weeklyHours} hrs/week)
-              </span>
-              {diagSource && (
-                <span className="font-mono text-zinc-400">
-                  Source:{" "}
-                  {diagSource === "gemini" ? "Live Gemini" : "Built-in Fallback"}
-                </span>
-              )}
-            </div>
-            <ul className="space-y-2.5 text-xs text-zinc-300 leading-relaxed">
-              {fourWeekPlan.map((line, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="font-mono text-indigo-400 shrink-0">
-                    W{i + 1}
-                  </span>
-                  <span>{line.replace(/^Week \d+ \([^)]+\):\s*/, "")}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate(sug.targetTab)}
+                  className="text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>{sug.actionLabel}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Block 1: Career Diagnostic & Personalized Matches */}
+      {/* Block 1: Career Diagnostic, Rich Career Cards & Side-by-Side Comparison */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold text-zinc-100">
-              01. Career Discovery &amp; Stream Diagnosis
+              01. Career Discovery, Stream Advice &amp; Path Comparison
             </h2>
             <p className="text-sm text-zinc-400">
-              {simpleMode
-                ? "Answer 6 quick questions to see which career fits you best and why."
-                : "Assess aptitudes, subject affinities, and risk appetite to lock your optimal path."}
+              Inspect realistic salary ranges, required streams or degrees, daily work, and why each path fits your strengths.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowQuiz((prev) => !prev)}
-            className="px-4 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-zinc-200 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {showQuiz ? "View Recommended Paths" : "Retake 6-Step Diagnostic"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!showQuiz && (
+              <button
+                type="button"
+                onClick={() => setCompareMode((c) => !c)}
+                className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                <Columns3 className="w-3.5 h-3.5 text-indigo-400" />
+                <span>
+                  {compareMode ? "Card View" : "Compare Top 3 Careers"}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowQuiz((prev) => !prev)}
+              className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-zinc-200 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {showQuiz ? "View Recommended Paths" : "Retake 6-Step Diagnostic"}
+            </button>
+          </div>
         </div>
 
         {showQuiz ? (
@@ -542,9 +493,87 @@ export function DashboardView({
               </button>
             </div>
           </div>
+        ) : compareMode ? (
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr className="border-b border-zinc-800 text-xs text-zinc-400">
+                  <th className="p-4 font-medium">Dimension</th>
+                  {enrichedRecommendations.map((rec) => (
+                    <th key={rec.id} className="p-4 font-semibold text-zinc-100">
+                      {rec.title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/80 text-xs">
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Fit &amp; Demand</td>
+                  {enrichedRecommendations.map((rec) => (
+                    <td key={rec.id} className="p-4 font-mono text-emerald-400">
+                      {rec.matchPercentage}% Fit · {rec.demandIndex}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Compensation</td>
+                  {enrichedRecommendations.map((rec) => (
+                    <td key={rec.id} className="p-4 text-zinc-200 font-mono">
+                      {rec.salaryBand}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Stream / Degree</td>
+                  {enrichedRecommendations.map((rec) => (
+                    <td key={rec.id} className="p-4 text-zinc-200 leading-relaxed">
+                      {rec.recommendedStreamOrDegree}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Core Tools &amp; Skills</td>
+                  {enrichedRecommendations.map((rec) => (
+                    <td key={rec.id} className="p-4 font-mono text-indigo-300">
+                      {rec.coreSkillsToLearn?.join(" · ")}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Day-to-Day Work</td>
+                  {enrichedRecommendations.map((rec) => (
+                    <td key={rec.id} className="p-4 text-zinc-300 leading-relaxed">
+                      {rec.dayInLife}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-zinc-400 font-medium">Action</td>
+                  {enrichedRecommendations.map((rec) => {
+                    const isActive = rec.id === activeCareer?.id;
+                    return (
+                      <td key={rec.id} className="p-4">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectCareer(rec)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+                            isActive
+                              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"
+                              : "bg-zinc-800 hover:bg-zinc-700 text-zinc-100"
+                          }`}
+                        >
+                          {isActive ? "Active Path" : "Choose Path"}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tbody>
+            </table>
+          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {persona.recommendations.map((rec) => {
+            {enrichedRecommendations.map((rec) => {
               const isActive = rec.id === activeCareer?.id;
               return (
                 <article
@@ -571,9 +600,30 @@ export function DashboardView({
                       {rec.rationale}
                     </p>
 
-                    <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/60 p-3 space-y-1">
+                    <div className="rounded-lg border border-zinc-800/90 bg-zinc-950/60 p-3 space-y-2 text-xs">
+                      <div>
+                        <span className="text-zinc-400">Compensation: </span>
+                        <span className="font-mono text-zinc-100">
+                          {rec.salaryBand}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-400">Stream / Degree: </span>
+                        <span className="text-zinc-200">
+                          {rec.recommendedStreamOrDegree}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-400">Core Skills: </span>
+                        <span className="font-mono text-indigo-300">
+                          {rec.coreSkillsToLearn?.join(" · ")}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
                       <div className="text-[11px] font-medium text-indigo-300">
-                        Why AI Recommended This
+                        Why Recommended For You
                       </div>
                       <p className="text-xs text-zinc-300 leading-relaxed">
                         {rec.whyRecommended || rec.rationale}
@@ -609,6 +659,121 @@ export function DashboardView({
             })}
           </div>
         )}
+      </section>
+
+      {/* Live Career Fit & Skill-Gap Simulator */}
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+          <div>
+            <div className="flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-indigo-400" />
+              <h2 className="text-lg font-semibold text-zinc-100">
+                Career Fit &amp; Weekly Pace Simulator
+              </h2>
+            </div>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Adjust your coding comfort, hands-on building focus, communication, and weekly study hours to test how your fit rankings and 4-week plan adapt.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isDiagnosing}
+            onClick={() => handleRunDiagnostic(true)}
+            className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <span>
+              {isDiagnosing ? "Syncing..." : "Refresh Paths with Gemini"}
+            </span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Interactive Sliders */}
+          <div className="lg:col-span-6 space-y-4">
+            {[
+              {
+                key: "coding" as const,
+                label: "Coding & Algorithmic Problem Solving",
+                min: 0,
+                max: 100,
+                suffix: "%",
+              },
+              {
+                key: "building" as const,
+                label: "Building Projects & Real Applications",
+                min: 0,
+                max: 100,
+                suffix: "%",
+              },
+              {
+                key: "communication" as const,
+                label: "Communication, Design & Teamwork",
+                min: 0,
+                max: 100,
+                suffix: "%",
+              },
+              {
+                key: "weeklyHours" as const,
+                label: "Weekly Study Hours Available",
+                min: 4,
+                max: 30,
+                suffix: " hrs/wk",
+              },
+            ].map((item) => (
+              <div key={item.key} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <label
+                    htmlFor={`sim-${item.key}`}
+                    className="font-medium text-zinc-200"
+                  >
+                    {item.label}
+                  </label>
+                  <span className="font-mono tabular-nums text-indigo-300 font-semibold">
+                    {persona.sliders[item.key]}
+                    {item.suffix}
+                  </span>
+                </div>
+                <input
+                  id={`sim-${item.key}`}
+                  type="range"
+                  min={item.min}
+                  max={item.max}
+                  value={persona.sliders[item.key]}
+                  onChange={(e) =>
+                    handleSliderChange(item.key, Number(e.target.value))
+                  }
+                  className="w-full accent-indigo-500 cursor-pointer"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Live 4-Week Action Plan */}
+          <div className="lg:col-span-6 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-zinc-200">
+                4-Week Execution Plan ({persona.sliders.weeklyHours} hrs/week)
+              </span>
+              {diagSource && (
+                <span className="font-mono text-zinc-400">
+                  Source:{" "}
+                  {diagSource === "gemini" ? "Live Gemini" : "Built-in Fallback"}
+                </span>
+              )}
+            </div>
+            <ul className="space-y-2.5 text-xs text-zinc-300 leading-relaxed">
+              {fourWeekPlan.map((line, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="font-mono text-indigo-400 shrink-0">
+                    W{i + 1}
+                  </span>
+                  <span>{line.replace(/^Week \d+ \([^)]+\):\s*/, "")}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
     </div>
   );

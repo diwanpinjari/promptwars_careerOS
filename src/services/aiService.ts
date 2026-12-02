@@ -14,6 +14,7 @@ import {
 } from "../types/career";
 import {
   buildStudentContextSummary,
+  enrichCareerRecommendation,
   scoreSingleResumeBulletLocal,
 } from "../state/careerLogic";
 
@@ -52,7 +53,10 @@ export async function diagnoseCareerPaths(
       { stage, answers, sliders }
     );
     if (Array.isArray(res.paths) && res.paths.length > 0) {
-      return { data: res.paths, source: "gemini" };
+      return {
+        data: res.paths.map((p) => enrichCareerRecommendation(p, stage)),
+        source: "gemini",
+      };
     }
     throw new Error("Empty paths returned");
   } catch {
@@ -182,7 +186,7 @@ export async function diagnoseCareerPaths(
           ];
 
     return {
-      data: fallback,
+      data: fallback.map((p) => enrichCareerRecommendation(p, stage)),
       source: "fallback",
       notice: "Generated via built-in career intelligence (offline fallback).",
     };

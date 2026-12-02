@@ -1,6 +1,7 @@
 import {
   BulletCoachResult,
   CareerRecommendation,
+  CareerSuggestion,
   CustomProfileInput,
   DiagnosticQuestion,
   JobApplication,
@@ -79,32 +80,84 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   },
 ];
 
-export const SIMPLE_MODE_LABELS = {
-  readiness: {
-    simple: "Your Job & Hackathon Readiness",
-    pro: "Career Readiness Score",
-  },
-  ats: {
-    simple: "Resume Filter Check (How recruiter software scores your resume)",
-    pro: "ATS Readiness Score",
-  },
-  xyz: {
-    simple: "Impact Sentence Builder (What you did + Result number + How you did it)",
-    pro: "Google XYZ Formula Upgrades",
-  },
-  skillGap: {
-    simple: "What You Know Today vs. What Companies Expect",
-    pro: "Skill Gap Matrix vs. Industry Benchmark",
-  },
-  mockInterview: {
-    simple: "Practice Answering 3 Real Questions (With Instant Tips)",
-    pro: "3-Turn Technical & Behavioral Flash Interview",
-  },
-  eligibility: {
-    simple: "Check If You Ready to Apply (Compare a Job Post to Your Skills)",
-    pro: "Role Eligibility Analyzer",
-  },
-} as const;
+export function enrichCareerRecommendation(
+  rec: CareerRecommendation,
+  stage: string
+): CareerRecommendation {
+  const titleLower = rec.title.toLowerCase();
+  const isSchool = /class 10|class 11|class 12|high school/i.test(stage);
+
+  let defaultSalary = "₹8–18 LPA (Entry–Mid) · $90K–$145K Global";
+  let defaultStream = isSchool
+    ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / IT"
+    : "Focus: Core CS + Applied Systems Electives + Live Portfolio";
+  let defaultDay =
+    "Build user-facing features, connect APIs/databases, review code, and ship tested product releases.";
+  let defaultSkills = ["TypeScript", "React", "REST APIs", "SQL", "Git"];
+
+  if (titleLower.includes("ai") || titleLower.includes("ml") || titleLower.includes("data")) {
+    if (titleLower.includes("full-stack") || titleLower.includes("product")) {
+      defaultSalary = "₹9–22 LPA (Entry–Mid) · $105K–$165K Global";
+      defaultStream = isSchool
+        ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / AI"
+        : "Focus: Web Architecture + LLM APIs + Structured Data Pipelines";
+      defaultDay =
+        "Architect full-stack web apps, design prompt/schema workflows, evaluate AI accuracy, and deploy fast iterations.";
+      defaultSkills = ["TypeScript", "React", "Node.js / Express", "Gemini API", "PostgreSQL"];
+    } else if (titleLower.includes("design")) {
+      defaultSalary = "₹7–16 LPA (Entry–Mid) · $85K–$140K Global";
+      defaultStream = isSchool
+        ? "Class 11–12: Any stream + Design Portfolio (UCEED / NID) or CS"
+        : "Focus: Human-Computer Interaction + Design Systems + Interactive Frontend";
+      defaultDay =
+        "Interview users, prototype flows in Figma and React, refine visual hierarchy, and test usability.";
+      defaultSkills = ["Figma", "UI Systems", "React / CSS", "User Research", "Prototyping"];
+    } else {
+      defaultSalary = "₹10–24 LPA (Entry–Mid) · $115K–$175K Global";
+      defaultStream = isSchool
+        ? "Class 11–12: Science (MPC: Math, Physics, Chemistry) + Python"
+        : "Focus: Probability, Linear Algebra, Python Data Pipelines & Evaluation";
+      defaultDay =
+        "Prepare clean datasets, build retrieval or prediction pipelines, benchmark accuracy, and serve models via APIs.";
+      defaultSkills = ["Python", "SQL", "Pandas / NumPy", "RAG & Eval", "FastAPI"];
+    }
+  } else if (titleLower.includes("cloud") || titleLower.includes("platform") || titleLower.includes("security")) {
+    defaultSalary = "₹8–20 LPA (Entry–Mid) · $100K–$160K Global";
+    defaultStream = isSchool
+      ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / ECE"
+      : "Focus: Operating Systems, Computer Networks, Linux & Containerization";
+    defaultDay =
+      "Automate CI/CD deployments, monitor API latency and uptime, harden backend security, and scale services.";
+    defaultSkills = ["Linux", "Docker", "PostgreSQL", "CI/CD", "Networking"];
+  } else if (titleLower.includes("design") || titleLower.includes("ux") || titleLower.includes("product")) {
+    defaultSalary = "₹7–18 LPA (Entry–Mid) · $85K–$145K Global";
+    defaultStream = isSchool
+      ? "Class 11–12: Commerce/Science + Math/Design (UCEED, IPMAT, or B.Des)"
+      : "Focus: Product Thinking, UX Prototyping, Analytics & Frontend Basics";
+    defaultDay =
+      "Define user problems, sketch wireframes, prioritize product specs with engineers, and analyze retention metrics.";
+    defaultSkills = ["Figma", "Product Specs", "SQL / Analytics", "Frontend Basics", "User Interviews"];
+  } else if (titleLower.includes("quant") || titleLower.includes("fintech") || titleLower.includes("analytics")) {
+    defaultSalary = "₹9–22 LPA (Entry–Mid) · $95K–$165K Global";
+    defaultStream = isSchool
+      ? "Class 11–12: Science MPC or Commerce with Core Mathematics (MEC) + Python"
+      : "Focus: Statistics, Econometrics, SQL & Python Modeling";
+    defaultDay =
+      "Query large transaction datasets, build forecasting models, and present clear business decisions to leadership.";
+    defaultSkills = ["Python", "SQL", "Statistics", "Excel / BI", "Data Visualization"];
+  }
+
+  return {
+    ...rec,
+    salaryBand: rec.salaryBand || defaultSalary,
+    recommendedStreamOrDegree: rec.recommendedStreamOrDegree || defaultStream,
+    dayInLife: rec.dayInLife || defaultDay,
+    coreSkillsToLearn:
+      rec.coreSkillsToLearn && rec.coreSkillsToLearn.length > 0
+        ? rec.coreSkillsToLearn
+        : defaultSkills,
+  };
+}
 
 export function cycleMilestoneStatus(current: MilestoneStatus): MilestoneStatus {
   if (current === "Not Started") return "In Progress";
@@ -250,16 +303,23 @@ export function simulateCareerMatches(
     .map((t, i) => {
       const existing = baseRecommendations[i];
       const clamped = Math.max(68, Math.min(98, t.score));
-      return {
-        id: existing?.id ?? t.id,
-        title: existing?.title ?? t.title,
-        matchPercentage: clamped,
-        rationale: existing?.rationale ?? t.why,
-        whyRecommended: t.why,
-        demandIndex: existing?.demandIndex ?? t.demand,
-        nextMilestone: existing?.nextMilestone ?? t.milestone,
-        branches: existing?.branches ?? t.branches,
-      };
+      return enrichCareerRecommendation(
+        {
+          id: existing?.id ?? t.id,
+          title: existing?.title ?? t.title,
+          matchPercentage: clamped,
+          rationale: existing?.rationale ?? t.why,
+          whyRecommended: t.why,
+          demandIndex: existing?.demandIndex ?? t.demand,
+          salaryBand: existing?.salaryBand,
+          recommendedStreamOrDegree: existing?.recommendedStreamOrDegree,
+          dayInLife: existing?.dayInLife,
+          coreSkillsToLearn: existing?.coreSkillsToLearn,
+          nextMilestone: existing?.nextMilestone ?? t.milestone,
+          branches: existing?.branches ?? t.branches,
+        },
+        stage
+      );
     })
     .sort((a, b) => b.matchPercentage - a.matchPercentage);
 
@@ -827,6 +887,69 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
       },
     ],
   };
+}
+
+export function generatePersonalizedCareerSuggestions(
+  persona: PersonaProfile
+): CareerSuggestion[] {
+  const activeCareer = enrichCareerRecommendation(
+    persona.recommendations.find((r) => r.id === persona.selectedCareerId) ??
+      persona.recommendations[0],
+    persona.stage
+  );
+  const lowestSkill = [...persona.skills].sort(
+    (a, b) => a.current / a.benchmark - b.current / b.benchmark
+  )[0];
+  const urgentOpp = [...persona.opportunities].sort(
+    (a, b) => a.daysLeft - b.daysLeft
+  )[0];
+  const activeProject =
+    persona.projects.find((p) => p.started) ?? persona.projects[0];
+  const isSchool = /class 10|class 11|high school/i.test(persona.stage);
+
+  return [
+    {
+      id: "sug-stream",
+      category: "Stream & Degree",
+      title: isSchool
+        ? `Academic Pathway for ${activeCareer.title}`
+        : `Target Specialization: ${persona.selectedBranch}`,
+      detail: `${activeCareer.recommendedStreamOrDegree} — keeping Mathematics & CS fundamentals active protects all high-growth software, AI, and product roles.`,
+      actionLabel: "View 4-Phase Roadmap",
+      targetTab: "roadmap",
+    },
+    {
+      id: "sug-skill",
+      category: "Skill Priority",
+      title: `Close Your Top Skill Gap: ${lowestSkill?.name ?? "Core Engineering"}`,
+      detail: `Currently at ${lowestSkill?.current ?? 50}% vs ${lowestSkill?.benchmark ?? 80}% industry expectation. Dedicate ${Math.max(3, Math.round(persona.sliders.weeklyHours * 0.45))} hrs/week from your ${persona.sliders.weeklyHours}h budget to close this gap.`,
+      actionLabel: "Practice in Skill Matrix",
+      targetTab: "roadmap",
+    },
+    {
+      id: "sug-portfolio",
+      category: "Portfolio Proof",
+      title: activeProject
+        ? `Ship "${activeProject.title.split("—")[0].trim()}" With Live Proof`
+        : "Publish 1 Deployed Portfolio Project",
+      detail:
+        "Recruiters and hackathon judges verify GitHub repos with clean READMEs, zero exposed secrets, and a live clickable demo link before reading bullet points.",
+      actionLabel: "Open Project Blueprints",
+      targetTab: "projects",
+    },
+    {
+      id: "sug-opp",
+      category: "Opportunity Strategy",
+      title: urgentOpp
+        ? `Apply & Prep for ${urgentOpp.title} (${urgentOpp.daysLeft}d left)`
+        : "Target 1 Matched Hackathon or Internship This Month",
+      detail: urgentOpp
+        ? `Strong ${urgentOpp.matchScore}% profile alignment (${urgentOpp.prizeOrStipend}). Focus on ${urgentOpp.skillsSharpened.slice(0, 2).join(" and ")} before submitting.`
+        : "Use the Role Eligibility Analyzer and Google XYZ bullet coach before submitting applications.",
+      actionLabel: urgentOpp ? "Inspect Opportunity" : "Optimize Resume",
+      targetTab: urgentOpp ? "opportunities" : "identity",
+    },
+  ];
 }
 
 export function buildStudentContextSummary(persona: PersonaProfile): string {

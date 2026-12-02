@@ -6,7 +6,6 @@ const STORAGE_KEY = "careeros_app_state_v2";
 export interface CareerOSStoreState {
   activePersonaId: PersonaId;
   activeTab: WorkspaceTab;
-  simpleMode: boolean;
   personas: {
     diwan: PersonaProfile;
     aarav: PersonaProfile;
@@ -19,7 +18,6 @@ export function createInitialStoreState(): CareerOSStoreState {
   return {
     activePersonaId: "diwan",
     activeTab: "dashboard",
-    simpleMode: true,
     personas: structuredClone(PERSONA_SEED_DATA),
   };
 }
@@ -44,8 +42,6 @@ export function loadStoreState(): CareerOSStoreState {
     return {
       activePersonaId: validActiveId,
       activeTab: parsed.activeTab ?? "dashboard",
-      simpleMode:
-        typeof parsed.simpleMode === "boolean" ? parsed.simpleMode : true,
       personas: {
         diwan: parsed.personas.diwan ?? seed.personas.diwan,
         aarav: parsed.personas.aarav ?? seed.personas.aarav,

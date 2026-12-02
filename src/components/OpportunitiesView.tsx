@@ -21,7 +21,6 @@ import {
 
 interface OpportunitiesViewProps {
   persona: PersonaProfile;
-  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
@@ -43,7 +42,6 @@ const STAGES: OpportunityStageFilter[] = [
 
 export function OpportunitiesView({
   persona,
-  simpleMode,
   onUpdatePersona,
   onNotify,
 }: OpportunitiesViewProps) {
@@ -52,6 +50,15 @@ export function OpportunitiesView({
     useState<OpportunityStageFilter>("All Stages");
   const [urgentOnly, setUrgentOnly] = useState(false);
   const [query, setQuery] = useState("");
+
+  const [showAddCustom, setShowAddCustom] = useState(false);
+  const [customTitle, setCustomTitle] = useState("");
+  const [customOrganizer, setCustomOrganizer] = useState("");
+  const [customCategory, setCustomCategory] =
+    useState<OpportunityCategory>("Hackathon");
+  const [customDaysLeft, setCustomDaysLeft] = useState("10");
+  const [customSkills, setCustomSkills] = useState("React, TypeScript, REST APIs");
+  const [customReward, setCustomReward] = useState("Certificate + Cash Prize");
 
   const filtered = filterOpportunities(
     persona.opportunities,
@@ -68,6 +75,44 @@ export function OpportunitiesView({
         o.id === id ? { ...o, bookmarked: !o.bookmarked } : o
       ),
     }));
+  }
+
+  function handleAddCustomOpportunity(e: React.FormEvent) {
+    e.preventDefault();
+    const title = customTitle.trim();
+    const organizer = customOrganizer.trim() || "External Listing";
+    if (!title) {
+      onNotify("Enter an opportunity or event title first.");
+      return;
+    }
+    const parsedDays = Math.max(1, Math.min(365, Number(customDaysLeft) || 10));
+    const skills = customSkills
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const newOpp: Opportunity = {
+      id: `custom-opp-${Date.now()}`,
+      title,
+      organizer,
+      category: customCategory,
+      targetStage: "All",
+      daysLeft: parsedDays,
+      prizeOrStipend: customReward.trim() || "Portfolio & Career Experience",
+      matchScore: 85,
+      eligibilityReason: `Custom deadline tracked for ${persona.stage}.`,
+      skillsSharpened: skills.length > 0 ? skills : ["Problem Solving"],
+      bookmarked: true,
+      addedToActionPlan: false,
+    };
+
+    onUpdatePersona((prev) => ({
+      ...prev,
+      opportunities: [newOpp, ...prev.opportunities],
+    }));
+    setCustomTitle("");
+    setCustomOrganizer("");
+    setShowAddCustom(false);
+    onNotify(`Added "${newOpp.title}" (${getCountdownLabel(parsedDays)}) to Opportunity Radar.`);
   }
 
   function handleAddToActionPlan(
@@ -136,17 +181,98 @@ export function OpportunitiesView({
               Live Discovery Feed · Tailored for {persona.stage}
             </div>
             <h1 className="text-2xl font-bold text-zinc-50 mt-0.5">
-              {simpleMode
-                ? "Hackathons, Contests & Internships Matched to You"
-                : "Opportunity Matcher & Deadline Tracker"}
+              Opportunity Matcher &amp; Deadline Tracker
             </h1>
             <p className="text-sm text-zinc-400 mt-1">
-              {simpleMode
-                ? "See how well your skills match each event, what skills to learn first, and add prep steps in 1 click."
-                : "Filter by category, target stage, and urgency with real-time skill-gap calculation."}
+              Compare how your current skills match each hackathon, fellowship, or internship, spot missing prerequisites, and schedule prep tasks in 1 click.
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAddCustom((v) => !v)}
+            className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 self-start lg:self-center whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>{showAddCustom ? "Cancel" : "Track Custom Opportunity"}</span>
+          </button>
         </div>
+
+        {showAddCustom && (
+          <form
+            onSubmit={handleAddCustomOpportunity}
+            className="rounded-lg border border-indigo-500/40 bg-zinc-950/80 p-4 space-y-3"
+          >
+            <div className="text-xs font-semibold text-indigo-300">
+              Add External Hackathon, Scholarship, or Internship Deadline
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input
+                type="text"
+                value={customTitle}
+                onChange={(e) => setCustomTitle(e.target.value)}
+                placeholder="Event or role title (e.g., Smart India Hackathon)"
+                aria-label="Custom opportunity title"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+              <input
+                type="text"
+                value={customOrganizer}
+                onChange={(e) => setCustomOrganizer(e.target.value)}
+                placeholder="Organizer / Company"
+                aria-label="Custom organizer"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+              <select
+                value={customCategory}
+                onChange={(e) =>
+                  setCustomCategory(e.target.value as OpportunityCategory)
+                }
+                aria-label="Custom category"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
+              >
+                <option value="Hackathon">Hackathon</option>
+                <option value="Buildathon">Buildathon</option>
+                <option value="Open Source">Open Source</option>
+                <option value="Internship">Internship</option>
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={365}
+                value={customDaysLeft}
+                onChange={(e) => setCustomDaysLeft(e.target.value)}
+                placeholder="Days left"
+                aria-label="Days remaining until deadline"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
+              />
+              <input
+                type="text"
+                value={customReward}
+                onChange={(e) => setCustomReward(e.target.value)}
+                placeholder="Stipend / Prize (e.g., ₹25,000/mo)"
+                aria-label="Prize or stipend"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+              <input
+                type="text"
+                value={customSkills}
+                onChange={(e) => setCustomSkills(e.target.value)}
+                placeholder="Skills comma-separated (e.g., Python, SQL)"
+                aria-label="Required skills"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer"
+              >
+                Save to Opportunity Radar
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className="pt-4 border-t border-zinc-800 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -241,6 +367,10 @@ export function OpportunitiesView({
           {filtered.map((opp) => {
             const urgent = opp.daysLeft <= 5;
             const gap = computeOpportunitySkillGap(opp, persona.skills);
+            const prepSuggestion =
+              gap.missingSkills.length > 0
+                ? `Spend 2 hours covering ${gap.missingSkills[0]} and prepare 1 working demo or proof-of-work link before applying.`
+                : `You already meet the core skill bar — polish a 3-sentence pitch and submit early.`;
 
             return (
               <article
@@ -301,16 +431,16 @@ export function OpportunitiesView({
                       </span>
                     </div>
                     <div>
-                      <span className="text-zinc-400">
-                        {simpleMode
-                          ? "What You're Missing: "
-                          : "Missing Gaps: "}
-                      </span>
+                      <span className="text-zinc-400">Missing Gaps: </span>
                       <span className="font-mono text-amber-300">
                         {gap.missingSkills.length > 0
                           ? gap.missingSkills.join(" · ")
                           : "None — Ready to Enter"}
                       </span>
+                    </div>
+                    <div className="pt-1 border-t border-zinc-800/70 text-zinc-300">
+                      <span className="text-zinc-400">Suggested Prep Focus: </span>
+                      {prepSuggestion}
                     </div>
                   </div>
                 </div>

@@ -6,7 +6,6 @@ import { computeNextBestMove } from "../state/careerLogic";
 
 interface CopilotViewProps {
   persona: PersonaProfile;
-  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
 }
 
@@ -19,7 +18,6 @@ const STARTER_PROMPTS = [
 
 export function CopilotView({
   persona,
-  simpleMode,
   onUpdatePersona,
 }: CopilotViewProps) {
   const [input, setInput] = useState("");
@@ -109,7 +107,7 @@ export function CopilotView({
 
           <div className="pt-3 border-t border-zinc-800 space-y-2.5">
             <div className="text-xs font-medium text-zinc-400">
-              {simpleMode ? "Your Weekly Plan" : "Weekly Action Plan"}
+              Weekly Action Plan
             </div>
             <ul className="space-y-2 text-xs text-zinc-200 leading-relaxed">
               {persona.weeklyBriefing.map((b, i) => (

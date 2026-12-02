@@ -7,7 +7,9 @@ import {
   computeNextBestMove,
   computeOpportunitySkillGap,
   cycleMilestoneStatus,
+  enrichCareerRecommendation,
   filterOpportunities,
+  generatePersonalizedCareerSuggestions,
   generateWeeklyUpdateTasks,
   getCountdownLabel,
   moveKanbanApplication,
@@ -59,6 +61,25 @@ test("simulateCareerMatches dynamically updates rankings and 4-week plan from sl
   assert.ok(high.fourWeekPlan[0].includes("20h"));
   assert.ok(high.recommendations[0].matchPercentage > low.recommendations[0].matchPercentage);
   assert.ok(Boolean(high.recommendations[0].whyRecommended));
+  assert.ok(Boolean(high.recommendations[0].salaryBand));
+  assert.ok(Boolean(high.recommendations[0].recommendedStreamOrDegree));
+});
+
+test("enrichCareerRecommendation populates realistic salary, stream, and core skills", () => {
+  const enriched = enrichCareerRecommendation(
+    PERSONA_SEED_DATA.aarav.recommendations[0],
+    PERSONA_SEED_DATA.aarav.stage
+  );
+  assert.ok(Boolean(enriched.salaryBand));
+  assert.ok(enriched.recommendedStreamOrDegree?.includes("Class 11–12"));
+  assert.ok((enriched.coreSkillsToLearn?.length ?? 0) >= 4);
+});
+
+test("generatePersonalizedCareerSuggestions returns 4 tailored career suggestions", () => {
+  const suggestions = generatePersonalizedCareerSuggestions(PERSONA_SEED_DATA.diwan);
+  assert.equal(suggestions.length, 4);
+  assert.ok(suggestions.some((s) => s.category === "Stream & Degree"));
+  assert.ok(suggestions.some((s) => s.category === "Skill Priority"));
 });
 
 test("computeOpportunitySkillGap identifies matched and missing skills", () => {

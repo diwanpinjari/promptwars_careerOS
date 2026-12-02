@@ -19,7 +19,6 @@ import { generateProjectBlueprint } from "../services/aiService";
 
 interface ProjectsViewProps {
   persona: PersonaProfile;
-  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
@@ -33,34 +32,28 @@ const DEFAULT_CHECKLIST: ShipChecklist = {
 
 const SHIP_CHECK_ITEMS: Array<{
   key: keyof ShipChecklist;
-  simpleLabel: string;
-  proLabel: string;
+  label: string;
 }> = [
   {
     key: "publicRepo",
-    simpleLabel: "Upload code to a public GitHub repo",
-    proLabel: "Public GitHub repo initialized & pushed",
+    label: "Public GitHub repo initialized & pushed",
   },
   {
     key: "noSecrets",
-    simpleLabel: "Verify no passwords or API keys are in code (.env ignored)",
-    proLabel: "No .env or client-exposed API secrets verified",
+    label: "Verify no .env secrets or API keys are exposed in code",
   },
   {
     key: "liveDemo",
-    simpleLabel: "Publish a clickable live demo link",
-    proLabel: "Live deployed demo URL tested & working",
+    label: "Publish and test a working live demo URL",
   },
   {
     key: "readmeReady",
-    simpleLabel: "Add the README guide explaining how to run it",
-    proLabel: "README.md with architecture & run steps committed",
+    label: "Commit README.md with setup steps and screenshots",
   },
 ];
 
 export function ProjectsView({
   persona,
-  simpleMode,
   onUpdatePersona,
   onNotify,
 }: ProjectsViewProps) {
@@ -178,14 +171,10 @@ export function ProjectsView({
               )}
             </div>
             <h1 className="text-2xl font-bold text-zinc-50 mt-0.5">
-              {simpleMode
-                ? "Step-by-Step Project Builder & Ship Checklist"
-                : "Build & Showcase Blueprints"}
+              Portfolio Project Blueprints &amp; Ship Checklist
             </h1>
             <p className="text-sm text-zinc-400 mt-1">
-              {simpleMode
-                ? "Pick a project idea, copy its starter README.md, and check off each shipping step."
-                : "Production-ready project architectures, GitHub directory trees, sample READMEs, and ship checklists."}
+              Build recruiter-ready projects with folder structures, starter README templates, and a 4-step launch checklist.
             </p>
           </div>
 
@@ -384,9 +373,7 @@ export function ProjectsView({
                                       : "text-zinc-200"
                                   }
                                 >
-                                  {simpleMode
-                                    ? item.simpleLabel
-                                    : item.proLabel}
+                                  {item.label}
                                 </span>
                               </button>
                             );
@@ -430,9 +417,7 @@ export function ProjectsView({
                         <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
                           <GitPullRequest className="w-4 h-4 text-emerald-400" />
                           <span>
-                            {simpleMode
-                              ? "Starter Features to Build First"
-                              : "Open-Source Starter Tickets (Good First Issues)"}
+                            Starter Milestones &amp; Open-Source Issues
                           </span>
                         </div>
                         <ul className="divide-y divide-zinc-800/80 border border-zinc-800 rounded-lg bg-zinc-950/60">

@@ -23,14 +23,10 @@ import {
   runMockInterviewTurn,
   scanResumeWithAI,
 } from "../services/aiService";
-import {
-  moveKanbanApplication,
-  SIMPLE_MODE_LABELS,
-} from "../state/careerLogic";
+import { moveKanbanApplication } from "../state/careerLogic";
 
 interface IdentityResumeViewProps {
   persona: PersonaProfile;
-  simpleMode: boolean;
   onUpdatePersona: (updater: (prev: PersonaProfile) => PersonaProfile) => void;
   onNotify: (message: string) => void;
 }
@@ -44,7 +40,6 @@ const KANBAN_COLUMNS: KanbanColumn[] = [
 
 export function IdentityResumeView({
   persona,
-  simpleMode,
   onUpdatePersona,
   onNotify,
 }: IdentityResumeViewProps) {
@@ -268,13 +263,11 @@ export function IdentityResumeView({
             Professional Identity &amp; Placement Readiness
           </div>
           <h1 className="text-2xl font-bold text-zinc-50 mt-0.5">
-            {simpleMode
-              ? "Resume Builder, Practice Interviews & Job Tracker"
-              : "Resume Scanner, Mock Interviews & Job Tracker"}
+            Resume, Interviews &amp; Application Tracker
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800 self-start lg:self-center max-w-full">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800 self-start lg:self-center shrink-0 max-w-full">
           <button
             type="button"
             onClick={() => setSubTab("resume")}
@@ -319,9 +312,7 @@ export function IdentityResumeView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800">
               <div>
                 <h2 className="text-base font-semibold text-zinc-100">
-                  {simpleMode
-                    ? SIMPLE_MODE_LABELS.xyz.simple
-                    : "Quick Single-Bullet Google XYZ Coach"}
+                  Single-Bullet Google XYZ Impact Coach
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">
                   Paste 1 rough sentence from your resume or project to get an instant score and Google XYZ upgrade.
@@ -458,9 +449,7 @@ export function IdentityResumeView({
                     <div>
                       <div className="flex items-center gap-2 text-xs text-zinc-400">
                         <span>
-                          {simpleMode
-                            ? SIMPLE_MODE_LABELS.ats.simple
-                            : SIMPLE_MODE_LABELS.ats.pro}
+                          ATS Readiness Score (Recruiter Resume Filter)
                         </span>
                         {persona.resumeScan.source && (
                           <>
@@ -493,9 +482,7 @@ export function IdentityResumeView({
 
                   <div className="space-y-3 pt-2">
                     <div className="text-xs font-medium text-zinc-400">
-                      {simpleMode
-                        ? SIMPLE_MODE_LABELS.xyz.simple
-                        : SIMPLE_MODE_LABELS.xyz.pro}
+                      Google XYZ Resume Bullet Rewrites (Action + Metric + Method)
                     </div>
                     <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg bg-zinc-950/60">
                       {persona.resumeScan.xyzRewrites.map((item, idx) => (
@@ -546,9 +533,7 @@ export function IdentityResumeView({
               <MessageSquare className="w-5 h-5 text-indigo-400" />
               <div>
                 <h2 className="text-lg font-semibold text-zinc-100">
-                  {simpleMode
-                    ? SIMPLE_MODE_LABELS.mockInterview.simple
-                    : SIMPLE_MODE_LABELS.mockInterview.pro}
+                  3-Turn Technical &amp; Behavioral Mock Interview
                 </h2>
                 <p className="text-xs text-zinc-400">
                   Calibrated for {persona.stage} · {activeCareer?.title}
@@ -813,9 +798,7 @@ export function IdentityResumeView({
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-indigo-400" />
                 <h2 className="text-lg font-semibold text-zinc-100">
-                  {simpleMode
-                    ? SIMPLE_MODE_LABELS.eligibility.simple
-                    : SIMPLE_MODE_LABELS.eligibility.pro}
+                  Role Eligibility Analyzer
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
