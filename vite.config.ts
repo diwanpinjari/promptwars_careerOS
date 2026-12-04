@@ -54,7 +54,8 @@ export default defineConfig(() => {
             }
             if (
               id.includes("/src/state/personas") ||
-              id.includes("/src/state/careerDatasets")
+              id.includes("/src/state/careerDatasets") ||
+              id.includes("/src/state/datasets")
             ) {
               return "career-datasets";
             }

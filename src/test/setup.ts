@@ -7,8 +7,7 @@ import { defaultMswHandlers } from "./mswHandlers";
 export const server = setupServer(...defaultMswHandlers);
 
 beforeAll(() => {
-  // @ts-expect-error MSW options extension
-  server.listen({ onUnhandledRequest: "bypass" });
+  server.listen({ onUnhandledFrame: "bypass" });
 });
 
 afterEach(() => {

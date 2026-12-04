@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createApp } from "../../server";
+import { server as mswServer } from "../test/setup";
 import { Server } from "http";
 
 describe("Express Server API Integration", () => {
@@ -9,6 +10,7 @@ describe("Express Server API Integration", () => {
 
   beforeAll(async () => {
     process.env.NODE_ENV = "test";
+    mswServer.close();
     app = await createApp();
     server = app.listen(0);
     const address = server.address();
@@ -21,6 +23,7 @@ describe("Express Server API Integration", () => {
     if (server) {
       server.close();
     }
+    mswServer.listen({ onUnhandledFrame: "bypass" });
   });
 
   it("responds to health check /api/health", async () => {

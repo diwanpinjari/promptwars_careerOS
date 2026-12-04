@@ -7,14 +7,25 @@ import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import { z } from "zod";
-import {
-  GenerateContentParameters,
-  GenerateContentResponse,
-  GoogleGenAI,
-  ThinkingLevel,
-  Type,
-} from "@google/genai";
+import { ThinkingLevel, Type } from "@google/genai";
 import { createServer as createViteServer } from "vite";
+import {
+  getAiClient,
+  MODEL_NAME,
+  runGeminiEndpoint,
+  wrapStudentInput,
+} from "./server/geminiProxy";
+import {
+  BulletCoachResponseSchema,
+  CopilotResponseSchema,
+  DiagnoseResponseSchema,
+  EligibilityResponseSchema,
+  MockInterviewResponseSchema,
+  ProjectBlueprintResponseSchema,
+  ResourcesResponseSchema,
+  ResumeScanResponseSchema,
+  RoadmapResponseSchema,
+} from "./src/lib/aiSchemas";
 
 dotenv.config();
 
@@ -23,8 +34,6 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
-const MODEL_NAME = "gemini-4-hydrogen";
-const FALLBACK_MODEL = "gemini-3.1-flash-lite";
 
 const ALLOWED_ORIGINS = new Set([
   "https://careeros-1329.ai.studio",
@@ -125,73 +134,6 @@ function validateBody<T>(schema: z.ZodType<T>) {
   };
 }
 
-function getAiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-    return null;
-  }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        "User-Agent": "aistudio-build",
-      },
-    },
-  });
-}
-
-async function generateWithRetry(
-  ai: GoogleGenAI,
-  params: GenerateContentParameters,
-  maxRetries = 1
-): Promise<GenerateContentResponse> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      return await ai.models.generateContent(params);
-    } catch (err) {
-      lastError = err;
-      const msg = err instanceof Error ? err.message : String(err);
-      const isTransient =
-        msg.includes("503") ||
-        msg.includes("429") ||
-        msg.includes("RESOURCE_EXHAUSTED") ||
-        msg.includes("UNAVAILABLE") ||
-        msg.includes("high demand") ||
-        msg.includes("ECONNRESET");
-      if (!isTransient) {
-        throw err;
-      }
-      if (attempt < maxRetries) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, 400 * Math.pow(2, attempt))
-        );
-      }
-    }
-  }
-
-  // Secondary live Gemini model fallback on persistent 503/429 spikes
-  const { thinkingConfig: _ignored, ...restConfig } = params.config ?? {};
-  try {
-    return await ai.models.generateContent({
-      ...params,
-      model: FALLBACK_MODEL,
-      config: restConfig,
-    });
-  } catch (fallbackErr) {
-    throw fallbackErr ?? lastError;
-  }
-}
-
-function handleAiError(res: Response, err: unknown) {
-  console.error("Gemini proxy upstream error:", err);
-  return res.status(200).json({
-    fallback: true,
-    reason:
-      "Live AI service temporarily unavailable. Using built-in fallback engine.",
-  });
-}
-
 async function startServer() {
   const app = express();
   app.set("trust proxy", 1);
@@ -277,25 +219,20 @@ async function startServer() {
     "/api/gemini/diagnose",
     validateBody(DiagnoseBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { stage, answers, sliders } = req.body as z.infer<
-          typeof DiagnoseBodySchema
-        >;
+      const { stage, answers, sliders } = req.body as z.infer<
+        typeof DiagnoseBodySchema
+      >;
 
-        const prompt = `Analyze this student's career diagnostic profile and recommend 3 tailored emerging career paths for 2026-2030.
+      const prompt = `Analyze this student's career diagnostic profile and recommend 3 tailored emerging career paths for 2026-2030.
 Student Stage: ${stage}
 Diagnostic Answers: ${JSON.stringify(answers)}
 ${sliders ? `Strength & Pace Sliders: Coding ${sliders.coding}%, Building ${sliders.building}%, Communication ${sliders.communication}%, Weekly Study Hours ${sliders.weeklyHours} hrs/week` : ""}
 
 Return strictly 3 career recommendations sorted by highest matchPercentage (85-97). Make rationale and whyRecommended deeply personalized to their stage, answers, and weekly hours; include a realistic 2026-2030 demand index label (e.g. "+38% Demand · 2026–2030"), realistic entry-to-mid salaryBand (e.g. "₹8–20 LPA · $95K–$155K Global"), recommendedStreamOrDegree tailored to their current stage, a 1-sentence dayInLife description, 4-5 coreSkillsToLearn, an immediate concrete nextMilestone suited to their stage, and 2 branch focus options.`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -344,13 +281,10 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
               },
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "[]").trim());
-        return res.json({ paths: parsed });
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        extractPayload: (rawText) => ({ paths: JSON.parse(rawText || "[]") }),
+        responseSchema: DiagnoseResponseSchema,
+      });
     }
   );
 
@@ -359,18 +293,11 @@ Return strictly 3 career recommendations sorted by highest matchPercentage (85-9
     "/api/gemini/roadmap",
     validateBody(RoadmapBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { careerTitle, stage, branch } = req.body as z.infer<
-          typeof RoadmapBodySchema
-        >;
+      const { careerTitle, stage, branch } = req.body as z.infer<
+        typeof RoadmapBodySchema
+      >;
 
-        const prompt = `Build a 4-phase career roadmap and a 7-day starter micro-curriculum for:
+      const prompt = `Build a 4-phase career roadmap and a 7-day starter micro-curriculum for:
 Target Career: ${careerTitle}
 Student Stage: ${stage}
 Chosen Branch Focus: ${branch}
@@ -383,7 +310,9 @@ Phases must follow:
 
 Include 2 concrete milestones per phase (8 total) with targetDeadline (e.g. "Month 2", "Semester 3") and description. Also generate a 7-day micro-curriculum with concrete free resource names and hands-on drills.`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -438,13 +367,9 @@ Include 2 concrete milestones per phase (8 total) with targetDeadline (e.g. "Mon
               required: ["milestones", "curriculum"],
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "{}").trim());
-        return res.json(parsed);
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        responseSchema: RoadmapResponseSchema,
+      });
     }
   );
 
@@ -453,21 +378,16 @@ Include 2 concrete milestones per phase (8 total) with targetDeadline (e.g. "Mon
     "/api/gemini/projects",
     validateBody(ProjectsBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { careerTitle, customInterest, level } = req.body as z.infer<
-          typeof ProjectsBodySchema
-        >;
+      const { careerTitle, customInterest, level } = req.body as z.infer<
+        typeof ProjectsBodySchema
+      >;
 
-        const prompt = `Generate 1 unique, non-generic portfolio project blueprint for a student pursuing "${careerTitle}"${customInterest ? ` with interest in "${customInterest}"` : ""} at "${level || "Intermediate"}" difficulty.
+      const prompt = `Generate 1 unique, non-generic portfolio project blueprint for a student pursuing "${careerTitle}"${customInterest ? ` with interest in "${customInterest}"` : ""} at "${level || "Intermediate"}" difficulty.
 Include realistic tech stack items, a clean directory tree string for repoStructure, a crisp sample README.md markdown snippet, 2 good first open-source style starter tickets, and 3 showcase tags.`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -507,13 +427,10 @@ Include realistic tech stack items, a clean directory tree string for repoStruct
               ],
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "{}").trim());
-        return res.json({ project: parsed });
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        extractPayload: (rawText) => ({ project: JSON.parse(rawText || "{}") }),
+        responseSchema: ProjectBlueprintResponseSchema,
+      });
     }
   );
 
@@ -522,20 +439,13 @@ Include realistic tech stack items, a clean directory tree string for repoStruct
     "/api/gemini/resume-scan",
     validateBody(ResumeScanBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { resumeText, targetRole } = req.body as z.infer<
-          typeof ResumeScanBodySchema
-        >;
+      const { resumeText, targetRole } = req.body as z.infer<
+        typeof ResumeScanBodySchema
+      >;
 
-        const prompt = `Audit this student's resume or LinkedIn bullet points for the target role "${targetRole}".
+      const prompt = `Audit this student's resume or LinkedIn bullet points for the target role "${targetRole}".
 Resume Content:
-${resumeText}
+${wrapStudentInput(resumeText)}
 
 Return:
 - atsScore (0-100 integer)
@@ -543,7 +453,9 @@ Return:
 - missingKeywords (4-6 critical ATS keywords missing)
 - xyzRewrites (2-3 objects with "original" and "improved" rewritten using Google's XYZ formula: "Accomplished [X], as measured by [Y], by doing [Z]")`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -580,13 +492,9 @@ Return:
               ],
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "{}").trim());
-        return res.json(parsed);
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        responseSchema: ResumeScanResponseSchema,
+      });
     }
   );
 
@@ -595,19 +503,13 @@ Return:
     "/api/gemini/mock-interview",
     validateBody(MockInterviewBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { targetRole, stage, history, userAnswer, turn } =
-          req.body as z.infer<typeof MockInterviewBodySchema>;
+      const { targetRole, stage, history, userAnswer, turn } =
+        req.body as z.infer<typeof MockInterviewBodySchema>;
 
-        const prompt = `Conduct turn ${turn} of a 3-turn technical & behavioral flash interview for a "${stage}" candidate targeting "${targetRole}".
+      const prompt = `Conduct turn ${turn} of a 3-turn technical & behavioral flash interview for a "${stage}" candidate targeting "${targetRole}".
 Conversation so far: ${JSON.stringify(history)}
-Candidate's latest answer: "${userAnswer}"
+Candidate's latest answer:
+${wrapStudentInput(userAnswer)}
 
 Evaluate their latest answer with:
 - score (0-100 overall)
@@ -618,7 +520,9 @@ Evaluate their latest answer with:
 - nextTip (1 concrete actionable tip for next time)
 If turn < 3 ask the next sharp interview question. If turn >= 3, set nextQuestion to "" and provide a finalSummary.`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -650,13 +554,9 @@ If turn < 3 ask the next sharp interview question. If turn >= 3, set nextQuestio
               ],
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "{}").trim());
-        return res.json(parsed);
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        responseSchema: MockInterviewResponseSchema,
+      });
     }
   );
 
@@ -665,23 +565,19 @@ If turn < 3 ask the next sharp interview question. If turn >= 3, set nextQuestio
     "/api/gemini/bullet-coach",
     validateBody(BulletCoachBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { bullet, targetRole } = req.body as z.infer<
-          typeof BulletCoachBodySchema
-        >;
+      const { bullet, targetRole } = req.body as z.infer<
+        typeof BulletCoachBodySchema
+      >;
 
-        const prompt = `Score and rewrite this single resume bullet point for "${targetRole}" using the Google XYZ formula ("Accomplished [X], as measured by [Y], by doing [Z]").
-Original bullet: "${bullet}"
+      const prompt = `Score and rewrite this single resume bullet point for "${targetRole}" using the Google XYZ formula ("Accomplished [X], as measured by [Y], by doing [Z]").
+Original bullet:
+${wrapStudentInput(bullet)}
 
 Return score (0-100 integer), improved (single crisp XYZ sentence), and explanation (1-2 plain-English sentences on why the rewrite works better).`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -699,13 +595,9 @@ Return score (0-100 integer), improved (single crisp XYZ sentence), and explanat
               required: ["score", "improved", "explanation"],
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "{}").trim());
-        return res.json(parsed);
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        responseSchema: BulletCoachResponseSchema,
+      });
     }
   );
 
@@ -714,26 +606,21 @@ Return score (0-100 integer), improved (single crisp XYZ sentence), and explanat
     "/api/gemini/eligibility",
     validateBody(EligibilityBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { jobDescription, studentSkills, stage, targetRole } =
-          req.body as z.infer<typeof EligibilityBodySchema>;
+      const { jobDescription, studentSkills, stage, targetRole } =
+        req.body as z.infer<typeof EligibilityBodySchema>;
 
-        const prompt = `Compare this Job Description against the student's profile.
+      const prompt = `Compare this Job Description against the student's profile.
 Student Stage: ${stage}
 Target Role: ${targetRole}
 Current Skills: ${studentSkills.join(", ")}
 Job Description:
-${jobDescription}
+${wrapStudentInput(jobDescription)}
 
 Return matchScore (0-100), verdict ("Strong Fit" | "Stretch Role" | "Bridge Gaps First"), matchedSkills, missingGaps, and 3 concrete actionTips to bridge gaps before applying.`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -768,13 +655,9 @@ Return matchScore (0-100), verdict ("Strong Fit" | "Stretch Role" | "Bridge Gaps
               ],
             },
           },
-        });
-
-        const parsed = JSON.parse((response.text ?? "{}").trim());
-        return res.json(parsed);
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        responseSchema: EligibilityResponseSchema,
+      });
     }
   );
 
@@ -783,60 +666,53 @@ Return matchScore (0-100), verdict ("Strong Fit" | "Stretch Role" | "Bridge Gaps
     "/api/gemini/copilot",
     validateBody(CopilotBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { message, studentContext, history } = req.body as z.infer<
-          typeof CopilotBodySchema
-        >;
+      const { message, studentContext, history } = req.body as z.infer<
+        typeof CopilotBodySchema
+      >;
 
-        const systemInstruction = `You are Nexus, the autonomous AI career companion inside CareerOS.
+      const systemInstruction = `You are Nexus, the autonomous AI career companion inside CareerOS.
 You have live context on this student:
-${studentContext}
+${wrapStudentInput(studentContext)}
 
 Give sharp, practical, concise, encouraging advice tailored to their exact stage, milestones, and upcoming deadlines. Avoid fluff and avoid markdown # headings. Use short bold subheads or bullet points when helpful.`;
 
-        const sanitized = (history || [])
-          .slice(-8)
-          .filter((m, idx, arr) => {
-            if (
-              idx === arr.length - 1 &&
-              m.role === "user" &&
-              m.text.trim() === message.trim()
-            ) {
-              return false;
-            }
-            return true;
-          })
-          .map((m) => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.text }],
-          }));
+      const sanitized = (history || [])
+        .slice(-8)
+        .filter((m, idx, arr) => {
+          if (
+            idx === arr.length - 1 &&
+            m.role === "user" &&
+            m.text.trim() === message.trim()
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.text }],
+        }));
 
-        while (sanitized.length > 0 && sanitized[0].role === "model") {
-          sanitized.shift();
-        }
+      while (sanitized.length > 0 && sanitized[0].role === "model") {
+        sanitized.shift();
+      }
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: [
             ...sanitized,
-            { role: "user", parts: [{ text: message }] },
+            { role: "user", parts: [{ text: wrapStudentInput(message) }] },
           ],
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             systemInstruction,
           },
-        });
-
-        return res.json({ reply: response.text ?? "" });
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+        },
+        extractPayload: (rawText) => ({ reply: rawText }),
+        responseSchema: CopilotResponseSchema,
+      });
     }
   );
 
@@ -845,18 +721,11 @@ Give sharp, practical, concise, encouraging advice tailored to their exact stage
     "/api/gemini/resources",
     validateBody(ResourcesBodySchema),
     async (req: Request, res: Response) => {
-      const ai = getAiClient();
-      if (!ai) {
-        return res
-          .status(200)
-          .json({ fallback: true, reason: "GEMINI_API_KEY is not configured" });
-      }
-      try {
-        const { query, careerTitle, stage, focusType } = req.body as z.infer<
-          typeof ResourcesBodySchema
-        >;
+      const { query, careerTitle, stage, focusType } = req.body as z.infer<
+        typeof ResourcesBodySchema
+      >;
 
-        const prompt = `Search the live web and recommend 4 real, currently active courses, certifications, official docs, or exam prep portals for this student:
+      const prompt = `Search the live web and recommend 4 real, currently active courses, certifications, official docs, or exam prep portals for this student:
 Topic / Skill: ${query}
 Student Stage: ${stage}
 Target Career: ${careerTitle}
@@ -881,7 +750,9 @@ Rules:
   ]
 }`;
 
-        const response = await generateWithRetry(ai, {
+      return runGeminiEndpoint({
+        res,
+        params: {
           model: MODEL_NAME,
           contents: prompt,
           config: {
@@ -890,26 +761,25 @@ Rules:
             systemInstruction:
               "You are CareerOS Live Resource Curator. Use Google Search grounding to verify real active courses, certifications, and official links. Output clean JSON inside a json code block.",
           },
-        });
+        },
+        extractPayload: (rawText, response) => {
+          const chunks =
+            response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+          const groundingLinks = chunks
+            .map((c) => ({
+              title: c.web?.title || "Verified Source",
+              uri: c.web?.uri || "",
+            }))
+            .filter((l) => Boolean(l.uri));
 
-        const chunks =
-          response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-        const groundingLinks = chunks
-          .map((c) => ({
-            title: c.web?.title || "Verified Source",
-            uri: c.web?.uri || "",
-          }))
-          .filter((l) => Boolean(l.uri));
-
-        return res.json({
-          rawText: response.text ?? "",
-          groundingLinks,
-          fetchedAt: new Date().toISOString(),
-          source: "gemini-live-search",
-        });
-      } catch (err) {
-        return handleAiError(res, err);
-      }
+          return {
+            rawText,
+            groundingLinks,
+            fetchedAt: new Date().toISOString(),
+          };
+        },
+        responseSchema: ResourcesResponseSchema,
+      });
     }
   );
 
