@@ -14,6 +14,7 @@ import { calculateReadinessScore } from "../../state/careerLogic";
 import { PersonaAvatar } from "../../components/PersonaAvatar";
 import { ReadinessRing } from "../../components/ReadinessRing";
 import { ProgressBar } from "../../components/ui/ProgressBar";
+import { PersonaBasicSchema } from "../../lib/storage";
 
 interface PublicPortfolioPageProps {
   activePersona: PersonaProfile;
@@ -35,11 +36,13 @@ export function PublicPortfolioPage({
     if (!sParam) return null;
     try {
       const decoded = JSON.parse(decodeURIComponent(atob(sParam)));
-      return decoded as PersonaProfile;
+      const parsed = PersonaBasicSchema.safeParse(decoded);
+      return parsed.success ? (parsed.data as PersonaProfile) : null;
     } catch {
       try {
         const decodedFallback = JSON.parse(decodeURIComponent(sParam));
-        return decodedFallback as PersonaProfile;
+        const parsed = PersonaBasicSchema.safeParse(decodedFallback);
+        return parsed.success ? (parsed.data as PersonaProfile) : null;
       } catch {
         return null;
       }
@@ -54,7 +57,35 @@ export function PublicPortfolioPage({
       (p) =>
         p && p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === normalizedSlug
     ) ||
-    activePersona;
+    (!slug ? activePersona : null);
+
+  if (!matched) {
+    return (
+      <div className="max-w-xl mx-auto py-20 text-center space-y-6">
+        <h1 className="text-2xl font-bold text-zinc-100">
+          Portfolio Not Found
+        </h1>
+        <p className="text-sm text-zinc-400">
+          The requested career portfolio slug or shared snapshot link could not
+          be located or failed verification.
+        </p>
+        <div className="flex items-center justify-center gap-3">
+          <Link
+            to="/dashboard"
+            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white"
+          >
+            Go to Dashboard
+          </Link>
+          <Link
+            to="/p/diwan"
+            className="px-4 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-sm font-medium text-zinc-200"
+          >
+            View Demo Portfolio (Diwan)
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const readiness = calculateReadinessScore(matched);
   const activeCareer =

@@ -785,15 +785,15 @@ export default function App() {
             </Routes>
           </Suspense>
         </main>
-      </div>
 
-      {/* Omnipresent Floating Nexus Co-Pilot Drawer */}
-      {location.pathname !== "/copilot" && (
-        <NexusDrawer
-          persona={activePersona}
-          onUpdatePersona={updateActivePersona}
-        />
-      )}
+        {/* Omnipresent Floating Nexus Co-Pilot Drawer */}
+        {location.pathname !== "/copilot" && (
+          <NexusDrawer
+            persona={activePersona}
+            onUpdatePersona={updateActivePersona}
+          />
+        )}
+      </div>
 
       {/* Create / Edit Custom Profile Modal */}
       <CustomProfileModal

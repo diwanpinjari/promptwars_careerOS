@@ -126,7 +126,6 @@ npm run check:bundle   # Verifies initial gzipped JS budget (< 200 KB)
 ## Demo & Visual Walkthrough
 
 - **Live Deployment:** `https://careeros-1329.ai.studio`
-- **Demo Video Link:** _Add your recorded 2-minute walkthrough link prior to submission._
 - **Verified Viewports:** Audited at `360px` (mobile), `768px` (tablet), `1024px` (laptop), and `1440px` (desktop).
 
 ---

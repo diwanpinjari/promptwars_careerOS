@@ -165,7 +165,7 @@ const MessageSchema = z.object({
   source: z.string().optional(),
 });
 
-const PersonaBasicSchema = z
+export const PersonaBasicSchema = z
   .object({
     id: PersonaIdSchema,
     name: z.string(),
