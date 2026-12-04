@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  Calendar,
   CheckCircle2,
   Circle,
   Columns3,
@@ -336,14 +335,12 @@ export function DashboardView({
             </div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">
-              Academic Exam / Term Target
-            </div>
+            <div className="text-xs text-zinc-400">Academic Term Focus</div>
             <div
               className="mt-1 text-sm font-semibold text-amber-300 truncate"
-              title={acadContext.examTarget}
+              title={acadContext.currentTerm}
             >
-              {acadContext.examTarget.split("·")[0].trim()}
+              {acadContext.currentTerm.split("(")[0].trim()}
             </div>
           </div>
         </div>
@@ -415,10 +412,6 @@ export function DashboardView({
                   {sub}
                 </span>
               ))}
-            </div>
-            <div className="pt-2 border-t border-zinc-800/80 text-xs text-amber-300 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{acadContext.examTarget}</span>
             </div>
           </div>
 

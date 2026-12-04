@@ -1683,7 +1683,7 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     label: "Class 10 (Secondary / Board Exams)",
     stageName: "Class 10 / High School",
     currentTerm: "Term 2 / Pre-Boards & Final Board Exam",
-    examTarget: "CBSE/State Board Exams in 45 days · 90%+ Target",
+    examTarget: "CBSE/State Board Exams & Curriculum",
     coreSubjects: [
       "Mathematics (Trigonometry & Quadratic Equations)",
       "Science (Physics Mechanics, Chemistry Reactions, Biology)",
@@ -1799,7 +1799,7 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     label: "1st Year College (Sem 1–2 / CS & Engg Basics)",
     stageName: "1st Year B.Tech / BCA",
     currentTerm: "Semester 2 (Foundations & Programming Basics)",
-    examTarget: "Midterm Assessments in 20 days · Lab Practicals",
+    examTarget: "Core Theory & Lab Practicals",
     coreSubjects: [
       "Engineering Mathematics (Linear Algebra & Multivariable Calculus)",
       "Problem Solving & Programming in C / Python",
@@ -1819,7 +1819,7 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
       {
         id: "col1-2",
         title:
-          "Review Linear Algebra Matrix Eigenvalues & Diagonalization for Midterms",
+          "Review Linear Algebra Matrix Eigenvalues & Diagonalization problem sets",
         subject: "Mathematics",
         deadline: "In 12 days",
         done: false,
@@ -1838,7 +1838,7 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     label: "2nd Year College (Sem 3–4 / Core Subjects & DSA)",
     stageName: "2nd Year B.Tech / BCA",
     currentTerm: "Semester 3 (Data Structures & DBMS Focus)",
-    examTarget: "Semester Midterms in 18 days · DSA & SQL Lab Viva",
+    examTarget: "Core Coursework & Lab Practicals",
     coreSubjects: [
       "Data Structures & Algorithms (Trees, Graphs & Dynamic Programming)",
       "Database Management Systems (SQL, Normalization & ACID)",
