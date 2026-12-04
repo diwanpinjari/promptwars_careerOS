@@ -115,7 +115,8 @@ export async function runGeminiEndpoint<T>(
       model: params.model || MODEL_NAME,
       config: {
         ...params.config,
-        systemInstruction: `${existingSystemInstruction}${UNTRUSTED_DATA_SYSTEM_INSTRUCTION}`.trim(),
+        systemInstruction:
+          `${existingSystemInstruction}${UNTRUSTED_DATA_SYSTEM_INSTRUCTION}`.trim(),
       },
     };
 

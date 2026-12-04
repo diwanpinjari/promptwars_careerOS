@@ -9,10 +9,7 @@ import {
   RubricScores,
   SimulatorSliders,
 } from "../types/career";
-import {
-  enrichCareerRecommendation,
-  scoreSingleResumeBulletLocal,
-} from "../state/careerLogic";
+import { enrichCareerRecommendation } from "../state/careerLogic";
 
 export function getFallbackCareerRecommendations(
   stage: string,
@@ -562,6 +559,8 @@ export function getFallbackCopilotReply(
   if (q.includes("mpc") || q.includes("mec") || q.includes("stream")) {
     return `If you want all software, AI, and engineering degrees open after Class 12, choose Science MPC + Computer Science. If you prefer finance, startups, and data analytics over physics/chemistry, Commerce with Core/Applied Math (MEC) paired with Python is a great alternative—keep Mathematics either way.`;
   }
-  const nextMilestone = persona.milestones.find((m) => m.status !== "Completed");
+  const nextMilestone = persona.milestones.find(
+    (m) => m.status !== "Completed"
+  );
   return `Based on your current profile (${persona.stage}, ${persona.sliders.weeklyHours} hrs/week, ${persona.selectedBranch}), your highest-leverage move right now is ${nextMilestone?.title ?? "shipping your flagship portfolio demo"} (${nextMilestone?.targetDeadline ?? "this week"}). Also watch ${persona.opportunities[0]?.title ?? "upcoming hackathons"} (${persona.opportunities[0]?.daysLeft ?? 3} days left).`;
 }

@@ -19,7 +19,8 @@ export const SNEHA_PERSONA: PersonaProfile = {
   diagnosticCompleted: true,
   diagnosticAnswers: {
     affinity: "Logic puzzles, algorithms, and building software tools",
-    creation_style: "An AI model or automation pipeline that analyzes real data",
+    creation_style:
+      "An AI model or automation pipeline that analyzes real data",
     work_environment:
       "Structured systems—architect reliable APIs and clean databases",
     risk_appetite: "Top product engineering teams with structured mentorship",
@@ -318,11 +319,7 @@ export const SNEHA_PERSONA: PersonaProfile = {
       matchScore: 93,
       eligibilityReason:
         "Matches your backend systems experience and 250+ DSA foundation.",
-      skillsSharpened: [
-        "DSA & Timed Coding",
-        "Backend APIs",
-        "System Design",
-      ],
+      skillsSharpened: ["DSA & Timed Coding", "Backend APIs", "System Design"],
       bookmarked: true,
       addedToActionPlan: true,
     },
