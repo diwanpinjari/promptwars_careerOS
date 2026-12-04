@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, Send, Target } from "lucide-react";
 import { AiSource, PersonaProfile } from "../../types/career";
 import { sendCopilotMessage } from "../../services/aiService";
@@ -29,6 +29,13 @@ export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
     priorHistory: Array<{ role: string; text: string }>;
   } | null>(null);
   const nextMove = computeNextBestMove(persona);
+  const threadRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (threadRef.current) {
+      threadRef.current.scrollTop = threadRef.current.scrollHeight;
+    }
+  }, [persona.copilotMessages.length, isSending]);
 
   async function dispatchMessage(
     trimmed: string,
@@ -180,47 +187,59 @@ export function CopilotView({ persona, onUpdatePersona }: CopilotViewProps) {
         </div>
 
         <div
+          ref={threadRef}
           aria-busy={isSending}
           aria-live="polite"
           className="flex-1 p-6 space-y-4 overflow-y-auto max-h-[540px]"
         >
-          {persona.copilotMessages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${
-                msg.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
+          {persona.copilotMessages.map((msg, idx, arr) => {
+            const hideDuplicateFallbackFooter =
+              idx === arr.length - 1 &&
+              msg.source === "fallback" &&
+              lastSource === "fallback";
+            return (
               <div
-                className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
-                  msg.role === "user"
-                    ? "bg-indigo-600 text-white"
-                    : "border border-zinc-800 bg-zinc-950 text-zinc-200"
+                key={msg.id}
+                className={`flex ${
+                  msg.role === "user" ? "justify-end" : "justify-start"
                 }`}
               >
-                {msg.text
-                  .replace(/^#{1,4}\s+/gm, "")
-                  .split(/(\*\*[^*]+\*\*)/g)
-                  .map((part, idx) =>
-                    part.startsWith("**") && part.endsWith("**") ? (
-                      <strong key={idx} className="font-semibold text-zinc-50">
-                        {part.slice(2, -2)}
-                      </strong>
-                    ) : (
-                      <span key={idx}>{part}</span>
-                    )
-                  )}
-                {msg.role === "assistant" && msg.source && (
-                  <div className="mt-2 pt-1.5 border-t border-zinc-800/80 text-xs font-mono text-zinc-400">
-                    Source:{" "}
-                    {msg.source === "gemini"
-                      ? "Live Gemini"
-                      : "Built-in Fallback"}
-                  </div>
-                )}
+                <div
+                  className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
+                    msg.role === "user"
+                      ? "bg-indigo-600 text-white"
+                      : "border border-zinc-800 bg-zinc-950 text-zinc-200"
+                  }`}
+                >
+                  {msg.text
+                    .replace(/^#{1,4}\s+/gm, "")
+                    .split(/(\*\*[^*]+\*\*)/g)
+                    .map((part, pIdx) =>
+                      part.startsWith("**") && part.endsWith("**") ? (
+                        <strong
+                          key={pIdx}
+                          className="font-semibold text-zinc-50"
+                        >
+                          {part.slice(2, -2)}
+                        </strong>
+                      ) : (
+                        <span key={pIdx}>{part}</span>
+                      )
+                    )}
+                  {msg.role === "assistant" &&
+                    msg.source &&
+                    !hideDuplicateFallbackFooter && (
+                      <div className="mt-2 pt-1.5 border-t border-zinc-800/80 text-xs font-mono text-zinc-400">
+                        Source:{" "}
+                        {msg.source === "gemini"
+                          ? "Live Gemini"
+                          : "Built-in Fallback"}
+                      </div>
+                    )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           {(isSending || lastSource === "fallback") && (
             <AiStatusBanner
               loading={isSending}

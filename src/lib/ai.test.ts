@@ -3,6 +3,8 @@ import { http, HttpResponse } from "msw";
 import { z } from "zod";
 import { server } from "../test/setup";
 import { coachSingleBullet, DEFAULT_AI_TIMEOUT_MS, postJson } from "./ai";
+import { getFallbackCopilotReply } from "./aiFallbacks";
+import { PERSONA_SEED_DATA } from "../state/personas";
 
 const EchoSchema = z.object({ ok: z.boolean(), value: z.string() });
 
@@ -84,5 +86,17 @@ describe("shared AI client (timeout, retry, Zod validation)", () => {
         signal: controller.signal,
       })
     ).rejects.toThrow(/Aborted/i);
+  });
+
+  it("returns conversational greeting replies in fallback copilot for hi/thanks", () => {
+    const hiReply = getFallbackCopilotReply("hi", PERSONA_SEED_DATA.diwan);
+    expect(hiReply).toContain("Hey Diwan");
+    expect(hiReply).toContain(PERSONA_SEED_DATA.diwan.stage);
+
+    const thanksReply = getFallbackCopilotReply(
+      "thanks",
+      PERSONA_SEED_DATA.diwan
+    );
+    expect(thanksReply).toContain("Anytime, Diwan");
   });
 });

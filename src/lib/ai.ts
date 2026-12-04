@@ -196,8 +196,8 @@ export async function postJson<T>(
         ? new DOMException("Request timed out after 30s", "TimeoutError")
         : err;
 
-      if (options?.signal?.aborted) {
-        throw err;
+      if (options?.signal?.aborted || timedOut) {
+        throw lastError;
       }
 
       // Never retry 4xx client errors

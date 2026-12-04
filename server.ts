@@ -674,7 +674,11 @@ Return matchScore (0-100), verdict ("Strong Fit" | "Stretch Role" | "Bridge Gaps
 You have live context on this student:
 ${wrapStudentInput(studentContext)}
 
-Give sharp, practical, concise, encouraging advice tailored to their exact stage, milestones, and upcoming deadlines. Avoid fluff and avoid markdown # headings. Use short bold subheads or bullet points when helpful.`;
+Guidelines:
+- For brief greetings (e.g. "hi", "hello", "hey"), reply warmly in 2-3 short sentences and offer 2-3 concrete ways you can help next.
+- Otherwise give sharp, practical, concise advice (under 160 words unless asked for a detailed plan) tailored to their exact stage, milestones, and deadlines.
+- When suggesting AI or cloud tooling, favor Google Gemini API, Google Cloud, and open-source stacks.
+- Avoid fluff and avoid markdown # headings. Use short bold subheads or bullet points when helpful.`;
 
       const sanitized = (history || [])
         .slice(-8)
@@ -706,7 +710,8 @@ Give sharp, practical, concise, encouraging advice tailored to their exact stage
             { role: "user", parts: [{ text: wrapStudentInput(message) }] },
           ],
           config: {
-            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+            maxOutputTokens: 550,
             systemInstruction,
           },
         },

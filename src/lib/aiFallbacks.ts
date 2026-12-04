@@ -549,7 +549,21 @@ export function getFallbackCopilotReply(
   message: string,
   persona: PersonaProfile
 ): string {
-  const q = message.toLowerCase();
+  const q = message.trim().toLowerCase();
+  const nextMilestone = persona.milestones.find(
+    (m) => m.status !== "Completed"
+  );
+
+  if (
+    /^(hi+|hello+|hey+|yo+|hola|namaste|good\s+(morning|afternoon|evening))[!.\s]*$/.test(
+      q
+    )
+  ) {
+    return `Hey ${persona.name}! Ready to help with your **${persona.stage}** plan (${persona.sliders.weeklyHours} hrs/week).\n\nWant me to break down **${nextMilestone?.title ?? "your first milestone"}**, review a project idea, or map out this week's study blocks?`;
+  }
+  if (/^(thanks?|thank\s+you|ty)[!.\s]*$/.test(q)) {
+    return `Anytime, ${persona.name}! Ask whenever you want to review a milestone, resume bullet, or upcoming deadline.`;
+  }
   if (q.includes("rust") || q.includes("go")) {
     return `For ${persona.stage} at ${persona.sliders.weeklyHours} hrs/week: learn Go first if your goal is shipping backend APIs and landing internships faster—its learning curve lets you build real projects in 2 weeks. Save Rust for later systems/infra roles.`;
   }
@@ -559,8 +573,5 @@ export function getFallbackCopilotReply(
   if (q.includes("mpc") || q.includes("mec") || q.includes("stream")) {
     return `If you want all software, AI, and engineering degrees open after Class 12, choose Science MPC + Computer Science. If you prefer finance, startups, and data analytics over physics/chemistry, Commerce with Core/Applied Math (MEC) paired with Python is a great alternative—keep Mathematics either way.`;
   }
-  const nextMilestone = persona.milestones.find(
-    (m) => m.status !== "Completed"
-  );
   return `Based on your current profile (${persona.stage}, ${persona.sliders.weeklyHours} hrs/week, ${persona.selectedBranch}), your highest-leverage move right now is ${nextMilestone?.title ?? "shipping your flagship portfolio demo"} (${nextMilestone?.targetDeadline ?? "this week"}). Also watch ${persona.opportunities[0]?.title ?? "upcoming hackathons"} (${persona.opportunities[0]?.daysLeft ?? 3} days left).`;
 }

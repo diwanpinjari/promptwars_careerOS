@@ -24,6 +24,14 @@ export function NexusDrawer({ persona, onUpdatePersona }: NexusDrawerProps) {
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawerMessagesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open && drawerMessagesRef.current) {
+      drawerMessagesRef.current.scrollTop =
+        drawerMessagesRef.current.scrollHeight;
+    }
+  }, [open, persona.copilotMessages.length, isSending]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,6 +178,7 @@ export function NexusDrawer({ persona, onUpdatePersona }: NexusDrawerProps) {
           </div>
 
           <div
+            ref={drawerMessagesRef}
             aria-busy={isSending}
             aria-live="polite"
             className="p-4 space-y-3 max-h-72 overflow-y-auto"

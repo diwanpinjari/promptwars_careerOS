@@ -31,18 +31,44 @@ export function getAiClient(): GoogleGenAI | null {
   });
 }
 
+const PRIMARY_ATTEMPT_TIMEOUT_MS = 12_000;
+
+async function generateWithTimeout(
+  ai: GoogleGenAI,
+  params: GenerateContentParameters,
+  timeoutMs: number
+): Promise<GenerateContentResponse> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      ai.models.generateContent(params),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`PRIMARY_TIMEOUT_${timeoutMs}ms`));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function generateWithRetry(
   ai: GoogleGenAI,
   params: GenerateContentParameters,
-  maxRetries = 1
+  maxRetries = 1,
+  primaryTimeoutMs = PRIMARY_ATTEMPT_TIMEOUT_MS
 ): Promise<GenerateContentResponse> {
   let lastError: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      return await ai.models.generateContent(params);
+      return await generateWithTimeout(ai, params, primaryTimeoutMs);
     } catch (err) {
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
+      if (msg.startsWith("PRIMARY_TIMEOUT_")) {
+        break;
+      }
       const isTransient =
         msg.includes("503") ||
         msg.includes("429") ||
@@ -61,17 +87,21 @@ export async function generateWithRetry(
     }
   }
 
-  // Secondary live Gemini model fallback on persistent 503/429 spikes
+  // Secondary live Gemini model fallback on persistent 503/429 spikes or slow primary calls
   const restConfig = params.config ? { ...params.config } : undefined;
   if (restConfig && "thinkingConfig" in restConfig) {
     delete (restConfig as Record<string, unknown>).thinkingConfig;
   }
   try {
-    return await ai.models.generateContent({
-      ...params,
-      model: FALLBACK_MODEL,
-      config: restConfig,
-    });
+    return await generateWithTimeout(
+      ai,
+      {
+        ...params,
+        model: FALLBACK_MODEL,
+        config: restConfig,
+      },
+      primaryTimeoutMs
+    );
   } catch (fallbackErr) {
     throw fallbackErr ?? lastError;
   }
