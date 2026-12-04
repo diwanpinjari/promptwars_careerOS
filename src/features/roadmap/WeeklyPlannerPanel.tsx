@@ -1,10 +1,10 @@
 import { Calendar, CheckCircle2, Circle, Flame, RefreshCw } from "lucide-react";
-import { PersonaProfile, StudyBlock, WeekdayKey } from "../types/career";
+import { PersonaProfile, StudyBlock, WeekdayKey } from "../../types/career";
 import {
   buildIcsCalendar,
   buildWeeklySchedule,
   logStudyStreakToday,
-} from "../state/careerDatasets";
+} from "../../state/careerDatasets";
 
 interface WeeklyPlannerPanelProps {
   persona: PersonaProfile;
@@ -92,7 +92,9 @@ export function WeeklyPlannerPanel({
       ...prev,
       studyStreak: result.streak,
     }));
-    onNotify(`Logged today's session — ${result.streak.count}-day study streak!`);
+    onNotify(
+      `Logged today's session — ${result.streak.count}-day study streak!`
+    );
   }
 
   function handleExportIcs() {
@@ -101,7 +103,9 @@ export function WeeklyPlannerPanel({
       persona.opportunities,
       persona.name
     );
-    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    const blob = new Blob([icsContent], {
+      type: "text/calendar;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -121,7 +125,7 @@ export function WeeklyPlannerPanel({
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs text-amber-400 font-medium">
-            <Flame className="w-4 h-4" />
+            <Flame className="w-4 h-4" aria-hidden="true" />
             <span>Learning Consistency &amp; Daily Streak</span>
           </div>
           <div className="flex items-baseline gap-3">
@@ -133,7 +137,8 @@ export function WeeklyPlannerPanel({
             </span>
           </div>
           <p className="text-xs text-zinc-400">
-            Log daily study check-ins to track consistency alongside your {persona.sliders.weeklyHours} hrs/week pace.
+            Log daily study check-ins to track consistency alongside your{" "}
+            {persona.sliders.weeklyHours} hrs/week pace.
           </p>
         </div>
 
@@ -150,7 +155,7 @@ export function WeeklyPlannerPanel({
                   className={`w-9 h-9 rounded-lg border flex items-center justify-center text-xs font-mono ${
                     active
                       ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300 font-semibold"
-                      : "border-zinc-800 bg-zinc-950 text-zinc-500"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400"
                   }`}
                 >
                   {day.slice(0, 2)}
@@ -162,7 +167,7 @@ export function WeeklyPlannerPanel({
           <button
             type="button"
             onClick={handleLogStreak}
-            className="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
           >
             Log Today&apos;s Study Session
           </button>
@@ -181,7 +186,8 @@ export function WeeklyPlannerPanel({
               <span className="font-mono text-indigo-300 font-semibold tabular-nums">
                 {totalScheduledHours}h
               </span>{" "}
-              / {persona.sliders.weeklyHours}h weekly budget · Edit any day&apos;s slot or export directly to Google/Apple Calendar.
+              / {persona.sliders.weeklyHours}h weekly budget · Edit any
+              day&apos;s slot or export directly to Google/Apple Calendar.
             </p>
           </div>
 
@@ -189,18 +195,18 @@ export function WeeklyPlannerPanel({
             <button
               type="button"
               onClick={handleAutoBalance}
-              className="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Auto-Balance to {persona.sliders.weeklyHours}h</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportIcs}
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Export .ics Calendar</span>
             </button>
           </div>
@@ -225,16 +231,16 @@ export function WeeklyPlannerPanel({
                     )
                   }
                   aria-label={`Mark ${block.day} study block ${block.completed ? "incomplete" : "complete"}`}
-                  className={`cursor-pointer ${
+                  className={`min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded cursor-pointer ${
                     block.completed
                       ? "text-emerald-400"
-                      : "text-zinc-500 hover:text-zinc-300"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   {block.completed ? (
-                    <CheckCircle2 className="w-5 h-5" />
+                    <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   ) : (
-                    <Circle className="w-5 h-5" />
+                    <Circle className="w-5 h-5" aria-hidden="true" />
                   )}
                 </button>
                 <span className="font-mono text-xs font-semibold text-indigo-300 w-9">
@@ -253,7 +259,7 @@ export function WeeklyPlannerPanel({
                     )
                   }
                   aria-label={`${block.day} time window`}
-                  className="w-28 rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs font-mono text-zinc-300 focus:outline-none focus:border-indigo-500"
+                  className="w-28 rounded border border-zinc-800 bg-zinc-950 px-2 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -270,7 +276,7 @@ export function WeeklyPlannerPanel({
                 aria-label={`${block.day} study focus`}
                 className={`flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500 ${
                   block.completed
-                    ? "line-through text-zinc-500"
+                    ? "line-through text-zinc-400"
                     : "text-zinc-100"
                 }`}
               />
@@ -280,7 +286,7 @@ export function WeeklyPlannerPanel({
                   htmlFor={`hours-${block.day}`}
                   className="text-xs text-zinc-400 md:sr-only"
                 >
-                  Hours
+                  Hours for {block.day}
                 </label>
                 <select
                   id={`hours-${block.day}`}
@@ -294,7 +300,7 @@ export function WeeklyPlannerPanel({
                       )
                     )
                   }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs font-mono tabular-nums text-zinc-200 focus:outline-none focus:border-indigo-500"
+                  className="min-h-[36px] rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs font-mono tabular-nums text-zinc-200 focus:outline-none focus:border-indigo-500"
                 >
                   {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5].map((h) => (
                     <option key={h} value={h}>

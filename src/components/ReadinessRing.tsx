@@ -26,6 +26,10 @@ export function ReadinessRing({
   return (
     <div className="inline-flex items-center gap-3 shrink-0">
       <div
+        role="progressbar"
+        aria-valuenow={clamped}
+        aria-valuemin={0}
+        aria-valuemax={100}
         className="relative inline-flex items-center justify-center shrink-0"
         style={{ width: size, height: size }}
         aria-label={`Career Readiness Score ${clamped} percent`}

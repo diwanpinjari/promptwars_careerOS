@@ -11,19 +11,22 @@ import {
   Target,
 } from "lucide-react";
 import {
+  AiSource,
   BulletCoachResult,
   EligibilityAnalysis,
   InterviewTurn,
   KanbanColumn,
   PersonaProfile,
-} from "../types/career";
+} from "../../types/career";
 import {
   analyzeJobEligibility,
   coachSingleBullet,
   runMockInterviewTurn,
   scanResumeWithAI,
-} from "../services/aiService";
-import { moveKanbanApplication } from "../state/careerLogic";
+} from "../../services/aiService";
+import { moveKanbanApplication } from "../../state/careerLogic";
+import { AiStatusBanner } from "../../components/ui/AiStatusBanner";
+import { Tabs } from "../../components/ui/Tabs";
 
 interface IdentityResumeViewProps {
   persona: PersonaProfile;
@@ -50,6 +53,7 @@ export function IdentityResumeView({
   // Resume Scanner State
   const [resumeDraft, setResumeDraft] = useState(persona.resumeText);
   const [isScanning, setIsScanning] = useState(false);
+  const [scanErrorReason, setScanErrorReason] = useState<string | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   // Single-Bullet XYZ Coach State
@@ -60,6 +64,9 @@ export function IdentityResumeView({
     null
   );
   const [isCoachingBullet, setIsCoachingBullet] = useState(false);
+  const [bulletErrorReason, setBulletErrorReason] = useState<string | null>(
+    null
+  );
   const [copiedSingle, setCopiedSingle] = useState(false);
 
   // Mock Interviewer State
@@ -76,6 +83,15 @@ export function IdentityResumeView({
   const [interviewAnswer, setInterviewAnswer] = useState("");
   const [isInterviewLoading, setIsInterviewLoading] = useState(false);
   const [interviewSummary, setInterviewSummary] = useState("");
+  const [interviewSource, setInterviewSource] = useState<AiSource | null>(null);
+  const [interviewErrorReason, setInterviewErrorReason] = useState<
+    string | null
+  >(null);
+  const [lastInterviewRetry, setLastInterviewRetry] = useState<{
+    priorTurns: InterviewTurn[];
+    answer: string;
+    turnNum: number;
+  } | null>(null);
 
   // Tracker & Eligibility State
   const [newCompany, setNewCompany] = useState("");
@@ -86,6 +102,9 @@ export function IdentityResumeView({
   const [eligibilityResult, setEligibilityResult] =
     useState<EligibilityAnalysis | null>(null);
   const [isAnalyzingJd, setIsAnalyzingJd] = useState(false);
+  const [eligibilityErrorReason, setEligibilityErrorReason] = useState<
+    string | null
+  >(null);
 
   async function handleScanResume() {
     if (resumeDraft.trim().length < 25) {
@@ -93,9 +112,15 @@ export function IdentityResumeView({
       return;
     }
     setIsScanning(true);
+    setScanErrorReason(null);
     const res = await scanResumeWithAI(
       resumeDraft,
       activeCareer?.title ?? "Software Engineer"
+    );
+    setScanErrorReason(
+      res.source === "fallback"
+        ? res.errorReason || "AI service unavailable."
+        : null
     );
     onUpdatePersona((prev) => ({
       ...prev,
@@ -110,20 +135,30 @@ export function IdentityResumeView({
     );
   }
 
-  async function handleCoachSingleBullet(e: React.FormEvent) {
-    e.preventDefault();
+  async function runCoachBullet() {
     if (singleBullet.trim().length < 8) {
       onNotify("Enter a resume bullet point first.");
       return;
     }
     setIsCoachingBullet(true);
+    setBulletErrorReason(null);
     const res = await coachSingleBullet(
       singleBullet,
       activeCareer?.title ?? "Software Engineer"
     );
     setBulletResult(res.data);
+    setBulletErrorReason(
+      res.source === "fallback"
+        ? res.errorReason || "AI service unavailable."
+        : null
+    );
     setIsCoachingBullet(false);
     onNotify(`Bullet scored ${res.data.score}/100 and rewritten with XYZ.`);
+  }
+
+  async function handleCoachSingleBullet(e: React.FormEvent) {
+    e.preventDefault();
+    await runCoachBullet();
   }
 
   async function handleCopyRewrite(text: string, idx: number) {
@@ -148,27 +183,35 @@ export function IdentityResumeView({
     }
   }
 
-  async function handleSubmitInterviewTurn(e: React.FormEvent) {
-    e.preventDefault();
-    if (!interviewAnswer.trim() || interviewSummary) return;
-
-    const currentAnswer = interviewAnswer.trim();
-    setInterviewAnswer("");
+  async function executeInterviewTurn(
+    priorTurns: InterviewTurn[],
+    answer: string,
+    turnNum: number
+  ) {
+    setLastInterviewRetry({ priorTurns, answer, turnNum });
     setIsInterviewLoading(true);
+    setInterviewErrorReason(null);
 
     const res = await runMockInterviewTurn(
       activeCareer?.title ?? "Software Engineer",
       persona.stage,
-      interviewTurns,
-      currentAnswer,
-      interviewTurnNum
+      priorTurns,
+      answer,
+      turnNum
+    );
+
+    setInterviewSource(res.source);
+    setInterviewErrorReason(
+      res.source === "fallback"
+        ? res.errorReason || "AI service unavailable."
+        : null
     );
 
     const updatedTurns: InterviewTurn[] = [
-      ...interviewTurns,
+      ...priorTurns,
       {
         role: "candidate",
-        text: currentAnswer,
+        text: answer,
         score: res.data.score,
         rubric: res.data.rubric,
         feedback: res.data.feedback,
@@ -177,18 +220,28 @@ export function IdentityResumeView({
       },
     ];
 
-    if (res.data.nextQuestion && interviewTurnNum < 3) {
+    if (res.data.nextQuestion && turnNum < 3) {
       updatedTurns.push({
         role: "interviewer",
         text: res.data.nextQuestion,
       });
-      setInterviewTurnNum((n) => n + 1);
+      setInterviewTurnNum(turnNum + 1);
+      setInterviewSummary("");
     } else {
       setInterviewSummary(res.data.finalSummary);
     }
 
     setInterviewTurns(updatedTurns);
     setIsInterviewLoading(false);
+  }
+
+  async function handleSubmitInterviewTurn(e: React.FormEvent) {
+    e.preventDefault();
+    if (!interviewAnswer.trim() || interviewSummary) return;
+
+    const currentAnswer = interviewAnswer.trim();
+    setInterviewAnswer("");
+    await executeInterviewTurn(interviewTurns, currentAnswer, interviewTurnNum);
   }
 
   function handleResetInterview() {
@@ -201,6 +254,9 @@ export function IdentityResumeView({
     setInterviewTurnNum(1);
     setInterviewSummary("");
     setInterviewAnswer("");
+    setInterviewSource(null);
+    setInterviewErrorReason(null);
+    setLastInterviewRetry(null);
   }
 
   function handleMoveCard(id: string, target: KanbanColumn) {
@@ -243,6 +299,7 @@ export function IdentityResumeView({
       return;
     }
     setIsAnalyzingJd(true);
+    setEligibilityErrorReason(null);
     const res = await analyzeJobEligibility(
       jdText,
       persona.skills.map((s) => s.name),
@@ -250,8 +307,15 @@ export function IdentityResumeView({
       activeCareer?.title ?? "Software Engineer"
     );
     setEligibilityResult(res.data);
+    setEligibilityErrorReason(
+      res.source === "fallback"
+        ? res.errorReason || "AI service unavailable."
+        : null
+    );
     setIsAnalyzingJd(false);
-    onNotify(`Eligibility Match: ${res.data.matchScore}% (${res.data.verdict})`);
+    onNotify(
+      `Eligibility Match: ${res.data.matchScore}% (${res.data.verdict})`
+    );
   }
 
   return (
@@ -267,41 +331,16 @@ export function IdentityResumeView({
           </h1>
         </div>
 
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-1 p-1 bg-zinc-950 rounded-lg border border-zinc-800 self-start lg:self-center shrink-0 max-w-full">
-          <button
-            type="button"
-            onClick={() => setSubTab("resume")}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              subTab === "resume"
-                ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-zinc-100"
-            }`}
-          >
-            Resume &amp; XYZ Coach
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("interview")}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              subTab === "interview"
-                ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-zinc-100"
-            }`}
-          >
-            Mock Interviewer
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("tracker")}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              subTab === "tracker"
-                ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-zinc-100"
-            }`}
-          >
-            Kanban &amp; Eligibility
-          </button>
-        </div>
+        <Tabs
+          ariaLabel="Identity and resume tools"
+          activeId={subTab}
+          onChange={setSubTab}
+          items={[
+            { id: "resume", label: "Resume & XYZ Coach" },
+            { id: "interview", label: "Mock Interviewer" },
+            { id: "tracker", label: "Kanban & Eligibility" },
+          ]}
+        />
       </section>
 
       {/* Sub-Tab 1: Single-Bullet XYZ Coach + Full Resume Scanner */}
@@ -315,7 +354,8 @@ export function IdentityResumeView({
                   Single-Bullet Google XYZ Impact Coach
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Paste 1 rough sentence from your resume or project to get an instant score and Google XYZ upgrade.
+                  Paste 1 rough sentence from your resume or project to get an
+                  instant score and Google XYZ upgrade.
                 </p>
               </div>
               {bulletResult?.source && (
@@ -341,62 +381,77 @@ export function IdentityResumeView({
                 value={singleBullet}
                 onChange={(e) => setSingleBullet(e.target.value)}
                 placeholder="e.g., Worked on backend APIs for student portal"
-                className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+                className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500"
               />
               <button
                 type="submit"
                 disabled={isCoachingBullet}
-                className="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {isCoachingBullet ? "Scoring..." : "Score & Rewrite Bullet"}
                 </span>
               </button>
             </form>
 
-            {bulletResult && (
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-mono tabular-nums text-emerald-400 font-semibold">
-                    Bullet Impact Score: {bulletResult.score}/100
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopySingleBullet(bulletResult.improved)
-                    }
-                    className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    {copiedSingle ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Rewrite</span>
-                      </>
-                    )}
-                  </button>
+            <AiStatusBanner
+              loading={isCoachingBullet}
+              source={bulletResult?.source ?? null}
+              errorReason={bulletErrorReason}
+              onRetry={runCoachBullet}
+            />
+
+            <div aria-busy={isCoachingBullet}>
+              {bulletResult && (
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-mono tabular-nums text-emerald-400 font-semibold">
+                      Bullet Impact Score: {bulletResult.score}/100
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopySingleBullet(bulletResult.improved)
+                      }
+                      className="min-h-[36px] px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedSingle ? (
+                        <>
+                          <Check
+                            className="w-3.5 h-3.5 text-emerald-400"
+                            aria-hidden="true"
+                          />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Copy Rewrite</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="text-sm text-emerald-200 leading-relaxed">
+                    {bulletResult.improved}
+                  </p>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Why this works: {bulletResult.explanation}
+                  </p>
                 </div>
-                <p className="text-sm text-emerald-200 leading-relaxed">
-                  {bulletResult.improved}
-                </p>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Why this works: {bulletResult.explanation}
-                </p>
-              </div>
-            )}
+              )}
+            </div>
           </section>
 
           {/* Full Resume Draft & ATS Scanner */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 cv-auto">
             <section className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <FileSearch className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <FileSearch
+                    className="w-4 h-4 text-indigo-400 shrink-0"
+                    aria-hidden="true"
+                  />
                   <h2 className="text-lg font-semibold text-zinc-100 whitespace-nowrap">
                     Full Resume / LinkedIn Draft
                   </h2>
@@ -421,9 +476,9 @@ export function IdentityResumeView({
                 type="button"
                 disabled={isScanning}
                 onClick={handleScanResume}
-                className="w-full px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
                 <span>
                   {isScanning
                     ? "Scanning ATS & XYZ Impact..."
@@ -432,15 +487,29 @@ export function IdentityResumeView({
               </button>
             </section>
 
-            <section className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6">
+            <section
+              aria-busy={isScanning}
+              className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6"
+            >
+              <AiStatusBanner
+                loading={isScanning}
+                source={persona.resumeScan?.source ?? null}
+                errorReason={scanErrorReason}
+                onRetry={handleScanResume}
+              />
               {!persona.resumeScan ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
-                  <FileSearch className="w-8 h-8 text-zinc-600" />
+                  <FileSearch
+                    className="w-8 h-8 text-zinc-400"
+                    aria-hidden="true"
+                  />
                   <h3 className="text-base font-medium text-zinc-200">
                     Ready to Audit Your Full Resume
                   </h3>
                   <p className="text-sm text-zinc-400 max-w-md">
-                    Click &quot;Scan Full Resume &amp; Rewrite&quot; to get your score, missing role keywords, and quantified Google XYZ rewrites.
+                    Click &quot;Scan Full Resume &amp; Rewrite&quot; to get your
+                    score, missing role keywords, and quantified Google XYZ
+                    rewrites.
                   </p>
                 </div>
               ) : (
@@ -482,7 +551,8 @@ export function IdentityResumeView({
 
                   <div className="space-y-3 pt-2">
                     <div className="text-xs font-medium text-zinc-400">
-                      Google XYZ Resume Bullet Rewrites (Action + Metric + Method)
+                      Google XYZ Resume Bullet Rewrites (Action + Metric +
+                      Method)
                     </div>
                     <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg bg-zinc-950/60">
                       {persona.resumeScan.xyzRewrites.map((item, idx) => (
@@ -499,16 +569,22 @@ export function IdentityResumeView({
                               onClick={() =>
                                 handleCopyRewrite(item.improved, idx)
                               }
-                              className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 shrink-0 inline-flex items-center gap-1 cursor-pointer"
+                              className="min-h-[34px] px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-600 text-xs text-zinc-300 shrink-0 inline-flex items-center gap-1 cursor-pointer"
                             >
                               {copiedIdx === idx ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                  <Check
+                                    className="w-3.5 h-3.5 text-emerald-400"
+                                    aria-hidden="true"
+                                  />
                                   <span>Copied</span>
                                 </>
                               ) : (
                                 <>
-                                  <Copy className="w-3.5 h-3.5" />
+                                  <Copy
+                                    className="w-3.5 h-3.5"
+                                    aria-hidden="true"
+                                  />
                                   <span>Copy</span>
                                 </>
                               )}
@@ -530,7 +606,10 @@ export function IdentityResumeView({
         <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
             <div className="flex items-center gap-2.5">
-              <MessageSquare className="w-5 h-5 text-indigo-400" />
+              <MessageSquare
+                className="w-5 h-5 text-indigo-400"
+                aria-hidden="true"
+              />
               <div>
                 <h2 className="text-lg font-semibold text-zinc-100">
                   3-Turn Technical &amp; Behavioral Mock Interview
@@ -543,13 +622,29 @@ export function IdentityResumeView({
             <button
               type="button"
               onClick={handleResetInterview}
-              className="px-3.5 py-1.5 rounded-lg border border-zinc-700 hover:border-zinc-500 text-xs text-zinc-200 self-start sm:self-center cursor-pointer"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-zinc-700 hover:border-zinc-500 text-xs text-zinc-200 self-start sm:self-center cursor-pointer"
             >
               Restart Session
             </button>
           </div>
 
-          <div className="space-y-4">
+          <AiStatusBanner
+            loading={isInterviewLoading}
+            source={interviewSource}
+            errorReason={interviewErrorReason}
+            onRetry={
+              lastInterviewRetry
+                ? () =>
+                    executeInterviewTurn(
+                      lastInterviewRetry.priorTurns,
+                      lastInterviewRetry.answer,
+                      lastInterviewRetry.turnNum
+                    )
+                : undefined
+            }
+          />
+
+          <div aria-busy={isInterviewLoading} className="space-y-4">
             {interviewTurns.map((turn, idx) => (
               <div
                 key={idx}
@@ -651,13 +746,13 @@ export function IdentityResumeView({
                 value={interviewAnswer}
                 onChange={(e) => setInterviewAnswer(e.target.value)}
                 placeholder="Type your answer (include what you built, one number/result, and why you chose that approach)..."
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500"
               />
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={isInterviewLoading || !interviewAnswer.trim()}
-                  className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium transition-colors cursor-pointer"
                 >
                   {isInterviewLoading
                     ? "Scoring Clarity, Depth & Practicality..."
@@ -682,7 +777,7 @@ export function IdentityResumeView({
               onChange={(e) => setNewCompany(e.target.value)}
               placeholder="Company or Hackathon name..."
               aria-label="Company name"
-              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500"
             />
             <input
               type="text"
@@ -690,19 +785,19 @@ export function IdentityResumeView({
               onChange={(e) => setNewRole(e.target.value)}
               placeholder="Role (e.g., Backend Intern)"
               aria-label="Role title"
-              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Add to Saved</span>
             </button>
           </form>
 
           {/* 4-Column Kanban Board */}
-          <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 cv-auto">
             {KANBAN_COLUMNS.map((col, colIndex) => {
               const cards = persona.applications.filter(
                 (a) => a.column === col
@@ -722,7 +817,7 @@ export function IdentityResumeView({
                   </div>
 
                   {cards.length === 0 ? (
-                    <p className="text-xs text-zinc-500 py-6 text-center">
+                    <p className="text-xs text-zinc-400 py-6 text-center">
                       No roles in {col}.
                     </p>
                   ) : (
@@ -743,11 +838,11 @@ export function IdentityResumeView({
                           <div className="text-xs text-zinc-300">
                             {card.role}
                           </div>
-                          <div className="text-xs text-zinc-500">
+                          <div className="text-xs text-zinc-400">
                             {card.location} · {card.compensation}
                           </div>
                           <div className="flex items-center justify-between pt-1">
-                            <span className="text-xs text-zinc-500">
+                            <span className="text-xs text-zinc-400">
                               {card.appliedDate}
                             </span>
                             <div className="flex items-center gap-1">
@@ -761,9 +856,12 @@ export function IdentityResumeView({
                                     )
                                   }
                                   aria-label={`Move ${card.company} back to ${KANBAN_COLUMNS[colIndex - 1]}`}
-                                  className="p-1 rounded border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 cursor-pointer"
+                                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 cursor-pointer"
                                 >
-                                  <ArrowLeft className="w-3.5 h-3.5" />
+                                  <ArrowLeft
+                                    className="w-3.5 h-3.5"
+                                    aria-hidden="true"
+                                  />
                                 </button>
                               )}
                               {colIndex < KANBAN_COLUMNS.length - 1 && (
@@ -776,9 +874,12 @@ export function IdentityResumeView({
                                     )
                                   }
                                   aria-label={`Move ${card.company} forward to ${KANBAN_COLUMNS[colIndex + 1]}`}
-                                  className="p-1 rounded border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 cursor-pointer"
+                                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-100 cursor-pointer"
                                 >
-                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  <ArrowRight
+                                    className="w-3.5 h-3.5"
+                                    aria-hidden="true"
+                                  />
                                 </button>
                               )}
                             </div>
@@ -793,16 +894,20 @@ export function IdentityResumeView({
           </section>
 
           {/* Role Eligibility Analyzer */}
-          <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 cv-auto">
             <div className="lg:col-span-6 space-y-3">
               <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-indigo-400" />
+                <Target
+                  className="w-4 h-4 text-indigo-400"
+                  aria-hidden="true"
+                />
                 <h2 className="text-lg font-semibold text-zinc-100">
                   Role Eligibility Analyzer
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
-                Paste any internship or job description to benchmark your skills and bridge remaining gaps before applying.
+                Paste any internship or job description to benchmark your skills
+                and bridge remaining gaps before applying.
               </p>
               <label htmlFor="jd-analyzer" className="sr-only">
                 Job description text
@@ -818,9 +923,9 @@ export function IdentityResumeView({
                 type="button"
                 disabled={isAnalyzingJd}
                 onClick={handleAnalyzeEligibility}
-                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
                 <span>
                   {isAnalyzingJd
                     ? "Checking Eligibility..."
@@ -829,10 +934,17 @@ export function IdentityResumeView({
               </button>
             </div>
 
-            <div className="lg:col-span-6">
+            <div aria-busy={isAnalyzingJd} className="lg:col-span-6 space-y-3">
+              <AiStatusBanner
+                loading={isAnalyzingJd}
+                source={eligibilityResult?.source ?? null}
+                errorReason={eligibilityErrorReason}
+                onRetry={handleAnalyzeEligibility}
+              />
               {!eligibilityResult ? (
                 <div className="h-full rounded-lg border border-zinc-800/80 bg-zinc-950/50 p-6 flex items-center justify-center text-center text-sm text-zinc-400">
-                  Run the analyzer on any job description to see matched skills, gap topics, and pre-apply action tips.
+                  Run the analyzer on any job description to see matched skills,
+                  gap topics, and pre-apply action tips.
                 </div>
               ) : (
                 <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-5 space-y-4">

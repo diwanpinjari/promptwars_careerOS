@@ -23,7 +23,11 @@ import {
 import { PERSONA_SEED_DATA } from "./personas";
 
 test("buildWeeklySchedule allocates 7 days summing accurately to target weeklyHours", () => {
-  const blocks = buildWeeklySchedule(14, "Frontend & AI UX Systems", "System Design");
+  const blocks = buildWeeklySchedule(
+    14,
+    "Frontend & AI UX Systems",
+    "System Design"
+  );
   assert.equal(blocks.length, 7);
   const total = blocks.reduce((acc, b) => acc + b.hours, 0);
   assert.equal(total, 14);
@@ -37,8 +41,17 @@ test("buildWeeklySchedule allocates 7 days summing accurately to target weeklyHo
 
 test("buildIcsCalendar produces valid RFC 5545 calendar with study blocks and deadlines", () => {
   const diwan = PERSONA_SEED_DATA.diwan;
-  const blocks = buildWeeklySchedule(diwan.sliders.weeklyHours, diwan.selectedBranch, "System Design");
-  const ics = buildIcsCalendar(blocks, diwan.opportunities, diwan.name, new Date("2026-12-02T10:00:00Z"));
+  const blocks = buildWeeklySchedule(
+    diwan.sliders.weeklyHours,
+    diwan.selectedBranch,
+    "System Design"
+  );
+  const ics = buildIcsCalendar(
+    blocks,
+    diwan.opportunities,
+    diwan.name,
+    new Date("2026-12-02T10:00:00Z")
+  );
 
   assert.equal(ics.startsWith("BEGIN:VCALENDAR"), true);
   assert.equal(ics.endsWith("END:VCALENDAR"), true);
@@ -49,7 +62,10 @@ test("buildIcsCalendar produces valid RFC 5545 calendar with study blocks and de
 
 test("logStudyStreakToday increments streak once per day and blocks double counting", () => {
   const day = new Date("2026-12-02T12:00:00Z");
-  const first = logStudyStreakToday({ count: 3, lastLoggedDate: "2026-12-01", loggedDays: ["Mon", "Tue"] }, day);
+  const first = logStudyStreakToday(
+    { count: 3, lastLoggedDate: "2026-12-01", loggedDays: ["Mon", "Tue"] },
+    day
+  );
   assert.equal(first.alreadyLoggedToday, false);
   assert.equal(first.streak.count, 4);
   assert.equal(first.streak.loggedDays.includes("Wed"), true);
@@ -60,8 +76,15 @@ test("logStudyStreakToday increments streak once per day and blocks double count
 });
 
 test("filterStreams filters by category and search keyword", () => {
-  const after10 = filterStreams(STREAM_AND_BRANCH_OPTIONS, "After Class 10", "");
-  assert.equal(after10.every((o) => o.category === "After Class 10"), true);
+  const after10 = filterStreams(
+    STREAM_AND_BRANCH_OPTIONS,
+    "After Class 10",
+    ""
+  );
+  assert.equal(
+    after10.every((o) => o.category === "After Class 10"),
+    true
+  );
 
   const jeeMatches = filterStreams(STREAM_AND_BRANCH_OPTIONS, "All", "UCEED");
   assert.equal(jeeMatches.length >= 2, true);
@@ -80,9 +103,16 @@ test("adoptBenchmarkMilestone appends checkpoint once without duplicating", () =
 });
 
 test("Practice Arena filters by topic, scores session, and boosts matching skills", () => {
-  const sysQuestions = filterPracticeQuestions(PRACTICE_ARENA_BANK, "System Design", 5);
+  const sysQuestions = filterPracticeQuestions(
+    PRACTICE_ARENA_BANK,
+    "System Design",
+    5
+  );
   assert.equal(sysQuestions.length, 3);
-  assert.equal(sysQuestions.every((q) => q.topic === "System Design"), true);
+  assert.equal(
+    sysQuestions.every((q) => q.topic === "System Design"),
+    true
+  );
 
   const answers: Record<string, number> = {};
   sysQuestions.forEach((q) => {
@@ -94,14 +124,23 @@ test("Practice Arena filters by topic, scores session, and boosts matching skill
   assert.equal(result.accuracyPercent, 100);
   assert.equal(result.skillDeltas["System Design"], 12);
 
-  const updatedSkills = applySkillDeltasToMatrix(PERSONA_SEED_DATA.diwan.skills, result.skillDeltas);
-  const sysBefore = PERSONA_SEED_DATA.diwan.skills.find((s) => s.name.includes("System Design"))!;
+  const updatedSkills = applySkillDeltasToMatrix(
+    PERSONA_SEED_DATA.diwan.skills,
+    result.skillDeltas
+  );
+  const sysBefore = PERSONA_SEED_DATA.diwan.skills.find((s) =>
+    s.name.includes("System Design")
+  )!;
   const sysAfter = updatedSkills.find((s) => s.name.includes("System Design"))!;
   assert.equal(sysAfter.current > sysBefore.current, true);
 });
 
 test("Curated & grounded resource helpers match context and deduplicate live URLs", () => {
-  const curated = getCuratedResourcesForContext("System Design", "Backend Engineer", "College");
+  const curated = getCuratedResourcesForContext(
+    "System Design",
+    "Backend Engineer",
+    "College"
+  );
   assert.equal(curated.length, 4);
   assert.equal(curated[0].title.includes("System Design"), true);
 
@@ -120,7 +159,12 @@ test("Curated & grounded resource helpers match context and deduplicate live URL
   assert.equal(parsed.source, "gemini-live-search");
   assert.equal(parsed.resources.length, 1);
   assert.equal(parsed.groundingLinks.length, 1);
-  assert.equal(getCurriculumResourceUrl("PostgreSQL Schema", "Official Docs").includes("postgresql.org"), true);
+  assert.equal(
+    getCurriculumResourceUrl("PostgreSQL Schema", "Official Docs").includes(
+      "postgresql.org"
+    ),
+    true
+  );
 });
 
 test("Academic progression helpers generate stage-appropriate context and manage coursework tasks", () => {
@@ -135,11 +179,19 @@ test("Academic progression helpers generate stage-appropriate context and manage
   assert.equal(col2.syllabusHours + col2.skillsHours, 16);
 
   const initialProgress = calculateAcademicProgress(col2.academicTasks);
-  const toggled = toggleAcademicTask(col2.academicTasks, col2.academicTasks[1].id);
+  const toggled = toggleAcademicTask(
+    col2.academicTasks,
+    col2.academicTasks[1].id
+  );
   const updatedProgress = calculateAcademicProgress(toggled);
   assert.notEqual(initialProgress, updatedProgress);
 
-  const added = addAcademicTask(toggled, "Complete Operating Systems mutex lab", "Operating Systems", "In 3 days");
+  const added = addAcademicTask(
+    toggled,
+    "Complete Operating Systems mutex lab",
+    "Operating Systems",
+    "In 3 days"
+  );
   assert.equal(added.length, toggled.length + 1);
   assert.equal(added[0].title, "Complete Operating Systems mutex lab");
 });

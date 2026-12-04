@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Award, CheckCircle2, Clock, RotateCcw, Zap } from "lucide-react";
-import { PersonaProfile, PracticeTopic } from "../types/career";
+import { PersonaProfile, PracticeTopic } from "../../types/career";
 import {
   applySkillDeltasToMatrix,
   filterPracticeQuestions,
   PRACTICE_ARENA_BANK,
   scorePracticeSession,
-} from "../state/careerDatasets";
+} from "../../state/careerDatasets";
 
 interface PracticeArenaPanelProps {
   persona: PersonaProfile;
@@ -40,16 +40,16 @@ export function PracticeArenaPanel({
   const selectedOption = currentQ ? answers[currentQ.id] : undefined;
 
   useEffect(() => {
-    if (!timedMode || sessionSubmitted || !currentQ || selectedOption !== undefined) {
+    if (
+      !timedMode ||
+      sessionSubmitted ||
+      !currentQ ||
+      selectedOption !== undefined
+    ) {
       return;
     }
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => clearInterval(timer);
   }, [timedMode, sessionSubmitted, currentQ, selectedOption]);
@@ -111,15 +111,17 @@ export function PracticeArenaPanel({
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs text-indigo-400 font-medium">
-              <Zap className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs text-indigo-300 font-medium">
+              <Zap className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Coding, System Design &amp; Role-Specific Drills</span>
             </div>
             <h2 className="text-xl font-bold text-zinc-50 mt-0.5">
               Practice Arena (Auto-Updates Your Skill Matrix)
             </h2>
             <p className="text-xs text-zinc-400 mt-1">
-              Complete multi-question scenario drills across DSA, Web APIs, System Design, AI &amp; SQL. Every completed set automatically boosts matching skills.
+              Complete multi-question scenario drills across DSA, Web APIs,
+              System Design, AI &amp; SQL. Every completed set automatically
+              boosts matching skills.
             </p>
           </div>
 
@@ -128,22 +130,24 @@ export function PracticeArenaPanel({
               <span className="text-xs font-mono tabular-nums text-emerald-400">
                 {completedStats.sessionsCompleted}{" "}
                 {completedStats.sessionsCompleted === 1 ? "Drill" : "Drills"} ·{" "}
-                {completedStats.totalCorrect}/{completedStats.totalAnswered} Correct
+                {completedStats.totalCorrect}/{completedStats.totalAnswered}{" "}
+                Correct
               </span>
             )}
             <button
               type="button"
+              aria-pressed={timedMode}
               onClick={() => {
                 setTimedMode((t) => !t);
                 setSecondsLeft(45);
               }}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
                 timedMode
                   ? "border-amber-500/60 bg-amber-500/15 text-amber-300"
                   : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-600"
               }`}
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{timedMode ? "45s Timer: On" : "Timer: Off"}</span>
             </button>
           </div>
@@ -154,8 +158,9 @@ export function PracticeArenaPanel({
             <button
               key={t}
               type="button"
+              aria-pressed={topic === t}
               onClick={() => handleSelectTopic(t)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 topic === t
                   ? "bg-indigo-600 text-white"
                   : "text-zinc-400 hover:text-zinc-100"
@@ -172,7 +177,10 @@ export function PracticeArenaPanel({
         <section className="rounded-xl border border-emerald-500/40 bg-zinc-900/60 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
-              <Award className="w-6 h-6 text-emerald-400 shrink-0" />
+              <Award
+                className="w-6 h-6 text-emerald-400 shrink-0"
+                aria-hidden="true"
+              />
               <div>
                 <div className="text-xs font-mono text-emerald-400">
                   Drill Session Complete · {topic}
@@ -187,9 +195,9 @@ export function PracticeArenaPanel({
             <button
               type="button"
               onClick={handleRestart}
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-center cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-center cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Practice Again</span>
             </button>
           </div>
@@ -236,8 +244,8 @@ export function PracticeArenaPanel({
       ) : currentQ ? (
         <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4 text-xs">
-            <div className="flex items-center gap-2 text-zinc-400">
-              <span className="font-mono text-indigo-400 font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-zinc-400">
+              <span className="font-mono text-indigo-300 font-semibold">
                 Question {currentIndex + 1} of {questions.length}
               </span>
               <span aria-hidden="true">·</span>
@@ -280,7 +288,7 @@ export function PracticeArenaPanel({
                 } else if (isSelected) {
                   style = "border-rose-500/70 bg-rose-500/15 text-rose-200";
                 } else {
-                  style = "border-zinc-800/60 bg-zinc-950/30 text-zinc-500";
+                  style = "border-zinc-800/60 bg-zinc-950/30 text-zinc-400";
                 }
               }
 
@@ -310,9 +318,9 @@ export function PracticeArenaPanel({
               <button
                 type="button"
                 onClick={handleNextOrFinish}
-                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <CheckCircle2 className="w-3.5 h-3.5" />
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {currentIndex < questions.length - 1
                     ? "Next Question"

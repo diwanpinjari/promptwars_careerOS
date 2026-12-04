@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -16,6 +16,7 @@ import {
 } from "../types/career";
 import { fetchRealtimeResources } from "../services/aiService";
 import { getCuratedResourcesForContext } from "../state/careerDatasets";
+import { AiStatusBanner } from "./ui/AiStatusBanner";
 
 interface RealtimeResourcesPanelProps {
   persona: PersonaProfile;
@@ -67,10 +68,15 @@ export function RealtimeResourcesPanel({
           )
         ).slice(0, 4);
 
+  const contextKey = `${initialQuery ?? ""}|${persona.id}|${careerTitle}|${persona.stage}|${topGapSkill ?? ""}|${persona.selectedBranch}`;
+  const [prevContextKey, setPrevContextKey] = useState(contextKey);
+
   const [query, setQuery] = useState(defaultQuery);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const [payload, setPayload] = useState<RealtimeResourcesPayload>(() => ({
+  const [payload, setPayload] = useState<
+    RealtimeResourcesPayload & { errorReason?: string }
+  >(() => ({
     query: defaultQuery,
     resources: getCuratedResourcesForContext(
       defaultQuery,
@@ -82,14 +88,13 @@ export function RealtimeResourcesPanel({
     source: "fallback",
   }));
 
-  useEffect(() => {
-    const nextDefault =
-      initialQuery || topGapSkill || persona.selectedBranch || careerTitle;
-    setQuery(nextDefault);
+  if (contextKey !== prevContextKey) {
+    setPrevContextKey(contextKey);
+    setQuery(defaultQuery);
     setPayload({
-      query: nextDefault,
+      query: defaultQuery,
       resources: getCuratedResourcesForContext(
-        nextDefault,
+        defaultQuery,
         careerTitle,
         persona.stage
       ),
@@ -97,7 +102,7 @@ export function RealtimeResourcesPanel({
       fetchedAt: "",
       source: "fallback",
     });
-  }, [initialQuery, persona.id, careerTitle, persona.stage, topGapSkill, persona.selectedBranch]);
+  }
 
   async function runLiveSearch(searchTopic: string) {
     const clean = searchTopic.trim();
@@ -173,7 +178,8 @@ export function RealtimeResourcesPanel({
           </div>
           <h2 className="text-lg font-semibold text-zinc-100">{heading}</h2>
           <p className="text-xs text-zinc-400">
-            Matched to {persona.stage} · {careerTitle}. Search any topic or click a gap below for real-time courses and certifications.
+            Matched to {persona.stage} · {careerTitle}. Search any topic or
+            click a gap below for real-time courses and certifications.
           </p>
         </div>
 
@@ -197,7 +203,10 @@ export function RealtimeResourcesPanel({
           className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
         >
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search
+              className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
             <label htmlFor="live-resource-search" className="sr-only">
               Search real-time courses, certifications, or prep resources
             </label>
@@ -207,15 +216,15 @@ export function RealtimeResourcesPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search topic (e.g., AWS Cloud Practitioner, System Design, JEE Physics, React)..."
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-10 pr-3.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-10 pr-3.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500"
             />
           </div>
           <button
             type="submit"
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[40px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
               {isLoading ? "Searching Live Web..." : "Find Live Resources"}
             </span>
@@ -223,14 +232,14 @@ export function RealtimeResourcesPanel({
         </form>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-zinc-500">Quick topics:</span>
+          <span className="text-xs text-zinc-400">Quick topics:</span>
           {derivedTopics.map((topic) => (
             <button
               key={topic}
               type="button"
               disabled={isLoading}
               onClick={() => runLiveSearch(topic)}
-              className={`px-2.5 py-1 rounded-md border text-xs transition-colors cursor-pointer ${
+              className={`min-h-[34px] px-2.5 py-1 rounded-md border text-xs transition-colors cursor-pointer ${
                 query.toLowerCase() === topic.toLowerCase()
                   ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
                   : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-600"
@@ -242,8 +251,18 @@ export function RealtimeResourcesPanel({
         </div>
       </div>
 
+      <AiStatusBanner
+        loading={isLoading}
+        source={hasSearched ? payload.source : null}
+        errorReason={payload.errorReason ?? null}
+        onRetry={() => runLiveSearch(query)}
+      />
+
       {/* Resource Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div
+        aria-busy={isLoading}
+        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+      >
         {payload.resources.map((res) => {
           const added = persona.weeklyTasks.some(
             (t) =>
@@ -280,10 +299,14 @@ export function RealtimeResourcesPanel({
                   href={res.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`Open ${res.title} on ${res.provider} (opens in new tab)`}
                   className="text-xs font-medium text-indigo-300 hover:text-indigo-200 inline-flex items-center gap-1"
                 >
-                  <span>Open Resource</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open {res.title}</span>
+                  <ExternalLink
+                    className="w-3.5 h-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                 </a>
 
                 <button

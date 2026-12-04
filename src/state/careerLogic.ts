@@ -17,11 +17,18 @@ import {
   WeeklyActionTask,
 } from "../types/career";
 import { getAcademicContextForStage } from "./careerDatasets";
+import {
+  DEFAULT_CUSTOM_BENCHMARKS,
+  OPPORTUNITY_MATCH_CONFIG,
+  READINESS_WEIGHTS,
+  SIMULATOR_WEIGHTS,
+} from "../config/careerConfig";
 
 export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   {
     id: "affinity",
-    prompt: "Which class or problem area naturally keeps you absorbed the longest?",
+    prompt:
+      "Which class or problem area naturally keeps you absorbed the longest?",
     options: [
       "Logic puzzles, algorithms, and building software tools",
       "Mathematics, physics, and understanding how complex systems work",
@@ -31,7 +38,8 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   },
   {
     id: "creation_style",
-    prompt: "If you had one free weekend to make something from scratch, what would you build?",
+    prompt:
+      "If you had one free weekend to make something from scratch, what would you build?",
     options: [
       "An interactive web app or mobile product people can use right away",
       "An AI model or automation pipeline that analyzes real data",
@@ -51,7 +59,8 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   },
   {
     id: "risk_appetite",
-    prompt: "What kind of early-career path excites you most over the next 3 years?",
+    prompt:
+      "What kind of early-career path excites you most over the next 3 years?",
     options: [
       "High-growth startups and hackathons with fast ownership",
       "Top product engineering teams with structured mentorship",
@@ -121,7 +130,11 @@ export function enrichCareerRecommendation(
     },
   ];
 
-  if (titleLower.includes("ai") || titleLower.includes("ml") || titleLower.includes("data")) {
+  if (
+    titleLower.includes("ai") ||
+    titleLower.includes("ml") ||
+    titleLower.includes("data")
+  ) {
     if (titleLower.includes("full-stack") || titleLower.includes("product")) {
       defaultSalary = "₹9–22 LPA (Entry–Mid) · $105K–$165K Global";
       defaultStream = isSchool
@@ -140,7 +153,13 @@ export function enrichCareerRecommendation(
       ];
       defaultDay =
         "Architect full-stack web apps, design prompt/schema workflows, evaluate AI accuracy, and deploy fast iterations.";
-      defaultSkills = ["TypeScript", "React", "Node.js / Express", "Gemini API", "PostgreSQL"];
+      defaultSkills = [
+        "TypeScript",
+        "React",
+        "Node.js / Express",
+        "Gemini API",
+        "PostgreSQL",
+      ];
       defaultResources = [
         {
           title: "Generative AI Short Courses",
@@ -173,7 +192,13 @@ export function enrichCareerRecommendation(
       ];
       defaultDay =
         "Interview users, prototype flows in Figma and React, refine visual hierarchy, and test usability.";
-      defaultSkills = ["Figma", "UI Systems", "React / CSS", "User Research", "Prototyping"];
+      defaultSkills = [
+        "Figma",
+        "UI Systems",
+        "React / CSS",
+        "User Research",
+        "Prototyping",
+      ];
       defaultResources = [
         {
           title: "Google UX Design Certificate",
@@ -206,7 +231,13 @@ export function enrichCareerRecommendation(
       ];
       defaultDay =
         "Prepare clean datasets, build retrieval or prediction pipelines, benchmark accuracy, and serve models via APIs.";
-      defaultSkills = ["Python", "SQL", "Pandas / NumPy", "RAG & Eval", "FastAPI"];
+      defaultSkills = [
+        "Python",
+        "SQL",
+        "Pandas / NumPy",
+        "RAG & Eval",
+        "FastAPI",
+      ];
       defaultResources = [
         {
           title: "Machine Learning Specialization",
@@ -222,7 +253,11 @@ export function enrichCareerRecommendation(
         },
       ];
     }
-  } else if (titleLower.includes("cloud") || titleLower.includes("platform") || titleLower.includes("security")) {
+  } else if (
+    titleLower.includes("cloud") ||
+    titleLower.includes("platform") ||
+    titleLower.includes("security")
+  ) {
     defaultSalary = "₹8–20 LPA (Entry–Mid) · $100K–$160K Global";
     defaultStream = isSchool
       ? "Class 11–12: Science (MPC) + Computer Science → B.Tech CSE / ECE"
@@ -241,7 +276,11 @@ export function enrichCareerRecommendation(
     defaultDay =
       "Automate CI/CD deployments, monitor API latency and uptime, harden backend security, and scale services.";
     defaultSkills = ["Linux", "Docker", "PostgreSQL", "CI/CD", "Networking"];
-  } else if (titleLower.includes("design") || titleLower.includes("ux") || titleLower.includes("product")) {
+  } else if (
+    titleLower.includes("design") ||
+    titleLower.includes("ux") ||
+    titleLower.includes("product")
+  ) {
     defaultSalary = "₹7–18 LPA (Entry–Mid) · $85K–$145K Global";
     defaultStream = isSchool
       ? "Class 11–12: Commerce/Science + Math/Design (UCEED, IPMAT, or B.Des)"
@@ -259,8 +298,18 @@ export function enrichCareerRecommendation(
     ];
     defaultDay =
       "Define user problems, sketch wireframes, prioritize product specs with engineers, and analyze retention metrics.";
-    defaultSkills = ["Figma", "Product Specs", "SQL / Analytics", "Frontend Basics", "User Interviews"];
-  } else if (titleLower.includes("quant") || titleLower.includes("fintech") || titleLower.includes("analytics")) {
+    defaultSkills = [
+      "Figma",
+      "Product Specs",
+      "SQL / Analytics",
+      "Frontend Basics",
+      "User Interviews",
+    ];
+  } else if (
+    titleLower.includes("quant") ||
+    titleLower.includes("fintech") ||
+    titleLower.includes("analytics")
+  ) {
     defaultSalary = "₹9–22 LPA (Entry–Mid) · $95K–$165K Global";
     defaultStream = isSchool
       ? "Class 11–12: Science MPC or Commerce with Core Mathematics (MEC) + Python"
@@ -278,7 +327,13 @@ export function enrichCareerRecommendation(
     ];
     defaultDay =
       "Query large transaction datasets, build forecasting models, and present clear business decisions to leadership.";
-    defaultSkills = ["Python", "SQL", "Statistics", "Excel / BI", "Data Visualization"];
+    defaultSkills = [
+      "Python",
+      "SQL",
+      "Statistics",
+      "Excel / BI",
+      "Data Visualization",
+    ];
   }
 
   return {
@@ -303,17 +358,26 @@ export function enrichCareerRecommendation(
   };
 }
 
-export function cycleMilestoneStatus(current: MilestoneStatus): MilestoneStatus {
+export function cycleMilestoneStatus(
+  current: MilestoneStatus
+): MilestoneStatus {
   if (current === "Not Started") return "In Progress";
   if (current === "In Progress") return "Completed";
   return "Not Started";
 }
 
+/**
+ * Computes a student's overall Career Readiness Score (0–100) from live state.
+ * Returns `0` when no roadmap, skill, project, checklist, or assessment activity exists yet.
+ * Weights are centralized in `READINESS_WEIGHTS` (`src/config/careerConfig.ts`).
+ */
 export function calculateReadinessScore(persona: PersonaProfile): number {
   const totalMilestones = persona.milestones.length || 1;
   const milestonePoints = persona.milestones.reduce((acc, m) => {
     if (m.status === "Completed") return acc + 1;
-    if (m.status === "In Progress") return acc + 0.45;
+    if (m.status === "In Progress") {
+      return acc + READINESS_WEIGHTS.milestoneInProgressFactor;
+    }
     return acc;
   }, 0);
   const milestoneRatio = milestonePoints / totalMilestones;
@@ -344,27 +408,33 @@ export function calculateReadinessScore(persona: PersonaProfile): number {
       (c.readmeReady ? 1 : 0)
     );
   }, 0);
-  const checklistBonus = Math.min(5, checklistChecks * 1.25);
+  const checklistBonus = Math.min(
+    READINESS_WEIGHTS.shipChecklistMax,
+    checklistChecks * READINESS_WEIGHTS.shipChecklistPerCheck
+  );
 
   const weeklyTasksDone = persona.weeklyTasks.filter((t) => t.done).length;
-  const taskBonus = Math.min(4, weeklyTasksDone * 1.5);
+  const taskBonus = Math.min(
+    READINESS_WEIGHTS.weeklyTasksMax,
+    weeklyTasksDone * READINESS_WEIGHTS.weeklyTaskPerItem
+  );
 
   const dailyBonus =
     persona.dailyChallenge.answeredIndex === persona.dailyChallenge.correctIndex
-      ? 5
+      ? READINESS_WEIGHTS.dailyChallengeCorrect
       : persona.dailyChallenge.answeredIndex !== null
-        ? 2
+        ? READINESS_WEIGHTS.dailyChallengeAttempted
         : 0;
 
   const atsBonus = persona.resumeScan
-    ? (persona.resumeScan.atsScore / 100) * 14
+    ? (persona.resumeScan.atsScore / 100) * READINESS_WEIGHTS.atsResumeMax
     : 0;
 
   const weighted =
-    milestoneRatio * 30 +
-    skillRatio * 29 +
-    curriculumDone * 6 +
-    projectsStarted * 6 +
+    milestoneRatio * READINESS_WEIGHTS.milestonesMax +
+    skillRatio * READINESS_WEIGHTS.skillsMax +
+    curriculumDone * READINESS_WEIGHTS.curriculumMax +
+    projectsStarted * READINESS_WEIGHTS.projectsStartedMax +
     checklistBonus +
     taskBonus +
     atsBonus +
@@ -386,6 +456,10 @@ export function calculateReadinessScore(persona: PersonaProfile): number {
   return Math.max(1, Math.min(100, Math.round(weighted)));
 }
 
+/**
+ * Dynamically re-ranks the student's 3 target career tracks and generates a tailored 4-week study plan
+ * based on slider inputs (`coding`, `building`, `communication`, `weeklyHours`).
+ */
 export function simulateCareerMatches(
   sliders: SimulatorSliders,
   stage: string,
@@ -396,11 +470,15 @@ export function simulateCareerMatches(
 } {
   const { coding, building, communication, weeklyHours } = sliders;
   const paceLabel =
-    weeklyHours >= 18
+    weeklyHours >= SIMULATOR_WEIGHTS.acceleratedHoursThreshold
       ? "Accelerated Sprint"
-      : weeklyHours >= 10
+      : weeklyHours >= SIMULATOR_WEIGHTS.steadyHoursThreshold
         ? "Steady Builder"
         : "Focused Micro-Steps";
+  const hoursBonus = Math.min(
+    SIMULATOR_WEIGHTS.weeklyHoursMaxBonus,
+    weeklyHours * SIMULATOR_WEIGHTS.weeklyHoursFactor
+  );
 
   const templates: Array<{
     id: string;
@@ -415,42 +493,47 @@ export function simulateCareerMatches(
       id: "sim-fullstack-ai",
       title: "Full-Stack AI Product Engineer",
       score: Math.round(
-        52 + building * 0.24 + coding * 0.16 + communication * 0.08 + Math.min(8, weeklyHours * 0.25)
+        52 + building * 0.24 + coding * 0.16 + communication * 0.08 + hoursBonus
       ),
       why: `Recommended for your ${stage} stage because your Building (${building}%) and Coding (${coding}%) scores align with shipping interactive web apps at ${weeklyHours} hrs/week (${paceLabel}).`,
       demand: "+42% Demand · 2026–2030",
-      milestone:
-        stage.includes("Class 10")
-          ? "Pick Science MPC + CS and build 1 interactive web app this month."
-          : "Ship a full-stack TypeScript + API project with a live demo link.",
+      milestone: stage.includes("Class 10")
+        ? "Pick Science MPC + CS and build 1 interactive web app this month."
+        : "Ship a full-stack TypeScript + API project with a live demo link.",
       branches: ["Frontend & AI UX Systems", "Backend & Distributed APIs"],
     },
     {
       id: "sim-applied-ai",
       title: "Applied AI & Data Systems Engineer",
       score: Math.round(
-        50 + coding * 0.26 + building * 0.14 + communication * 0.05 + Math.min(8, weeklyHours * 0.25)
+        50 +
+          coding * 0.26 +
+          building * 0.14 +
+          communication * 0.05 +
+          Math.min(8, weeklyHours * 0.25)
       ),
       why: `Driven by your Coding/Problem Solving (${coding}%) and ${weeklyHours} hrs/week capacity—ideal for Python APIs, LLM workflows, and data pipelines.`,
       demand: "+44% Demand · 2026–2030",
-      milestone:
-        stage.includes("Class 10")
-          ? "Master Python loops/functions and complete 1 data analysis mini-project."
-          : "Build an evaluation-backed Gemini structured-output pipeline.",
+      milestone: stage.includes("Class 10")
+        ? "Master Python loops/functions and complete 1 data analysis mini-project."
+        : "Build an evaluation-backed Gemini structured-output pipeline.",
       branches: ["RAG & Agent Workflows", "MLOps & Model Serving"],
     },
     {
       id: "sim-product-design",
       title: "Product Engineer & AI UX Designer",
       score: Math.round(
-        48 + communication * 0.26 + building * 0.18 + coding * 0.04 + Math.min(6, weeklyHours * 0.2)
+        48 +
+          communication * 0.26 +
+          building * 0.18 +
+          coding * 0.04 +
+          Math.min(6, weeklyHours * 0.2)
       ),
       why: `Your Communication & Design score (${communication}%) paired with hands-on Building (${building}%) fits user-facing AI products and rapid prototyping.`,
       demand: "+33% Demand · 2026–2030",
-      milestone:
-        stage.includes("Class 10")
-          ? "Build a 3-screen clickable prototype and learn basic HTML/CSS."
-          : "Publish 2 interactive UI case studies with real user feedback notes.",
+      milestone: stage.includes("Class 10")
+        ? "Build a 3-screen clickable prototype and learn basic HTML/CSS."
+        : "Publish 2 interactive UI case studies with real user feedback notes.",
       branches: ["Design Systems & Frontend", "AI Product Strategy"],
     },
   ];
@@ -459,7 +542,10 @@ export function simulateCareerMatches(
   const ranked = templates
     .map((t, i) => {
       const existing = baseRecommendations[i];
-      const clamped = Math.max(68, Math.min(98, t.score));
+      const clamped = Math.max(
+        SIMULATOR_WEIGHTS.minMatchPercent,
+        Math.min(SIMULATOR_WEIGHTS.maxMatchPercent, t.score)
+      );
       return enrichCareerRecommendation(
         {
           id: existing?.id ?? t.id,
@@ -491,6 +577,10 @@ export function simulateCareerMatches(
   return { recommendations: ranked, fourWeekPlan };
 }
 
+/**
+ * Matches a student's current Skill Matrix against an opportunity's required skills
+ * and blends baseline opportunity affinity with dynamic overlap percentage.
+ */
 export function computeOpportunitySkillGap(
   opp: Opportunity,
   skills: SkillMetric[]
@@ -500,7 +590,7 @@ export function computeOpportunitySkillGap(
   missingSkills: string[];
 } {
   const strongSkills = skills
-    .filter((s) => s.current >= 55)
+    .filter((s) => s.current >= OPPORTUNITY_MATCH_CONFIG.strongSkillThreshold)
     .map((s) => s.name.toLowerCase());
   const allSkillNames = skills.map((s) => s.name.toLowerCase());
 
@@ -527,11 +617,17 @@ export function computeOpportunitySkillGap(
   const ratio =
     opp.skillsSharpened.length > 0
       ? matchedSkills.length / opp.skillsSharpened.length
-      : 0.7;
-  const blended = Math.round(opp.matchScore * 0.55 + ratio * 100 * 0.45);
+      : OPPORTUNITY_MATCH_CONFIG.emptySkillDefaultRatio;
+  const blended = Math.round(
+    opp.matchScore * OPPORTUNITY_MATCH_CONFIG.baseScoreWeight +
+      ratio * 100 * OPPORTUNITY_MATCH_CONFIG.skillRatioWeight
+  );
 
   return {
-    skillMatchPercent: Math.max(45, Math.min(98, blended)),
+    skillMatchPercent: Math.max(
+      OPPORTUNITY_MATCH_CONFIG.minPercent,
+      Math.min(OPPORTUNITY_MATCH_CONFIG.maxPercent, blended)
+    ),
     matchedSkills,
     missingSkills,
   };
@@ -558,7 +654,12 @@ export function filterOpportunities(
       return false;
     }
 
-    if (urgentOnly && opp.daysLeft > 5) return false;
+    if (
+      urgentOnly &&
+      opp.daysLeft > OPPORTUNITY_MATCH_CONFIG.urgencyDaysThreshold
+    ) {
+      return false;
+    }
 
     if (!q) return true;
     return (
@@ -579,10 +680,15 @@ export function moveKanbanApplication(
   );
 }
 
+/**
+ * Formats an opportunity deadline (`daysLeft`) into an urgent or open countdown badge label.
+ */
 export function getCountdownLabel(daysLeft: number): string {
   if (daysLeft <= 0) return "Closing today";
   if (daysLeft === 1) return "Closing in 1 day";
-  if (daysLeft <= 5) return `Closing in ${daysLeft} days`;
+  if (daysLeft <= OPPORTUNITY_MATCH_CONFIG.urgencyDaysThreshold) {
+    return `Closing in ${daysLeft} days`;
+  }
   return `Registrations Open · ${daysLeft}d left`;
 }
 
@@ -615,7 +721,9 @@ export function computeNextBestMove(persona: PersonaProfile): NextBestMove {
   const completedMilestones = persona.milestones.filter(
     (m) => m.status === "Completed"
   ).length;
-  const nextMilestone = persona.milestones.find((m) => m.status !== "Completed");
+  const nextMilestone = persona.milestones.find(
+    (m) => m.status !== "Completed"
+  );
 
   if (completedMilestones < 2 && nextMilestone) {
     return {
@@ -678,7 +786,9 @@ export function generateWeeklyUpdateTasks(
   const lowestSkill = [...persona.skills].sort(
     (a, b) => a.current / a.benchmark - b.current / b.benchmark
   )[0];
-  const nextMilestone = persona.milestones.find((m) => m.status !== "Completed");
+  const nextMilestone = persona.milestones.find(
+    (m) => m.status !== "Completed"
+  );
   const urgentOpp = [...persona.opportunities].sort(
     (a, b) => a.daysLeft - b.daysLeft
   )[0];
@@ -713,15 +823,20 @@ export function scoreSingleResumeBulletLocal(
   targetRole: string
 ): BulletCoachResult {
   const clean = bullet.trim();
-  const hasNumber = /\d+%|\d+x|\d+\s*(users|students|ms|hours|reqs|projects|people)/i.test(
-    clean
-  );
-  const hasStrongVerb = /^(built|designed|engineered|automated|launched|reduced|improved|created|led|optimized)/i.test(
-    clean
-  );
+  const hasNumber =
+    /\d+%|\d+x|\d+\s*(users|students|ms|hours|reqs|projects|people)/i.test(
+      clean
+    );
+  const hasStrongVerb =
+    /^(built|designed|engineered|automated|launched|reduced|improved|created|led|optimized)/i.test(
+      clean
+    );
   const score = Math.min(
     94,
-    46 + (hasNumber ? 24 : 0) + (hasStrongVerb ? 14 : 6) + (clean.length > 55 ? 8 : 0)
+    46 +
+      (hasNumber ? 24 : 0) +
+      (hasStrongVerb ? 14 : 6) +
+      (clean.length > 55 ? 8 : 0)
   );
 
   const improved = hasNumber
@@ -746,9 +861,7 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
     input.interests.length > 0 ? input.interests : ["Web Apps", "Python", "AI"];
 
   const sliders: SimulatorSliders = {
-    coding: interests.some((i) =>
-      /python|code|algo|api|backend|data/i.test(i)
-    )
+    coding: interests.some((i) => /python|code|algo|api|backend|data/i.test(i))
       ? 62
       : 42,
     building: interests.some((i) => /web|app|build|project|ui|react/i.test(i))
@@ -778,16 +891,19 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
       matchPercentage: 87,
       rationale: `Matches your interest in ${interests.join(", ")} with high-growth data and Gemini automation workflows.`,
       demandIndex: "+44% Demand · 2026–2030",
-      nextMilestone: "Complete 1 Python data pipeline and structured API integration.",
+      nextMilestone:
+        "Complete 1 Python data pipeline and structured API integration.",
       branches: ["AI Workflows", "Data Engineering"],
     },
     {
       id: "custom-3",
       title: "Product Engineer & UX Builder",
       matchPercentage: 82,
-      rationale: "Great path if you enjoy user research, clean interfaces, and rapid product launches.",
+      rationale:
+        "Great path if you enjoy user research, clean interfaces, and rapid product launches.",
       demandIndex: "+33% Demand · 2026–2030",
-      nextMilestone: "Design and ship 1 interactive prototype tested with 3 peers.",
+      nextMilestone:
+        "Design and ship 1 interactive prototype tested with 3 peers.",
       branches: ["UI Systems", "Product Strategy"],
     },
   ];
@@ -824,7 +940,8 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         id: "cm2",
         phase: "Foundations",
         title: "Build First Small Utility & Push to GitHub",
-        description: "Publish a clean starter repository with working setup instructions.",
+        description:
+          "Publish a clean starter repository with working setup instructions.",
         targetDeadline: "Month 1",
         status: "Not Started",
       },
@@ -832,7 +949,8 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         id: "cm3",
         phase: "Intermediate Mastery",
         title: "Connect Real APIs & Persistent State",
-        description: "Build a multi-step interactive workflow with proper error handling.",
+        description:
+          "Build a multi-step interactive workflow with proper error handling.",
         targetDeadline: "Month 3",
         status: "Not Started",
       },
@@ -848,7 +966,8 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         id: "cm5",
         phase: "Portfolio & Hackathons",
         title: "Enter 1 Hackathon or Buildathon",
-        description: "Ship a live demo within 48 hours and practice pitching clearly.",
+        description:
+          "Ship a live demo within 48 hours and practice pitching clearly.",
         targetDeadline: "Month 6",
         status: "Not Started",
       },
@@ -864,7 +983,8 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         id: "cm7",
         phase: "Industry Placements",
         title: "Resume XYZ Polish & Flash Mock Interviews",
-        description: "Quantify project impact and score 80+ across 3 interview turns.",
+        description:
+          "Quantify project impact and score 80+ across 3 interview turns.",
         targetDeadline: "Month 10",
         status: "Not Started",
       },
@@ -872,17 +992,43 @@ export function buildCustomPersona(input: CustomProfileInput): PersonaProfile {
         id: "cm8",
         phase: "Industry Placements",
         title: "Apply to Curated Internships & Programs",
-        description: "Use Role Eligibility Analyzer before submitting each application.",
+        description:
+          "Use Role Eligibility Analyzer before submitting each application.",
         targetDeadline: "Month 12",
         status: "Not Started",
       },
     ],
     skills: [
-      { name: interests[0] || "Core Programming", current: 0, benchmark: 80, category: "Primary" },
-      { name: "Problem Solving & Logic", current: 0, benchmark: 78, category: "CS Core" },
-      { name: "APIs & Backend Basics", current: 0, benchmark: 75, category: "Backend" },
-      { name: "Git & Project Shipping", current: 0, benchmark: 75, category: "Engineering" },
-      { name: "Communication & Resume", current: 0, benchmark: 80, category: "Readiness" },
+      {
+        name: interests[0] || "Core Programming",
+        current: 0,
+        benchmark: DEFAULT_CUSTOM_BENCHMARKS.primarySkill,
+        category: "Primary",
+      },
+      {
+        name: "Problem Solving & Logic",
+        current: 0,
+        benchmark: DEFAULT_CUSTOM_BENCHMARKS.problemSolving,
+        category: "CS Core",
+      },
+      {
+        name: "APIs & Backend Basics",
+        current: 0,
+        benchmark: DEFAULT_CUSTOM_BENCHMARKS.backendBasics,
+        category: "Backend",
+      },
+      {
+        name: "Git & Project Shipping",
+        current: 0,
+        benchmark: DEFAULT_CUSTOM_BENCHMARKS.gitShipping,
+        category: "Engineering",
+      },
+      {
+        name: "Communication & Resume",
+        current: 0,
+        benchmark: DEFAULT_CUSTOM_BENCHMARKS.communicationResume,
+        category: "Readiness",
+      },
     ],
     curriculum: [
       {
@@ -1141,4 +1287,116 @@ Readiness Score: ${readiness}%
 Upcoming Milestones: ${pendingMilestones || "All complete"}
 Urgent Deadlines: ${urgentOpps || "None this week"}
 Current Skills: ${persona.skills.map((s) => `${s.name}: ${s.current}/${s.benchmark}`).join(", ")}`;
+}
+
+export function createEmptyOnboardingPersona(): PersonaProfile {
+  return {
+    id: "custom",
+    name: "New Student",
+    shortLabel: "Getting Started",
+    stage: "1st Year College (Sem 1–2 / Foundations)",
+    headline: "Fresh CareerOS Workspace",
+    avatarUrl: "",
+    goalSummary:
+      "Workspace cleared. Create your personal profile or complete the 6-step diagnostic to generate your tailored career plan.",
+    sliders: {
+      coding: 50,
+      building: 50,
+      communication: 50,
+      weeklyHours: 10,
+    },
+    diagnosticCompleted: false,
+    diagnosticAnswers: {},
+    recommendations: [
+      {
+        id: "starter-fullstack",
+        title: "Full-Stack Cloud & AI Engineer",
+        matchPercentage: 0,
+        rationale:
+          "Complete your 6-step career diagnostic or create your profile to rank career matches for your strengths.",
+        demandIndex: "+40% Demand · 2026–2030",
+        nextMilestone: "Complete diagnostic or create your profile.",
+        branches: ["Frontend & AI UX Systems", "Backend & Distributed APIs"],
+      },
+      {
+        id: "starter-ai",
+        title: "Applied AI & Systems Engineer",
+        matchPercentage: 0,
+        rationale:
+          "Complete your diagnostic to see personalized stream and project recommendations.",
+        demandIndex: "+44% Demand · 2026–2030",
+        nextMilestone: "Complete diagnostic or create your profile.",
+        branches: ["AI Agents & RAG", "Data Pipelines"],
+      },
+      {
+        id: "starter-design",
+        title: "Product Engineer & AI UX Designer",
+        matchPercentage: 0,
+        rationale:
+          "Complete your diagnostic to calibrate design vs. engineering paths.",
+        demandIndex: "+33% Demand · 2026–2030",
+        nextMilestone: "Complete diagnostic or create your profile.",
+        branches: ["Design Systems & Frontend", "AI Product Strategy"],
+      },
+    ],
+    selectedCareerId: "starter-fullstack",
+    selectedBranch: "Frontend & AI UX Systems",
+    milestones: [],
+    skills: [
+      {
+        name: "Core Programming",
+        current: 0,
+        benchmark: 80,
+        category: "Core",
+      },
+      {
+        name: "Problem Solving & Logic",
+        current: 0,
+        benchmark: 75,
+        category: "CS Core",
+      },
+      {
+        name: "Git & Project Shipping",
+        current: 0,
+        benchmark: 75,
+        category: "Engineering",
+      },
+    ],
+    curriculum: [],
+    dailyChallenge: {
+      id: "dc-empty",
+      topic: "Engineering Fundamentals",
+      question:
+        "Before pushing your first hackathon or portfolio repo to GitHub, what is the most important security habit?",
+      options: [
+        "Keep .env secrets out of git and hold API keys only on the backend server",
+        "Paste your API key inside README.md so anyone can test it",
+        "Commit node_modules/ so npm install is skipped",
+        "Silence all network errors in client code",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Keeping private credentials on the server protects your account and lets you share public portfolio repositories safely.",
+      answeredIndex: null,
+    },
+    projects: [],
+    opportunities: [],
+    applications: [],
+    resumeText: "",
+    resumeScan: null,
+    weeklyBriefing: [],
+    weeklyTasks: [],
+    copilotMessages: [
+      {
+        id: "empty-welcome",
+        role: "assistant",
+        text: "Your workspace has been reset cleanly. Click 'Create My Profile' or finish the 6-step diagnostic to build your plan from scratch.",
+        timestamp: "Now",
+      },
+    ],
+    academicContext: getAcademicContextForStage(
+      "1st Year College (Sem 1–2 / Foundations)",
+      10
+    ),
+  };
 }

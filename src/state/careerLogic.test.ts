@@ -31,7 +31,8 @@ test("calculateReadinessScore increases when milestones, checklist, and daily ch
 
   basePersona.milestones[1].status = "Completed";
   basePersona.milestones[3].status = "Completed";
-  basePersona.dailyChallenge.answeredIndex = basePersona.dailyChallenge.correctIndex;
+  basePersona.dailyChallenge.answeredIndex =
+    basePersona.dailyChallenge.correctIndex;
   basePersona.projects[0].shipChecklist = {
     publicRepo: true,
     noSecrets: true,
@@ -40,7 +41,10 @@ test("calculateReadinessScore increases when milestones, checklist, and daily ch
   };
 
   const updatedScore = calculateReadinessScore(basePersona);
-  assert.ok(updatedScore > initialScore, `Expected ${updatedScore} > ${initialScore}`);
+  assert.ok(
+    updatedScore > initialScore,
+    `Expected ${updatedScore} > ${initialScore}`
+  );
   assert.ok(updatedScore <= 99);
 });
 
@@ -59,7 +63,10 @@ test("simulateCareerMatches dynamically updates rankings and 4-week plan from sl
   assert.equal(low.fourWeekPlan.length, 4);
   assert.ok(low.fourWeekPlan[0].includes("6h"));
   assert.ok(high.fourWeekPlan[0].includes("20h"));
-  assert.ok(high.recommendations[0].matchPercentage > low.recommendations[0].matchPercentage);
+  assert.ok(
+    high.recommendations[0].matchPercentage >
+      low.recommendations[0].matchPercentage
+  );
   assert.ok(Boolean(high.recommendations[0].whyRecommended));
   assert.ok(Boolean(high.recommendations[0].salaryBand));
   assert.ok(Boolean(high.recommendations[0].recommendedStreamOrDegree));
@@ -76,7 +83,9 @@ test("enrichCareerRecommendation populates realistic salary, stream, and core sk
 });
 
 test("generatePersonalizedCareerSuggestions returns 4 tailored career suggestions", () => {
-  const suggestions = generatePersonalizedCareerSuggestions(PERSONA_SEED_DATA.diwan);
+  const suggestions = generatePersonalizedCareerSuggestions(
+    PERSONA_SEED_DATA.diwan
+  );
   assert.equal(suggestions.length, 4);
   assert.ok(suggestions.some((s) => s.category === "Stream & Degree"));
   assert.ok(suggestions.some((s) => s.category === "Skill Priority"));
@@ -106,7 +115,10 @@ test("generateWeeklyUpdateTasks creates 3 grounded weekly tasks", () => {
 });
 
 test("scoreSingleResumeBulletLocal scores metrics higher and returns XYZ rewrite", () => {
-  const weak = scoreSingleResumeBulletLocal("Worked on backend APIs", "Backend Engineer");
+  const weak = scoreSingleResumeBulletLocal(
+    "Worked on backend APIs",
+    "Backend Engineer"
+  );
   const strong = scoreSingleResumeBulletLocal(
     "Built Node APIs reducing latency by 40% for 500 users",
     "Backend Engineer"
@@ -186,4 +198,3 @@ test("brand new custom profile starts at 0% readiness and 0% skill levels", () =
   assert.equal(calculateReadinessScore(fresh), 0);
   assert.ok(fresh.skills.every((s) => s.current === 0));
 });
-

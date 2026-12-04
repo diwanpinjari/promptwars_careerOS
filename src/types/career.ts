@@ -121,16 +121,10 @@ export interface ProjectBlueprint {
 }
 
 export type OpportunityCategory =
-  | "Hackathon"
-  | "Buildathon"
-  | "Open Source"
-  | "Internship";
+  "Hackathon" | "Buildathon" | "Open Source" | "Internship";
 
 export type OpportunityStageFilter =
-  | "All Stages"
-  | "High School"
-  | "Early College"
-  | "Final Year";
+  "All Stages" | "High School" | "Early College" | "Final Year";
 
 export interface Opportunity {
   id: string;
@@ -284,11 +278,7 @@ export interface StreamOption {
 }
 
 export type ResourceType =
-  | "Course"
-  | "Certification"
-  | "Official Docs"
-  | "Exam Portal"
-  | "Practice";
+  "Course" | "Certification" | "Official Docs" | "Exam Portal" | "Practice";
 
 export interface SuggestedResource {
   id: string;
@@ -317,9 +307,11 @@ export interface RealtimeResourcesPayload {
 export interface PeerBenchmark {
   id: string;
   alias: string;
+  isIllustrative?: boolean;
   startingPoint: string;
   targetRole: string;
-  stageTag: "School -> College" | "College -> Internship" | "Final Year -> Offer";
+  stageTag:
+    "School -> College" | "College -> Internship" | "Final Year -> Offer";
   firstBreak: string;
   outcome: string;
   timeline: Array<{

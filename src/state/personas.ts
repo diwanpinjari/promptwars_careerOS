@@ -1,13 +1,17 @@
 import { PersonaProfile } from "../types/career";
 
-export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfile> = {
+export const PERSONA_SEED_DATA: Record<
+  "diwan" | "aarav" | "sneha",
+  PersonaProfile
+> = {
   diwan: {
     id: "diwan",
     name: "Diwan",
     shortLabel: "Diwan · 1st Year CSE",
     stage: "1st Year B.Tech CSE",
-    headline: "Transitioning from C/Python basics to deployed full-stack AI apps",
-    avatarUrl: "/src/assets/images/avatar_diwan_student_1796217245299.jpg",
+    headline:
+      "Transitioning from C/Python basics to deployed full-stack AI apps",
+    avatarUrl: "/avatars/diwan-128.webp",
     goalSummary:
       "Ship 2 hackathon-grade full-stack AI web apps, build GitHub proof-of-work, and land a sophomore engineering internship.",
     sliders: {
@@ -21,12 +25,12 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
       affinity: "Logic puzzles, algorithms, and building software tools",
       creation_style:
         "An interactive web app or mobile product people can use right away",
-      work_environment: "Rapid prototyping—ship fast, test with users, iterate daily",
+      work_environment:
+        "Rapid prototyping—ship fast, test with users, iterate daily",
       risk_appetite: "High-growth startups and hackathons with fast ownership",
       current_comfort:
         "Know basic syntax (Python/C/JS) and want to build real deployed apps",
-      impact_goal:
-        "Winning or placing at national hackathons with live demos",
+      impact_goal: "Winning or placing at national hackathons with live demos",
     },
     selectedCareerId: "fullstack-ai",
     selectedBranch: "Frontend & AI UX Systems",
@@ -146,12 +150,42 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
       },
     ],
     skills: [
-      { name: "TypeScript & React", current: 68, benchmark: 85, category: "Frontend" },
-      { name: "Node.js & REST APIs", current: 54, benchmark: 80, category: "Backend" },
-      { name: "DSA & Problem Solving", current: 50, benchmark: 78, category: "CS Core" },
-      { name: "AI SDK & Prompt Engineering", current: 72, benchmark: 82, category: "AI" },
-      { name: "Git, Testing & CI/CD", current: 60, benchmark: 75, category: "Engineering" },
-      { name: "System Design Basics", current: 35, benchmark: 65, category: "Architecture" },
+      {
+        name: "TypeScript & React",
+        current: 68,
+        benchmark: 85,
+        category: "Frontend",
+      },
+      {
+        name: "Node.js & REST APIs",
+        current: 54,
+        benchmark: 80,
+        category: "Backend",
+      },
+      {
+        name: "DSA & Problem Solving",
+        current: 50,
+        benchmark: 78,
+        category: "CS Core",
+      },
+      {
+        name: "AI SDK & Prompt Engineering",
+        current: 72,
+        benchmark: 82,
+        category: "AI",
+      },
+      {
+        name: "Git, Testing & CI/CD",
+        current: 60,
+        benchmark: 75,
+        category: "Engineering",
+      },
+      {
+        name: "System Design Basics",
+        current: 35,
+        benchmark: 65,
+        category: "Architecture",
+      },
     ],
     curriculum: [
       {
@@ -159,7 +193,10 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "TypeScript Discriminated Unions & State Safety",
         resourceTitle: "TypeScript Handbook: Narrowing",
         resourceType: "Docs",
-        drill: "Refactor a multi-step form state object into strict union types.",
+        resourceUrl:
+          "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+        drill:
+          "Refactor a multi-step form state object into strict union types.",
         completed: true,
       },
       {
@@ -167,6 +204,7 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "React Custom Hooks & LocalStorage Sync",
         resourceTitle: "React.dev: Reusing Logic with Custom Hooks",
         resourceType: "Docs",
+        resourceUrl: "https://react.dev/learn/reusing-logic-with-custom-hooks",
         drill: "Build a usePersistedState hook with JSON error recovery.",
         completed: true,
       },
@@ -175,7 +213,10 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "Express API Validation & Error Boundaries",
         resourceTitle: "Express Production Best Practices",
         resourceType: "Practice",
-        drill: "Create a typed /api/health and /api/analyze route with status codes.",
+        resourceUrl:
+          "https://expressjs.com/en/advanced/best-practice-performance.html",
+        drill:
+          "Create a typed /api/health and /api/analyze route with status codes.",
         completed: false,
       },
       {
@@ -183,6 +224,7 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "Structured JSON Outputs with Gemini SDK",
         resourceTitle: "Google AI for Developers: Structured Output Guide",
         resourceType: "Interactive",
+        resourceUrl: "https://ai.google.dev/gemini-api/docs/structured-output",
         drill: "Enforce responseSchema on a career recommendation endpoint.",
         completed: false,
       },
@@ -191,7 +233,9 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "Sliding Window & Hash Map Patterns",
         resourceTitle: "NeetCode Blind 75 Walkthrough",
         resourceType: "Video",
-        drill: "Solve Longest Substring Without Repeating Characters in 25 mins.",
+        resourceUrl: "https://neetcode.io/practice",
+        drill:
+          "Solve Longest Substring Without Repeating Characters in 25 mins.",
         completed: false,
       },
       {
@@ -199,6 +243,7 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "Writing Node Unit Tests with node:test",
         resourceTitle: "Node.js Built-in Test Runner Docs",
         resourceType: "Practice",
+        resourceUrl: "https://nodejs.org/api/test.html",
         drill: "Write 5 deterministic unit tests for state transition logic.",
         completed: false,
       },
@@ -207,7 +252,9 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         topic: "Hackathon Pitch & Live Demo Packaging",
         resourceTitle: "YC Startup Demo Storytelling Guide",
         resourceType: "Video",
-        drill: "Record a crisp 90-second walkthrough of your deployed prototype.",
+        resourceUrl: "https://www.ycombinator.com/library",
+        drill:
+          "Record a crisp 90-second walkthrough of your deployed prototype.",
         completed: false,
       },
     ],
@@ -234,7 +281,13 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         level: "Beginner",
         summary:
           "Helps freshmen find live study tables by course code, quiet/collaborative preference, and exam countdowns.",
-        techStack: ["React", "TypeScript", "Tailwind CSS", "Express", "LocalStorage"],
+        techStack: [
+          "React",
+          "TypeScript",
+          "Tailwind CSS",
+          "Express",
+          "LocalStorage",
+        ],
         repoStructure: `campuspulse/\n├── server.ts\n├── src/\n│   ├── components/\n│   │   ├── RoomGrid.tsx\n│   │   └── SessionTimer.tsx\n│   ├── utils/matchRooms.ts\n│   └── App.tsx\n└── package.json`,
         sampleReadme: `# CampusPulse\nLive study room discovery for 1st-year engineering cohorts.\n\n## Architecture\n- Stateless Express API proxy\n- Deterministic peer-matching ranker\n- Accessible keyboard-navigable room cards`,
         goodFirstIssues: [
@@ -256,7 +309,13 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         level: "Intermediate",
         summary:
           "Parses commit diffs and PR descriptions to flag missing test coverage, breaking API changes, and auto-drafts release notes via Gemini.",
-        techStack: ["TypeScript", "Node.js", "Express", "@google/genai", "GitHub REST API"],
+        techStack: [
+          "TypeScript",
+          "Node.js",
+          "Express",
+          "@google/genai",
+          "GitHub REST API",
+        ],
         repoStructure: `repolens/\n├── server/\n│   ├── routes/analyzePr.ts\n│   └── services/geminiClient.ts\n├── client/\n│   ├── DiffSummary.tsx\n│   └── ChecklistPanel.tsx\n└── tests/prParser.test.ts`,
         sampleReadme: `# RepoLens\nAutomated pull-request readiness auditor powered by Gemini structured JSON.\n\n## Key Features\n- Parses unified diffs into risk categories\n- Generates human-readable changelog entries`,
         goodFirstIssues: [
@@ -278,7 +337,13 @@ export const PERSONA_SEED_DATA: Record<"diwan" | "aarav" | "sneha", PersonaProfi
         level: "Capstone",
         summary:
           "Categorizes student UPI/card CSV exports locally, detects recurring subscription leaks, and projects semester runway.",
-        techStack: ["React 19", "TypeScript", "Express", "Gemini 4 Hydrogen", "Node Test Runner"],
+        techStack: [
+          "React 19",
+          "TypeScript",
+          "Express",
+          "Gemini 4 Hydrogen",
+          "Node Test Runner",
+        ],
         repoStructure: `finguard/\n├── server.ts\n├── src/\n│   ├── logic/cashflow.ts\n│   ├── logic/cashflow.test.ts\n│   └── views/RunwayDashboard.tsx\n└── README.md`,
         sampleReadme: `# FinGuard\nPrivacy-first student cashflow analyzer with deterministic anomaly checks and AI budgeting nudges.`,
         goodFirstIssues: [
@@ -426,8 +491,9 @@ Projects:
     name: "Aarav",
     shortLabel: "Aarav · Class 10 Grad",
     stage: "Class 10 Graduate (Stream Selection)",
-    headline: "Deciding between Science MPC, Commerce MEC, and early tech foundations",
-    avatarUrl: "/src/assets/images/avatar_aarav_student_1796217245537.jpg",
+    headline:
+      "Deciding between Science MPC, Commerce MEC, and early tech foundations",
+    avatarUrl: "/avatars/aarav-128.webp",
     goalSummary:
       "Choose the right Class 11–12 stream with zero regret, build first coding/design projects, and map top college entrance pathways.",
     sliders: {
@@ -452,7 +518,10 @@ Projects:
         demandIndex: "+40% Demand · 2026–2030",
         nextMilestone:
           "Opt for Class 11 MPC + Computer Science / Python and build 1 small web utility before mid-terms.",
-        branches: ["Science MPC + Computer Science", "Design & Creative Tech (UCEED)"],
+        branches: [
+          "Science MPC + Computer Science",
+          "Design & Creative Tech (UCEED)",
+        ],
       },
       {
         id: "fintech-quant",
@@ -556,11 +625,31 @@ Projects:
       },
     ],
     skills: [
-      { name: "Logical & Math Reasoning", current: 64, benchmark: 75, category: "Aptitude" },
+      {
+        name: "Logical & Math Reasoning",
+        current: 64,
+        benchmark: 75,
+        category: "Aptitude",
+      },
       { name: "Python Basics", current: 28, benchmark: 70, category: "Coding" },
-      { name: "Web Foundations (HTML/CSS)", current: 22, benchmark: 65, category: "Web" },
-      { name: "Communication & Writing", current: 62, benchmark: 72, category: "Soft Skills" },
-      { name: "Visual & Product Thinking", current: 55, benchmark: 68, category: "Design" },
+      {
+        name: "Web Foundations (HTML/CSS)",
+        current: 22,
+        benchmark: 65,
+        category: "Web",
+      },
+      {
+        name: "Communication & Writing",
+        current: 62,
+        benchmark: 72,
+        category: "Soft Skills",
+      },
+      {
+        name: "Visual & Product Thinking",
+        current: 55,
+        benchmark: 68,
+        category: "Design",
+      },
     ],
     curriculum: [
       {
@@ -568,7 +657,8 @@ Projects:
         topic: "MPC vs MEC vs Design: Real Career Outcome Comparison",
         resourceTitle: "CareerOS Stream Clarity Worksheet",
         resourceType: "Interactive",
-        drill: "List 3 degrees each stream unlocks and check their 1st-year syllabus.",
+        drill:
+          "List 3 degrees each stream unlocks and check their 1st-year syllabus.",
         completed: true,
       },
       {
@@ -576,7 +666,8 @@ Projects:
         topic: "Python Variables, Loops & Functions",
         resourceTitle: "CS50P Lecture 0 & 1",
         resourceType: "Video",
-        drill: "Write a Python script that calculates weighted board exam targets.",
+        drill:
+          "Write a Python script that calculates weighted board exam targets.",
         completed: false,
       },
       {
@@ -592,7 +683,8 @@ Projects:
         topic: "CSS Flexbox & Clean Layout Spacing",
         resourceTitle: "Flexbox Froggy Interactive Drills",
         resourceType: "Practice",
-        drill: "Build a 3-card subject comparison grid without overlapping text.",
+        drill:
+          "Build a 3-card subject comparison grid without overlapping text.",
         completed: false,
       },
       {
@@ -616,7 +708,8 @@ Projects:
         topic: "Weekly Reflection & Stream Decision Checkpoint",
         resourceTitle: "Nexus Mentor Review",
         resourceType: "Practice",
-        drill: "Ask Nexus 2 follow-up questions about Class 11 workload balance.",
+        drill:
+          "Ask Nexus 2 follow-up questions about Class 11 workload balance.",
         completed: false,
       },
     ],
@@ -694,7 +787,11 @@ Projects:
         matchScore: 94,
         eligibilityReason:
           "Specifically designed for Class 6–12 students pitching real-world prototypes.",
-        skillsSharpened: ["Visual & Product Thinking", "Communication & Writing", "Logical Reasoning"],
+        skillsSharpened: [
+          "Visual & Product Thinking",
+          "Communication & Writing",
+          "Logical Reasoning",
+        ],
         bookmarked: true,
         addedToActionPlan: false,
       },
@@ -772,8 +869,9 @@ Activities:
     name: "Sneha",
     shortLabel: "Sneha · Final Year",
     stage: "Final Year B.Tech (Placements)",
-    headline: "Polishing ATS resume, acing system design interviews, and converting offers",
-    avatarUrl: "/src/assets/images/avatar_sneha_student_1796217245511.jpg",
+    headline:
+      "Polishing ATS resume, acing system design interviews, and converting offers",
+    avatarUrl: "/avatars/sneha-128.webp",
     goalSummary:
       "Raise ATS score above 88, pass technical & behavioral interviews, and convert 2 Tier-1 SWE / AI Engineer full-time offers.",
     sliders: {
@@ -789,8 +887,7 @@ Activities:
         "An AI model or automation pipeline that analyzes real data",
       work_environment:
         "Structured systems—architect reliable APIs and clean databases",
-      risk_appetite:
-        "Top product engineering teams with structured mentorship",
+      risk_appetite: "Top product engineering teams with structured mentorship",
       current_comfort:
         "Built 2–3 projects; ready for system design, scale, and internships",
       impact_goal:
@@ -810,7 +907,10 @@ Activities:
         demandIndex: "+37% Demand · 2026–2030",
         nextMilestone:
           "Quantify latency/scale metrics across all 3 resume projects using the Google XYZ formula.",
-        branches: ["Backend & Distributed AI Systems", "Full-Stack Product Engineering"],
+        branches: [
+          "Backend & Distributed AI Systems",
+          "Full-Stack Product Engineering",
+        ],
       },
       {
         id: "sde-fullstack",
@@ -914,11 +1014,36 @@ Activities:
       },
     ],
     skills: [
-      { name: "Backend APIs (Node / Go / Python)", current: 86, benchmark: 90, category: "Backend" },
-      { name: "Databases & SQL Optimization", current: 80, benchmark: 85, category: "Data" },
-      { name: "DSA & Timed Coding", current: 84, benchmark: 88, category: "CS Core" },
-      { name: "System Design & Scalability", current: 70, benchmark: 85, category: "Architecture" },
-      { name: "Resume & Behavioral Clarity", current: 66, benchmark: 88, category: "Readiness" },
+      {
+        name: "Backend APIs (Node / Go / Python)",
+        current: 86,
+        benchmark: 90,
+        category: "Backend",
+      },
+      {
+        name: "Databases & SQL Optimization",
+        current: 80,
+        benchmark: 85,
+        category: "Data",
+      },
+      {
+        name: "DSA & Timed Coding",
+        current: 84,
+        benchmark: 88,
+        category: "CS Core",
+      },
+      {
+        name: "System Design & Scalability",
+        current: 70,
+        benchmark: 85,
+        category: "Architecture",
+      },
+      {
+        name: "Resume & Behavioral Clarity",
+        current: 66,
+        benchmark: 88,
+        category: "Readiness",
+      },
     ],
     curriculum: [
       {
@@ -926,7 +1051,8 @@ Activities:
         topic: "Google XYZ Resume Formula Workshop",
         resourceTitle: "CareerOS Resume Scanner",
         resourceType: "Interactive",
-        drill: "Rewrite 3 internship bullets with quantified latency/cost metrics.",
+        drill:
+          "Rewrite 3 internship bullets with quantified latency/cost metrics.",
         completed: true,
       },
       {
@@ -974,7 +1100,8 @@ Activities:
         topic: "Offer Comparison & Referral Follow-Ups",
         resourceTitle: "Nexus Copilot Negotiation Checklist",
         resourceType: "Interactive",
-        drill: "Send 5 personalized alumni referral notes with portfolio links.",
+        drill:
+          "Send 5 personalized alumni referral notes with portfolio links.",
         completed: false,
       },
     ],
@@ -1001,7 +1128,13 @@ Activities:
         level: "Capstone",
         summary:
           "High-throughput API gateway implementing token-bucket throttling, circuit breakers, and fallback model routing.",
-        techStack: ["Go / Node.js", "Redis", "PostgreSQL", "Docker", "Prometheus"],
+        techStack: [
+          "Go / Node.js",
+          "Redis",
+          "PostgreSQL",
+          "Docker",
+          "Prometheus",
+        ],
         repoStructure: `scalegate/\n├── cmd/gateway/main.go\n├── internal/\n│   ├── limiter/token_bucket.go\n│   └── router/fallback.go\n├── benchmarks/k6_load.js\n└── README.md`,
         sampleReadme: `# ScaleGate\nFault-tolerant AI API gateway sustaining 4,200 req/s with sub-8ms overhead.`,
         goodFirstIssues: [
@@ -1052,7 +1185,11 @@ Activities:
         matchScore: 93,
         eligibilityReason:
           "Matches your backend systems experience and 250+ DSA foundation.",
-        skillsSharpened: ["DSA & Timed Coding", "Backend APIs", "System Design"],
+        skillsSharpened: [
+          "DSA & Timed Coding",
+          "Backend APIs",
+          "System Design",
+        ],
         bookmarked: true,
         addedToActionPlan: true,
       },

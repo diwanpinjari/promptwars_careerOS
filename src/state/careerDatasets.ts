@@ -26,7 +26,12 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
     fullName: "Class 11–12 Science with Mathematics & Computer Science",
     subjectsOrFocus:
       "Calculus, Mechanics, Chemistry + Optional Python/CS or IP",
-    entranceExams: ["JEE Main / Advanced", "BITSAT", "KCET / MHT-CET / EAPCET", "SAT"],
+    entranceExams: [
+      "JEE Main / Advanced",
+      "BITSAT",
+      "KCET / MHT-CET / EAPCET",
+      "SAT",
+    ],
     duration: "2 yrs (11–12) + 4 yrs B.Tech / B.E.",
     difficulty: "High",
     careerOutcomes: [
@@ -162,7 +167,10 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
     fullName: "3-Year Hands-On Engineering Diploma + Lateral B.Tech",
     subjectsOrFocus:
       "C/Python Programming, Web Development, Databases, Computer Hardware",
-    entranceExams: ["State Polytechnic CET", "Lateral Entry (ECET / LEET) to 2nd Yr B.Tech"],
+    entranceExams: [
+      "State Polytechnic CET",
+      "Lateral Entry (ECET / LEET) to 2nd Yr B.Tech",
+    ],
     duration: "3 yrs Diploma (+ 3 yrs Lateral B.Tech optional)",
     difficulty: "Moderate",
     careerOutcomes: [
@@ -196,7 +204,12 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
     fullName: "Core Computer Science, Systems & Software Engineering",
     subjectsOrFocus:
       "DSA, Operating Systems, DBMS, Computer Networks, Compilers, Web/Cloud",
-    entranceExams: ["JEE Main", "BITSAT", "VITEEE / SRMJEEE", "State CETs / GATE"],
+    entranceExams: [
+      "JEE Main",
+      "BITSAT",
+      "VITEEE / SRMJEEE",
+      "State CETs / GATE",
+    ],
     duration: "4 Years Undergraduate",
     difficulty: "Selective",
     careerOutcomes: [
@@ -227,10 +240,16 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
     id: "btech-aids",
     category: "College Branch",
     name: "B.Tech AI & Data Science",
-    fullName: "Artificial Intelligence, Machine Learning & Statistical Computing",
+    fullName:
+      "Artificial Intelligence, Machine Learning & Statistical Computing",
     subjectsOrFocus:
       "Linear Algebra, Probability, Python ML, Deep Learning, NLP & Data Engineering",
-    entranceExams: ["JEE Main", "State CETs", "CUET / University Entrance", "GATE DA"],
+    entranceExams: [
+      "JEE Main",
+      "State CETs",
+      "CUET / University Entrance",
+      "GATE DA",
+    ],
     duration: "4 Years Undergraduate",
     difficulty: "High",
     careerOutcomes: [
@@ -298,7 +317,12 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
     fullName: "Bachelor of Design in Interaction, UX & Digital Products",
     subjectsOrFocus:
       "Design Systems, User Research, Prototyping, Accessibility, Creative Coding",
-    entranceExams: ["UCEED (IITs)", "NID DAT", "NIFT / MITID", "Portfolio Review"],
+    entranceExams: [
+      "UCEED (IITs)",
+      "NID DAT",
+      "NIFT / MITID",
+      "Portfolio Review",
+    ],
     duration: "4 Years Undergraduate",
     difficulty: "Selective",
     careerOutcomes: [
@@ -330,26 +354,32 @@ export const STREAM_AND_BRANCH_OPTIONS: StreamOption[] = [
 export const PEER_BENCHMARKS: PeerBenchmark[] = [
   {
     id: "bench-school-1",
-    alias: "Rohan V. (Started Class 10 -> IIIT Hyderabad CSE)",
+    alias: "Rohan V. · Illustrative (Class 10 -> IIIT Hyderabad CSE)",
+    isIllustrative: true,
     startingPoint: "Unsure between MPC vs Commerce after Class 10 boards",
     targetRole: "Full-Stack AI Product Engineer",
     stageTag: "School -> College",
-    firstBreak: "Built 2 Python + HTML study tools in Class 11 & won school hackathon",
-    outcome: "Picked MPC + CS, cleared JEE Main (98.7%ile), interned after 1st year",
+    firstBreak:
+      "Built 2 Python + HTML study tools in Class 11 & won school hackathon",
+    outcome:
+      "Picked MPC + CS, cleared JEE Main (98.7%ile), interned after 1st year",
     timeline: [
       {
         period: "Class 10 Summer",
-        action: "Chose Science MPC + CS; finished free CS50 Python basics in 4 weeks",
+        action:
+          "Chose Science MPC + CS; finished free CS50 Python basics in 4 weeks",
         proof: "3 small CLI scripts pushed to GitHub",
       },
       {
         period: "Class 11–12",
-        action: "Focused 85% on PCM boards/JEE and 2 hrs every Sunday building mini web apps",
+        action:
+          "Focused 85% on PCM boards/JEE and 2 hrs every Sunday building mini web apps",
         proof: "Built a Pomodoro + revision tracker used by 40 classmates",
       },
       {
         period: "College Year 1",
-        action: "Entered 2 weekend hackathons with React + Gemini structured JSON",
+        action:
+          "Entered 2 weekend hackathons with React + Gemini structured JSON",
         proof: "Top-5 finalist -> first paid remote startup internship",
       },
     ],
@@ -363,26 +393,31 @@ export const PEER_BENCHMARKS: PeerBenchmark[] = [
   },
   {
     id: "bench-college-1",
-    alias: "Ananya K. (Tier-2 College CSE -> Product Startup SDE)",
+    alias: "Ananya K. · Illustrative (Tier-2 CSE -> Product Startup SDE)",
+    isIllustrative: true,
     startingPoint: "1st Year CSE knowing only C syntax, intimidated by seniors",
     targetRole: "Full-Stack AI Product Engineer",
     stageTag: "College -> Internship",
-    firstBreak: "Merged 2 documentation/UI fixes during Hacktoberfest -> won campus buildathon",
+    firstBreak:
+      "Merged 2 documentation/UI fixes during Hacktoberfest -> won campus buildathon",
     outcome: "Landed ₹35,000/mo sophomore summer internship & ₹18 LPA PPO",
     timeline: [
       {
         period: "Sem 2",
-        action: "Stopped tutorial hopping; rebuilt a clone + 1 original campus utility in TypeScript",
+        action:
+          "Stopped tutorial hopping; rebuilt a clone + 1 original campus utility in TypeScript",
         proof: "Live Vercel demo + README with architecture diagram",
       },
       {
         period: "Sem 3–4",
-        action: "Practiced 3 DSA problems/week + Express REST APIs & Postgres schemas",
+        action:
+          "Practiced 3 DSA problems/week + Express REST APIs & Postgres schemas",
         proof: "120 solved pattern problems + 2 deployed full-stack apps",
       },
       {
         period: "Sem 5",
-        action: "Cold-emailed 18 startup founders with 60-second Loom demo + XYZ resume",
+        action:
+          "Cold-emailed 18 startup founders with 60-second Loom demo + XYZ resume",
         proof: "4 interviews -> 2 internship offers",
       },
     ],
@@ -396,21 +431,27 @@ export const PEER_BENCHMARKS: PeerBenchmark[] = [
   },
   {
     id: "bench-ml-1",
-    alias: "Karthik R. (ECE Branch -> Applied AI & Data Engineer)",
+    alias:
+      "Karthik R. · Illustrative (ECE Branch -> Applied AI & Data Engineer)",
+    isIllustrative: true,
     startingPoint: "2nd Year ECE worried non-CS branch would block AI roles",
     targetRole: "Applied AI & Data Engineer",
     stageTag: "College -> Internship",
-    firstBreak: "Published an evaluation benchmark notebook for PDF RAG retrieval accuracy",
-    outcome: "Cleared GSoC-style open-source fellowship & joined AI Systems team",
+    firstBreak:
+      "Published an evaluation benchmark notebook for PDF RAG retrieval accuracy",
+    outcome:
+      "Cleared GSoC-style open-source fellowship & joined AI Systems team",
     timeline: [
       {
         period: "Sem 3",
-        action: "Completed Probability, Linear Algebra & SQL alongside ECE labs",
+        action:
+          "Completed Probability, Linear Algebra & SQL alongside ECE labs",
         proof: "SQL + Pandas exploratory notebook on public transit dataset",
       },
       {
         period: "Sem 4–5",
-        action: "Built a FastAPI + Gemini evaluation harness measuring groundedness & latency",
+        action:
+          "Built a FastAPI + Gemini evaluation harness measuring groundedness & latency",
         proof: "GitHub repo with reproducible accuracy table in README",
       },
       {
@@ -429,26 +470,34 @@ export const PEER_BENCHMARKS: PeerBenchmark[] = [
   },
   {
     id: "bench-final-1",
-    alias: "Meera S. (Final Year -> Backend & Cloud Platform Engineer)",
-    startingPoint: "Solid DSA (180 problems) but weak system design & empty live demos",
+    alias:
+      "Meera S. · Illustrative (Final Year -> Backend & Cloud Platform Engineer)",
+    isIllustrative: true,
+    startingPoint:
+      "Solid DSA (180 problems) but weak system design & empty live demos",
     targetRole: "Cloud & Developer Platform Engineer",
     stageTag: "Final Year -> Offer",
-    firstBreak: "Rewrote resume with Google XYZ numbers & Dockerized capstone API",
-    outcome: "Converted 2 off-campus backend offers after 5 mock interview drills",
+    firstBreak:
+      "Rewrote resume with Google XYZ numbers & Dockerized capstone API",
+    outcome:
+      "Converted 2 off-campus backend offers after 5 mock interview drills",
     timeline: [
       {
         period: "Sem 7 Start",
-        action: "Containerized Express + Postgres app with rate limiting & automated tests",
+        action:
+          "Containerized Express + Postgres app with rate limiting & automated tests",
         proof: "99.9% pass on integration suite + latency metrics",
       },
       {
         period: "Sem 7 Mid",
-        action: "Ran 6 timed system design & mock Q&A sessions focusing on trade-offs",
+        action:
+          "Ran 6 timed system design & mock Q&A sessions focusing on trade-offs",
         proof: "Improved mock rubric depth score from 61 to 88",
       },
       {
         period: "Sem 8",
-        action: "Tracked 28 targeted roles in Kanban pipeline using JD gap analysis",
+        action:
+          "Tracked 28 targeted roles in Kanban pipeline using JD gap analysis",
         proof: "5 final rounds -> 2 full-time platform offers",
       },
     ],
@@ -720,7 +769,15 @@ export const PRACTICE_ARENA_BANK: PracticeQuestion[] = [
   },
 ];
 
-const WEEKDAYS: WeekdayKey[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS: WeekdayKey[] = [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun",
+];
 
 export function buildWeeklySchedule(
   weeklyHours: number,
@@ -730,8 +787,11 @@ export function buildWeeklySchedule(
   const clampedHours = Math.max(4, Math.min(30, Math.round(weeklyHours)));
   // Distribute cleanly across 5 study days + 1 weekend build + 1 light review/rest or 7 balanced slots
   const weights = [0.14, 0.14, 0.14, 0.12, 0.12, 0.22, 0.12];
-  const raw = weights.map((w) => Math.max(0.5, Math.round(clampedHours * w * 2) / 2));
-  let diff = Math.round((clampedHours - raw.reduce((a, b) => a + b, 0)) * 2) / 2;
+  const raw = weights.map((w) =>
+    Math.max(0.5, Math.round(clampedHours * w * 2) / 2)
+  );
+  let diff =
+    Math.round((clampedHours - raw.reduce((a, b) => a + b, 0)) * 2) / 2;
   let idx = 5; // adjust Saturday project sprint first
   while (Math.abs(diff) >= 0.5) {
     const step = diff > 0 ? 0.5 : -0.5;
@@ -794,7 +854,11 @@ export function buildIcsCalendar(
   };
 
   const escapeText = (t: string) =>
-    t.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
+    t
+      .replace(/\\/g, "\\\\")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;")
+      .replace(/\n/g, "\\n");
 
   const lines: string[] = [
     "BEGIN:VCALENDAR",
@@ -806,7 +870,7 @@ export function buildIcsCalendar(
 
   const currentDow = referenceDate.getUTCDay();
   const mondayBase = new Date(referenceDate);
-  const daysToNextMonday = ((1 - currentDow + 7) % 7) || 7;
+  const daysToNextMonday = (1 - currentDow + 7) % 7 || 7;
   mondayBase.setUTCDate(referenceDate.getUTCDate() + daysToNextMonday);
   mondayBase.setUTCHours(0, 0, 0, 0);
 
@@ -819,7 +883,9 @@ export function buildIcsCalendar(
     const sm = startHourMatch ? Number(startHourMatch[2]) : 0;
     start.setUTCHours(sh, sm, 0, 0);
 
-    const end = new Date(start.getTime() + Math.max(30, Math.round(b.hours * 60)) * 60000);
+    const end = new Date(
+      start.getTime() + Math.max(30, Math.round(b.hours * 60)) * 60000
+    );
 
     lines.push(
       "BEGIN:VEVENT",
@@ -863,7 +929,15 @@ export function logStudyStreakToday(
   todayDate = new Date()
 ): { streak: StudyStreakState; alreadyLoggedToday: boolean } {
   const isoDay = todayDate.toISOString().slice(0, 10);
-  const dowNames: WeekdayKey[] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dowNames: WeekdayKey[] = [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+  ];
   const todayKey = dowNames[todayDate.getDay()];
 
   const base: StudyStreakState = current ?? {
@@ -914,7 +988,8 @@ export function adoptBenchmarkMilestone(
   benchmark: PeerBenchmark
 ): { milestones: RoadmapMilestone[]; added: boolean } {
   const exists = milestones.some(
-    (m) => m.title.toLowerCase() === benchmark.checkpointToAdopt.title.toLowerCase()
+    (m) =>
+      m.title.toLowerCase() === benchmark.checkpointToAdopt.title.toLowerCase()
   );
   if (exists) {
     return { milestones, added: false };
@@ -939,9 +1014,7 @@ export function filterPracticeQuestions(
   limit = 5
 ): PracticeQuestion[] {
   const pool =
-    topic === "All Topics"
-      ? bank
-      : bank.filter((q) => q.topic === topic);
+    topic === "All Topics" ? bank : bank.filter((q) => q.topic === topic);
   return pool.slice(0, limit);
 }
 
@@ -961,9 +1034,11 @@ export function scorePracticeSession(
     const picked = answers[q.id];
     if (picked === q.correctIndex) {
       correctCount += 1;
-      skillDeltas[q.skillBoostTarget] = (skillDeltas[q.skillBoostTarget] ?? 0) + 4;
+      skillDeltas[q.skillBoostTarget] =
+        (skillDeltas[q.skillBoostTarget] ?? 0) + 4;
     } else if (typeof picked === "number") {
-      skillDeltas[q.skillBoostTarget] = (skillDeltas[q.skillBoostTarget] ?? 0) + 1;
+      skillDeltas[q.skillBoostTarget] =
+        (skillDeltas[q.skillBoostTarget] ?? 0) + 1;
     }
   }
 
@@ -987,10 +1062,21 @@ export function applySkillDeltasToMatrix(
       const token = target.toLowerCase();
       if (
         lowerName.includes(token) ||
-        (token === "dsa" && (lowerName.includes("data structures") || lowerName.includes("algorithm"))) ||
-        (token === "ai" && (lowerName.includes("ai") || lowerName.includes("llm") || lowerName.includes("python"))) ||
-        (token === "backend" && (lowerName.includes("api") || lowerName.includes("backend") || lowerName.includes("express"))) ||
-        (token === "product" && (lowerName.includes("communication") || lowerName.includes("product") || lowerName.includes("pitch")))
+        (token === "dsa" &&
+          (lowerName.includes("data structures") ||
+            lowerName.includes("algorithm"))) ||
+        (token === "ai" &&
+          (lowerName.includes("ai") ||
+            lowerName.includes("llm") ||
+            lowerName.includes("python"))) ||
+        (token === "backend" &&
+          (lowerName.includes("api") ||
+            lowerName.includes("backend") ||
+            lowerName.includes("express"))) ||
+        (token === "product" &&
+          (lowerName.includes("communication") ||
+            lowerName.includes("product") ||
+            lowerName.includes("pitch")))
       ) {
         boost += pts;
       }
@@ -1014,8 +1100,20 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "6–10 weeks (self-paced)",
     url: "https://fullstackopen.com/en/",
-    whyItFits: "Deep, production-grade TypeScript, React, REST API, and testing curriculum with free completion certificate.",
-    keywords: ["react", "typescript", "full-stack", "fullstack", "web", "frontend", "backend", "node", "api", "javascript"],
+    whyItFits:
+      "Deep, production-grade TypeScript, React, REST API, and testing curriculum with free completion certificate.",
+    keywords: [
+      "react",
+      "typescript",
+      "full-stack",
+      "fullstack",
+      "web",
+      "frontend",
+      "backend",
+      "node",
+      "api",
+      "javascript",
+    ],
   },
   {
     id: "res-meta-frontend",
@@ -1025,8 +1123,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "4–8 weeks",
     url: "https://www.coursera.org/professional-certificates/meta-front-end-developer",
-    whyItFits: "Industry certificate covering React, UI architecture, version control, and interview coding assignments.",
-    keywords: ["react", "frontend", "css", "javascript", "certification", "certificate", "meta", "ui", "web"],
+    whyItFits:
+      "Industry certificate covering React, UI architecture, version control, and interview coding assignments.",
+    keywords: [
+      "react",
+      "frontend",
+      "css",
+      "javascript",
+      "certification",
+      "certificate",
+      "meta",
+      "ui",
+      "web",
+    ],
   },
   {
     id: "res-deeplearning-ai",
@@ -1036,8 +1145,20 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "1–3 hrs per course",
     url: "https://www.deeplearning.ai/short-courses/",
-    whyItFits: "Hands-on short courses on RAG, structured JSON outputs, evaluation, and AI agents directly applicable to projects.",
-    keywords: ["ai", "ml", "llm", "rag", "gemini", "python", "data", "agent", "genai", "prompt"],
+    whyItFits:
+      "Hands-on short courses on RAG, structured JSON outputs, evaluation, and AI agents directly applicable to projects.",
+    keywords: [
+      "ai",
+      "ml",
+      "llm",
+      "rag",
+      "gemini",
+      "python",
+      "data",
+      "agent",
+      "genai",
+      "prompt",
+    ],
   },
   {
     id: "res-ml-spec",
@@ -1047,8 +1168,18 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "8–12 weeks",
     url: "https://www.coursera.org/specializations/machine-learning-introduction",
-    whyItFits: "Gold-standard foundational ML certification taught by Andrew Ng covering supervised learning and neural networks.",
-    keywords: ["ml", "machine learning", "ai", "data", "python", "certification", "certificate", "stanford"],
+    whyItFits:
+      "Gold-standard foundational ML certification taught by Andrew Ng covering supervised learning and neural networks.",
+    keywords: [
+      "ml",
+      "machine learning",
+      "ai",
+      "data",
+      "python",
+      "certification",
+      "certificate",
+      "stanford",
+    ],
   },
   {
     id: "res-google-cloud-ai",
@@ -1058,8 +1189,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "8–15 hrs",
     url: "https://www.cloudskillsboost.google/paths",
-    whyItFits: "Verifiable Google Cloud skill badges covering Gemini API, cloud deployment, and Vertex/container workflows.",
-    keywords: ["ai", "gemini", "cloud", "google", "gcp", "devops", "platform", "certification", "badges"],
+    whyItFits:
+      "Verifiable Google Cloud skill badges covering Gemini API, cloud deployment, and Vertex/container workflows.",
+    keywords: [
+      "ai",
+      "gemini",
+      "cloud",
+      "google",
+      "gcp",
+      "devops",
+      "platform",
+      "certification",
+      "badges",
+    ],
   },
   {
     id: "res-aws-ccp",
@@ -1069,8 +1211,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "6–8 hrs",
     url: "https://explore.skillbuilder.aws/learn/course/external/view/elearning/134/aws-cloud-practitioner-essentials",
-    whyItFits: "Official AWS certification prep covering IAM, compute, networking, pricing, and cloud architecture trade-offs.",
-    keywords: ["aws", "cloud", "practitioner", "certification", "certificate", "docker", "platform", "devops", "linux"],
+    whyItFits:
+      "Official AWS certification prep covering IAM, compute, networking, pricing, and cloud architecture trade-offs.",
+    keywords: [
+      "aws",
+      "cloud",
+      "practitioner",
+      "certification",
+      "certificate",
+      "docker",
+      "platform",
+      "devops",
+      "linux",
+    ],
   },
   {
     id: "res-docker-k8s",
@@ -1080,8 +1233,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "3–5 hrs",
     url: "https://docs.docker.com/get-started/",
-    whyItFits: "Practical walkthrough on Dockerfiles, multi-container Compose stacks, and production deployment readiness.",
-    keywords: ["docker", "kubernetes", "k8s", "container", "devops", "cloud", "platform", "backend", "ci/cd"],
+    whyItFits:
+      "Practical walkthrough on Dockerfiles, multi-container Compose stacks, and production deployment readiness.",
+    keywords: [
+      "docker",
+      "kubernetes",
+      "k8s",
+      "container",
+      "devops",
+      "cloud",
+      "platform",
+      "backend",
+      "ci/cd",
+    ],
   },
   {
     id: "res-sys-design-primer",
@@ -1091,8 +1255,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "10–14 hrs",
     url: "https://github.com/donnemartin/system-design-primer",
-    whyItFits: "Directly closes system design interview gaps: caching, rate limiting, sharding, and load balancing.",
-    keywords: ["system design", "system", "design", "backend", "architecture", "cloud", "distributed", "interview", "scalable"],
+    whyItFits:
+      "Directly closes system design interview gaps: caching, rate limiting, sharding, and load balancing.",
+    keywords: [
+      "system design",
+      "system",
+      "design",
+      "backend",
+      "architecture",
+      "cloud",
+      "distributed",
+      "interview",
+      "scalable",
+    ],
   },
   {
     id: "res-neetcode-dsa",
@@ -1102,8 +1277,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "4–8 weeks",
     url: "https://neetcode.io/roadmap",
-    whyItFits: "Structured pattern-by-pattern DSA practice (arrays, sliding window, graphs) aligned with placement screens.",
-    keywords: ["dsa", "algorithm", "algorithms", "coding", "problem solving", "interview", "python", "java", "c++"],
+    whyItFits:
+      "Structured pattern-by-pattern DSA practice (arrays, sliding window, graphs) aligned with placement screens.",
+    keywords: [
+      "dsa",
+      "algorithm",
+      "algorithms",
+      "coding",
+      "problem solving",
+      "interview",
+      "python",
+      "java",
+      "c++",
+    ],
   },
   {
     id: "res-freecodecamp",
@@ -1113,8 +1299,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "Self-paced",
     url: "https://www.freecodecamp.org/learn",
-    whyItFits: "100% free project-verified certifications across Responsive Web, JavaScript, Backend APIs, and Relational DBs.",
-    keywords: ["web", "freecodecamp", "javascript", "backend", "api", "certification", "free", "polytechnic", "beginner"],
+    whyItFits:
+      "100% free project-verified certifications across Responsive Web, JavaScript, Backend APIs, and Relational DBs.",
+    keywords: [
+      "web",
+      "freecodecamp",
+      "javascript",
+      "backend",
+      "api",
+      "certification",
+      "free",
+      "polytechnic",
+      "beginner",
+    ],
   },
   {
     id: "res-cs50x",
@@ -1124,8 +1321,20 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "10–12 weeks",
     url: "https://cs50.harvard.edu/x/",
-    whyItFits: "World-class programming and computer science foundations ideal for Class 10–12 and 1st-year builders.",
-    keywords: ["class 10", "beginner", "mpc", "cs50", "cs50x", "c", "python", "foundations", "school", "programming"],
+    whyItFits:
+      "World-class programming and computer science foundations ideal for Class 10–12 and 1st-year builders.",
+    keywords: [
+      "class 10",
+      "beginner",
+      "mpc",
+      "cs50",
+      "cs50x",
+      "c",
+      "python",
+      "foundations",
+      "school",
+      "programming",
+    ],
   },
   {
     id: "res-nptel-swayam",
@@ -1135,8 +1344,21 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "4–12 weeks",
     url: "https://nptel.ac.in/",
-    whyItFits: "Proctored IIT-backed certificates in Python, DBMS, Computer Networks, Calculus, and VLSI accepted by Indian recruiters.",
-    keywords: ["nptel", "swayam", "iit", "dbms", "sql", "ece", "vlsi", "mpc", "btech", "india", "certification"],
+    whyItFits:
+      "Proctored IIT-backed certificates in Python, DBMS, Computer Networks, Calculus, and VLSI accepted by Indian recruiters.",
+    keywords: [
+      "nptel",
+      "swayam",
+      "iit",
+      "dbms",
+      "sql",
+      "ece",
+      "vlsi",
+      "mpc",
+      "btech",
+      "india",
+      "certification",
+    ],
   },
   {
     id: "res-postgres-tutorial",
@@ -1146,8 +1368,17 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "4 hrs",
     url: "https://www.postgresql.org/docs/current/tutorial.html",
-    whyItFits: "Fast, authoritative hands-on guide to joins, aggregations, indexes, and relational schemas.",
-    keywords: ["sql", "postgres", "postgresql", "database", "analytics", "backend", "data"],
+    whyItFits:
+      "Fast, authoritative hands-on guide to joins, aggregations, indexes, and relational schemas.",
+    keywords: [
+      "sql",
+      "postgres",
+      "postgresql",
+      "database",
+      "analytics",
+      "backend",
+      "data",
+    ],
   },
   {
     id: "res-google-ux",
@@ -1157,8 +1388,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "4–8 weeks",
     url: "https://www.coursera.org/professional-certificates/google-ux-design",
-    whyItFits: "Portfolio-focused UX certification teaching user research, wireframing, and design systems.",
-    keywords: ["design", "ux", "ui", "figma", "uceed", "nid", "bdes", "product", "certification"],
+    whyItFits:
+      "Portfolio-focused UX certification teaching user research, wireframing, and design systems.",
+    keywords: [
+      "design",
+      "ux",
+      "ui",
+      "figma",
+      "uceed",
+      "nid",
+      "bdes",
+      "product",
+      "certification",
+    ],
   },
   {
     id: "res-google-cyber",
@@ -1168,8 +1410,16 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free Audit / Paid Cert",
     duration: "4–8 weeks",
     url: "https://www.coursera.org/professional-certificates/google-cybersecurity",
-    whyItFits: "Hands-on Linux, networking, SIEM, and AppSec fundamentals preparation for security and cloud tracks.",
-    keywords: ["security", "cybersecurity", "linux", "networking", "certification", "cloud"],
+    whyItFits:
+      "Hands-on Linux, networking, SIEM, and AppSec fundamentals preparation for security and cloud tracks.",
+    keywords: [
+      "security",
+      "cybersecurity",
+      "linux",
+      "networking",
+      "certification",
+      "cloud",
+    ],
   },
   {
     id: "res-nta-jee-uceed",
@@ -1179,8 +1429,19 @@ export const CURATED_RESOURCE_CATALOG: Array<
     cost: "Free",
     duration: "Ongoing Prep",
     url: "https://jeemain.nta.nic.in/",
-    whyItFits: "Official exam calendars, mock tests, and past papers for post-10th and Class 12 stream planning.",
-    keywords: ["jee", "mpc", "mec", "cuet", "uceed", "exam", "class 10", "class 12", "stream"],
+    whyItFits:
+      "Official exam calendars, mock tests, and past papers for post-10th and Class 12 stream planning.",
+    keywords: [
+      "jee",
+      "mpc",
+      "mec",
+      "cuet",
+      "uceed",
+      "exam",
+      "class 10",
+      "class 12",
+      "stream",
+    ],
   },
 ];
 
@@ -1249,7 +1510,9 @@ export function parseGroundedResourcesPayload(
           "Practice",
         ];
         parsedResources = parsed.resources
-          .filter((r) => Boolean(r.title && r.url && /^https?:\/\//i.test(r.url)))
+          .filter((r) =>
+            Boolean(r.title && r.url && /^https?:\/\//i.test(r.url))
+          )
           .slice(0, 5)
           .map((r, i) => ({
             id: r.id || `live-res-${i}-${Date.now()}`,
@@ -1280,7 +1543,11 @@ export function parseGroundedResourcesPayload(
   const seenUrls = new Set<string>();
   const uniqueGrounding: GroundingLink[] = [];
   for (const link of groundingLinks) {
-    if (!link.uri || !/^https?:\/\//i.test(link.uri) || seenUrls.has(link.uri)) {
+    if (
+      !link.uri ||
+      !/^https?:\/\//i.test(link.uri) ||
+      seenUrls.has(link.uri)
+    ) {
       continue;
     }
     seenUrls.add(link.uri);
@@ -1318,22 +1585,82 @@ export function getCurriculumResourceUrl(
   resourceTitle: string
 ): string {
   const combined = `${topic} ${resourceTitle}`.toLowerCase();
-  if (combined.includes("react") || combined.includes("typescript") || combined.includes("express") || combined.includes("api")) {
+  if (
+    combined.includes("narrowing") ||
+    combined.includes("typescript handbook")
+  ) {
+    return "https://www.typescriptlang.org/docs/handbook/2/narrowing.html";
+  }
+  if (combined.includes("custom hooks") || combined.includes("react.dev")) {
+    return "https://react.dev/learn/reusing-logic-with-custom-hooks";
+  }
+  if (
+    combined.includes("express production") ||
+    combined.includes("best practices")
+  ) {
+    return "https://expressjs.com/en/advanced/best-practice-performance.html";
+  }
+  if (
+    combined.includes("structured output") ||
+    combined.includes("google ai for developers")
+  ) {
+    return "https://ai.google.dev/gemini-api/docs/structured-output";
+  }
+  if (combined.includes("neetcode") || combined.includes("blind 75")) {
+    return "https://neetcode.io/practice";
+  }
+  if (
+    combined.includes("test runner") ||
+    combined.includes("node:test") ||
+    combined.includes("node.js built-in")
+  ) {
+    return "https://nodejs.org/api/test.html";
+  }
+  if (combined.includes("yc startup") || combined.includes("storytelling")) {
+    return "https://www.ycombinator.com/library";
+  }
+  if (
+    combined.includes("react") ||
+    combined.includes("typescript") ||
+    combined.includes("express") ||
+    combined.includes("api")
+  ) {
     return "https://fullstackopen.com/en/";
   }
-  if (combined.includes("gemini") || combined.includes("ai") || combined.includes("llm") || combined.includes("rag")) {
+  if (
+    combined.includes("gemini") ||
+    combined.includes("ai") ||
+    combined.includes("llm") ||
+    combined.includes("rag")
+  ) {
     return "https://www.deeplearning.ai/short-courses/";
   }
-  if (combined.includes("sql") || combined.includes("postgres") || combined.includes("database")) {
+  if (
+    combined.includes("sql") ||
+    combined.includes("postgres") ||
+    combined.includes("database")
+  ) {
     return "https://www.postgresql.org/docs/current/tutorial.html";
   }
-  if (combined.includes("system design") || combined.includes("docker") || combined.includes("cloud")) {
+  if (
+    combined.includes("system design") ||
+    combined.includes("docker") ||
+    combined.includes("cloud")
+  ) {
     return "https://github.com/donnemartin/system-design-primer";
   }
-  if (combined.includes("dsa") || combined.includes("algorithm") || combined.includes("python")) {
+  if (
+    combined.includes("dsa") ||
+    combined.includes("algorithm") ||
+    combined.includes("python")
+  ) {
     return "https://neetcode.io/roadmap";
   }
-  if (combined.includes("figma") || combined.includes("ux") || combined.includes("design")) {
+  if (
+    combined.includes("figma") ||
+    combined.includes("ux") ||
+    combined.includes("design")
+  ) {
     return "https://help.figma.com/hc/en-us";
   }
   return "https://roadmap.sh/";
@@ -1367,7 +1694,8 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     academicTasks: [
       {
         id: "c10-1",
-        title: "Solve Class 10 Previous 5-Year Board Math Papers (Trigonometry & Geometry)",
+        title:
+          "Solve Class 10 Previous 5-Year Board Math Papers (Trigonometry & Geometry)",
         subject: "Mathematics",
         deadline: "In 8 days",
         done: true,
@@ -1418,7 +1746,8 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
       },
       {
         id: "c11-3",
-        title: "Submit Python File Handling and List manipulation school lab record",
+        title:
+          "Submit Python File Handling and List manipulation school lab record",
         subject: "Computer Science",
         deadline: "Friday",
         done: false,
@@ -1441,21 +1770,24 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     academicTasks: [
       {
         id: "c12-1",
-        title: "Submit Class 12 Physics & Chemistry Practical Record Books for External Viva",
+        title:
+          "Submit Class 12 Physics & Chemistry Practical Record Books for External Viva",
         subject: "Board Practicals",
         deadline: "In 5 days",
         done: true,
       },
       {
         id: "c12-2",
-        title: "Take full-length JEE Main / CUET timed mock test & analyze error log",
+        title:
+          "Take full-length JEE Main / CUET timed mock test & analyze error log",
         subject: "Entrance Mocks",
         deadline: "This Sunday",
         done: false,
       },
       {
         id: "c12-3",
-        title: "Revise SQL Table joins and Python Stack implementations for CS practical",
+        title:
+          "Revise SQL Table joins and Python Stack implementations for CS practical",
         subject: "Computer Science",
         deadline: "In 9 days",
         done: false,
@@ -1478,14 +1810,16 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     academicTasks: [
       {
         id: "col1-1",
-        title: "Complete C/Python Dynamic Memory Allocation & Pointer Lab Assignment",
+        title:
+          "Complete C/Python Dynamic Memory Allocation & Pointer Lab Assignment",
         subject: "Programming Lab",
         deadline: "In 6 days",
         done: true,
       },
       {
         id: "col1-2",
-        title: "Review Linear Algebra Matrix Eigenvalues & Diagonalization for Midterms",
+        title:
+          "Review Linear Algebra Matrix Eigenvalues & Diagonalization for Midterms",
         subject: "Mathematics",
         deadline: "In 12 days",
         done: false,
@@ -1515,21 +1849,24 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     academicTasks: [
       {
         id: "col2-1",
-        title: "Implement Binary Search Trees & Graph BFS/DFS for College DSA Lab",
+        title:
+          "Implement Binary Search Trees & Graph BFS/DFS for College DSA Lab",
         subject: "DSA Lab",
         deadline: "In 4 days",
         done: true,
       },
       {
         id: "col2-2",
-        title: "Design 3NF Relational Database Schema & SQL Queries for DBMS Course Project",
+        title:
+          "Design 3NF Relational Database Schema & SQL Queries for DBMS Course Project",
         subject: "DBMS Course",
         deadline: "In 10 days",
         done: false,
       },
       {
         id: "col2-3",
-        title: "Solve 15 LeetCode Medium questions on HashMaps, Heaps, and Two Pointers",
+        title:
+          "Solve 15 LeetCode Medium questions on HashMaps, Heaps, and Two Pointers",
         subject: "DSA Practice",
         deadline: "This Sunday",
         done: false,
@@ -1552,21 +1889,24 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     academicTasks: [
       {
         id: "col3-1",
-        title: "Complete OS CPU Scheduling and Mutex Concurrency lab assignment",
+        title:
+          "Complete OS CPU Scheduling and Mutex Concurrency lab assignment",
         subject: "Operating Systems",
         deadline: "In 8 days",
         done: true,
       },
       {
         id: "col3-2",
-        title: "Submit Minor Academic Project Synopsis with System Architecture diagram",
+        title:
+          "Submit Minor Academic Project Synopsis with System Architecture diagram",
         subject: "Minor Project",
         deadline: "In 14 days",
         done: false,
       },
       {
         id: "col3-3",
-        title: "Complete 2 timed System Design and API architecture practice drills",
+        title:
+          "Complete 2 timed System Design and API architecture practice drills",
         subject: "Internship Prep",
         deadline: "This weekend",
         done: false,
@@ -1589,21 +1929,24 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
     academicTasks: [
       {
         id: "col4-1",
-        title: "Deploy Major Capstone Project Phase 1 to Cloud with live URL and Docs",
+        title:
+          "Deploy Major Capstone Project Phase 1 to Cloud with live URL and Docs",
         subject: "Major Project",
         deadline: "In 7 days",
         done: true,
       },
       {
         id: "col4-2",
-        title: "Complete 5 Company-Specific Coding & Technical Assessment mocks",
+        title:
+          "Complete 5 Company-Specific Coding & Technical Assessment mocks",
         subject: "Placements",
         deadline: "In 12 days",
         done: false,
       },
       {
         id: "col4-3",
-        title: "Refine Google XYZ Resume bullet points and LinkedIn portfolio link",
+        title:
+          "Refine Google XYZ Resume bullet points and LinkedIn portfolio link",
         subject: "Career / Resume",
         deadline: "Friday",
         done: false,
@@ -1633,7 +1976,8 @@ export const ACADEMIC_STAGE_PRESETS: AcademicStagePreset[] = [
       },
       {
         id: "rg-2",
-        title: "Reach out to 5 engineering alumni for resume feedback / referrals",
+        title:
+          "Reach out to 5 engineering alumni for resume feedback / referrals",
         subject: "Networking",
         deadline: "In 10 days",
         done: false,
@@ -1656,7 +2000,11 @@ export function getAcademicContextForStage(
   const normalized = stage.toLowerCase();
   let matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "college-2nd-yr")!;
 
-  if (normalized.includes("10") || normalized.includes("secondary") || normalized.includes("high school")) {
+  if (
+    normalized.includes("10") ||
+    normalized.includes("secondary") ||
+    normalized.includes("high school")
+  ) {
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "class-10")!;
   } else if (normalized.includes("11")) {
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "class-11")!;
@@ -1664,9 +2012,18 @@ export function getAcademicContextForStage(
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "class-12")!;
   } else if (normalized.includes("1st") || normalized.includes("first")) {
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "college-1st-yr")!;
-  } else if (normalized.includes("3rd") || normalized.includes("third") || normalized.includes("junior")) {
+  } else if (
+    normalized.includes("3rd") ||
+    normalized.includes("third") ||
+    normalized.includes("junior")
+  ) {
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "college-3rd-yr")!;
-  } else if (normalized.includes("final") || normalized.includes("4th") || normalized.includes("fourth") || normalized.includes("senior")) {
+  } else if (
+    normalized.includes("final") ||
+    normalized.includes("4th") ||
+    normalized.includes("fourth") ||
+    normalized.includes("senior")
+  ) {
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "college-final-yr")!;
   } else if (normalized.includes("grad") || normalized.includes("alumni")) {
     matched = ACADEMIC_STAGE_PRESETS.find((p) => p.id === "recent-grad")!;
@@ -1719,4 +2076,3 @@ export function addAcademicTask(
   };
   return [newTask, ...tasks];
 }
-

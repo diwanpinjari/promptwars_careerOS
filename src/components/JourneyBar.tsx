@@ -62,7 +62,8 @@ export function JourneyBar({
         <div className="flex items-center gap-2 text-xs text-zinc-300">
           <Compass className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
           <span>
-            Your Career Progression — jump to any stage to explore paths, build proof, or prepare applications:
+            Your Career Progression — jump to any stage to explore paths, build
+            proof, or prepare applications:
           </span>
         </div>
 
@@ -81,7 +82,7 @@ export function JourneyBar({
               key={step.num}
               type="button"
               onClick={() => onNavigate(step.tab)}
-              className={`text-left px-3.5 py-2.5 rounded-lg border transition-colors cursor-pointer ${
+              className={`text-left px-3.5 py-2.5 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                 isCurrentTab
                   ? "border-indigo-500/70 bg-indigo-500/10"
                   : isRecommendedNext
@@ -89,12 +90,12 @@ export function JourneyBar({
                     : "border-zinc-800/90 bg-zinc-950/40 hover:border-zinc-700"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+              <div className="flex items-center justify-between gap-2 text-xs font-mono">
                 <span
                   className={
                     isCurrentTab
                       ? "text-indigo-300 font-semibold"
-                      : "text-zinc-500"
+                      : "text-zinc-400"
                   }
                 >
                   STAGE 0{step.num}
