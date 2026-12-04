@@ -7,7 +7,7 @@ import { defaultMswHandlers } from "./mswHandlers";
 export const server = setupServer(...defaultMswHandlers);
 
 beforeAll(() => {
-  server.listen();
+  server.listen({ onUnhandledRequest: "bypass" } as any);
 });
 
 afterEach(() => {
