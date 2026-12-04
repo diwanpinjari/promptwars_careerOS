@@ -43,6 +43,128 @@ const SkillMetricSchema = z.object({
   category: z.string(),
 });
 
+const CareerRecommendationSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  matchPercentage: z.number(),
+  rationale: z.string(),
+  whyRecommended: z.string().optional(),
+  demandIndex: z.string(),
+  salaryBand: z.string().optional(),
+  academicPrerequisite: z.string().optional(),
+  proofOfWorkBar: z.string().optional(),
+  academicAlignment: z.array(z.string()).optional(),
+  recommendedStreamOrDegree: z.string().optional(),
+  dayInLife: z.string().optional(),
+  coreSkillsToLearn: z.array(z.string()).optional(),
+  nextMilestone: z.string(),
+  branches: z.array(z.string()),
+  recommendedResources: z
+    .array(
+      z.object({
+        title: z.string(),
+        provider: z.string(),
+        type: z.string(),
+        url: z.string(),
+      })
+    )
+    .optional(),
+});
+
+const MilestoneSchema = z.object({
+  id: z.string(),
+  phase: z.string(),
+  title: z.string(),
+  description: z.string(),
+  targetDeadline: z.string(),
+  status: z.string(),
+});
+
+const CurriculumSchema = z.object({
+  day: z.number(),
+  topic: z.string(),
+  resourceTitle: z.string(),
+  resourceType: z.string(),
+  resourceUrl: z.string().optional(),
+  drill: z.string(),
+  completed: z.boolean().optional(),
+});
+
+const ProjectSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  level: z.string(),
+  summary: z.string(),
+  techStack: z.array(z.string()),
+  repoStructure: z.string(),
+  sampleReadme: z.string(),
+  goodFirstIssues: z.array(z.string()),
+  showcaseTags: z.array(z.string()),
+  started: z.boolean().optional(),
+  shipChecklist: z
+    .object({
+      publicRepo: z.boolean(),
+      noSecrets: z.boolean(),
+      liveDemo: z.boolean(),
+      readmeReady: z.boolean(),
+    })
+    .optional(),
+});
+
+const OpportunitySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  organizer: z.string(),
+  category: z.string(),
+  targetStage: z.string().optional(),
+  daysLeft: z.number(),
+  prizeOrStipend: z.string(),
+  matchScore: z.number(),
+  eligibilityReason: z.string(),
+  skillsSharpened: z.array(z.string()),
+  bookmarked: z.boolean().optional(),
+  addedToActionPlan: z.boolean().optional(),
+});
+
+const ApplicationSchema = z.object({
+  id: z.string(),
+  company: z.string(),
+  role: z.string(),
+  location: z.string(),
+  compensation: z.string(),
+  column: z.string(),
+  appliedDate: z.string(),
+  matchScore: z.number(),
+});
+
+const ResumeScanSchema = z.object({
+  atsScore: z.number(),
+  summary: z.string(),
+  missingKeywords: z.array(z.string()),
+  xyzRewrites: z.array(
+    z.object({
+      original: z.string(),
+      improved: z.string(),
+    })
+  ),
+  source: z.string().optional(),
+});
+
+const WeeklyTaskSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  targetTab: z.string(),
+  done: z.boolean(),
+});
+
+const MessageSchema = z.object({
+  id: z.string(),
+  role: z.string(),
+  text: z.string(),
+  timestamp: z.string(),
+  source: z.string().optional(),
+});
+
 const PersonaBasicSchema = z
   .object({
     id: PersonaIdSchema,
@@ -55,12 +177,12 @@ const PersonaBasicSchema = z
     sliders: SlidersSchema,
     diagnosticCompleted: z.boolean(),
     diagnosticAnswers: z.record(z.string(), z.string()),
-    recommendations: z.array(z.any()).min(1),
+    recommendations: z.array(CareerRecommendationSchema).min(1),
     selectedCareerId: z.string(),
     selectedBranch: z.string(),
-    milestones: z.array(z.any()),
+    milestones: z.array(MilestoneSchema),
     skills: z.array(SkillMetricSchema),
-    curriculum: z.array(z.any()),
+    curriculum: z.array(CurriculumSchema),
     dailyChallenge: z.object({
       id: z.string(),
       topic: z.string(),
@@ -70,14 +192,14 @@ const PersonaBasicSchema = z
       explanation: z.string(),
       answeredIndex: z.number().nullable(),
     }),
-    projects: z.array(z.any()),
-    opportunities: z.array(z.any()),
-    applications: z.array(z.any()),
+    projects: z.array(ProjectSchema),
+    opportunities: z.array(OpportunitySchema),
+    applications: z.array(ApplicationSchema),
     resumeText: z.string(),
-    resumeScan: z.any().nullable(),
+    resumeScan: ResumeScanSchema.nullable(),
     weeklyBriefing: z.array(z.string()),
-    weeklyTasks: z.array(z.any()),
-    copilotMessages: z.array(z.any()),
+    weeklyTasks: z.array(WeeklyTaskSchema),
+    copilotMessages: z.array(MessageSchema),
   })
   .passthrough();
 

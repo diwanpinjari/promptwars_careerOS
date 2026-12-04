@@ -7,6 +7,7 @@ import {
   Copy,
   FolderGit2,
   GraduationCap,
+  Share2,
 } from "lucide-react";
 import { PersonaProfile } from "../../types/career";
 import { calculateReadinessScore } from "../../state/careerLogic";
@@ -25,9 +26,29 @@ export function PublicPortfolioPage({
 }: PublicPortfolioPageProps) {
   const { slug } = useParams<{ slug: string }>();
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedSnapshot, setCopiedSnapshot] = useState(false);
+
+  const [snapshotPersona] = useState<PersonaProfile | null>(() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    const sParam = params.get("s");
+    if (!sParam) return null;
+    try {
+      const decoded = JSON.parse(decodeURIComponent(atob(sParam)));
+      return decoded as PersonaProfile;
+    } catch {
+      try {
+        const decodedFallback = JSON.parse(decodeURIComponent(sParam));
+        return decodedFallback as PersonaProfile;
+      } catch {
+        return null;
+      }
+    }
+  });
 
   const normalizedSlug = (slug || "").toLowerCase();
   const matched =
+    snapshotPersona ||
     allPersonas[normalizedSlug] ||
     Object.values(allPersonas).find(
       (p) =>
@@ -53,6 +74,19 @@ export function PublicPortfolioPage({
     }
   }
 
+  async function handleCopySnapshotLink() {
+    try {
+      const json = JSON.stringify(matched);
+      const encoded = btoa(encodeURIComponent(json));
+      const url = `${window.location.origin}${window.location.pathname}?s=${encoded}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedSnapshot(true);
+      setTimeout(() => setCopiedSnapshot(false), 2000);
+    } catch {
+      // Ignore
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -64,26 +98,52 @@ export function PublicPortfolioPage({
           <span>Back to Workspace</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={handleCopyPortfolioUrl}
-          className="min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          {copiedUrl ? (
-            <>
-              <Check
-                className="w-3.5 h-3.5 text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>Share link copied</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Copy public link</span>
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopySnapshotLink}
+            className="min-h-[44px] px-3.5 py-2 rounded-lg border border-indigo-700/60 bg-indigo-950/30 hover:border-indigo-500 text-xs font-medium text-indigo-200 inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            {copiedSnapshot ? (
+              <>
+                <Check
+                  className="w-3.5 h-3.5 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>Snapshot link copied</span>
+              </>
+            ) : (
+              <>
+                <Share2
+                  className="w-3.5 h-3.5 text-indigo-300"
+                  aria-hidden="true"
+                />
+                <span>Share Snapshot (?s=)</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyPortfolioUrl}
+            className="min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-indigo-500 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            {copiedUrl ? (
+              <>
+                <Check
+                  className="w-3.5 h-3.5 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>Share link copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Copy public link</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Portfolio Hero Header */}

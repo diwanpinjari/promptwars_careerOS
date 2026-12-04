@@ -28,7 +28,11 @@ const FALLBACK_MODEL = "gemini-3.1-flash-lite";
 
 const ALLOWED_ORIGINS = new Set([
   "https://careeros-1329.ai.studio",
-  ...(IS_PRODUCTION ? [] : ["http://localhost:3000", "http://127.0.0.1:3000"]),
+  ...(process.env.APP_URL && process.env.APP_URL !== "MY_APP_URL"
+    ? [process.env.APP_URL]
+    : []),
+  `http://localhost:${PORT}`,
+  `http://127.0.0.1:${PORT}`,
 ]);
 
 // --- Zod Request Validation Schemas ---
@@ -180,8 +184,12 @@ async function generateWithRetry(
 }
 
 function handleAiError(res: Response, err: unknown) {
-  const message = err instanceof Error ? err.message : "Gemini service error";
-  return res.status(200).json({ fallback: true, reason: message });
+  console.error("Gemini proxy upstream error:", err);
+  return res.status(200).json({
+    fallback: true,
+    reason:
+      "Live AI service temporarily unavailable. Using built-in fallback engine.",
+  });
 }
 
 async function startServer() {
@@ -940,9 +948,17 @@ Rules:
     return res.status(500).json({ error: "Internal server error" });
   });
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`CareerOS server running on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-startServer();
+export async function createApp() {
+  return await startServer();
+}
+
+if (process.env.NODE_ENV !== "test" && !process.env.VITEST) {
+  startServer().then((app) => {
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`CareerOS server running on http://0.0.0.0:${PORT}`);
+    });
+  });
+}
